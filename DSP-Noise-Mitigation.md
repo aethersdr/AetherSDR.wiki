@@ -1,6 +1,6 @@
 # DSP Noise Mitigation
 
-AetherSDR provides access to all of the radio's built-in noise mitigation features, plus a client-side NR2 spectral noise reduction algorithm.
+Flex Radios provides access to built-in noise mitigation features, plus a client-side NR2 spectral noise reduction algorithm through AetherSDR.
 
 ## Quick Reference
 
