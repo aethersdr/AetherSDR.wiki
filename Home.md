@@ -24,6 +24,7 @@ Welcome to the AetherSDR documentation. AetherSDR is an open-source, Linux-nativ
 ## CW & Digital Modes
 
 - [[CW Decoder]] — Real-time Morse decode with confidence coloring
+- [[RADE Digital Voice]] — FreeDV AI-based digital voice codec
 - [[WSJT-X Integration]] — FT8/FT4 with rigctld CAT control
 - [[CAT Control]] — Hamlib rigctld TCP and virtual serial ports
 
