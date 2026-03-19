@@ -31,7 +31,7 @@ RADE mode appears in the mode list only when AetherSDR is built with RADE suppor
 - **Dependency:** Opus with FARGAN/LPCNet (auto-downloaded and built via ExternalProject)
 - **Resampling:** r8brain-free-src polyphase resampler for all rate conversions
 - **Frequency selection:** DIGL below 10 MHz, DIGU at 10 MHz and above
-- **Filter:** 0-3500 Hz passband (set automatically when RADE mode is selected)
+- **Filter:** 0-3500 Hz passband for DIGU, -3500-0 Hz for DIGL (set automatically)
 
 ## Platform Support
 
