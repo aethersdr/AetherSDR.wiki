@@ -43,4 +43,4 @@ RADE mode appears in the mode list only when AetherSDR is built with RADE suppor
 
 ## Sync and SNR
 
-When receiving a RADE signal, the decoder shows sync status and estimated SNR. The RADE modem uses pilot symbols for synchronization and can acquire signals down to approximately 0 dB SNR.
+The RADE modem uses pilot symbols for synchronization and can acquire signals down to approximately 0 dB SNR. A visual sync/SNR indicator in the VFO widget is planned ([#88](https://github.com/ten9876/AetherSDR/issues/88)).
