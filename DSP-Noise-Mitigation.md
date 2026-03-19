@@ -78,7 +78,7 @@ Deep-learning model that separates speech from noise across time and frequency. 
 Narrow bandpass filter centered on the CW pitch frequency. Enhances CW signals by attenuating everything outside the peak. Adjustable level (0-100). Only available in CW mode.
 
 ### WNB — Wideband Noise Blanker
-Wideband impulse noise blanker. Controlled via the ANT sub-menu on the left sidebar. Has an adjustable level (0-100) and appears as a "WNB +NdB" indicator on the FFT display when active.
+Wideband impulse noise blanker. Controlled via the ANT sub-menu on the left sidebar. Has an adjustable level (0-100) and appears as a "WNB" indicator on the FFT display when active.
 
 ## Client-Side Filter
 
