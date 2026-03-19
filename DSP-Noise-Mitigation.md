@@ -1,6 +1,6 @@
 # DSP Noise Mitigation
 
-Flex Radios provides access to built-in noise mitigation features, plus a client-side NR2 spectral noise reduction algorithm through AetherSDR.
+Flex Radios provides access to built-in noise mitigation features, plus two client-side noise reduction algorithms through AetherSDR: NR2 (spectral) and RN2 (neural network).
 
 ## Quick Reference
 
@@ -9,6 +9,7 @@ Flex Radios provides access to built-in noise mitigation features, plus a client
 | **NB** | Noise Blanker | Impulse noise (ignition, switching) | All radios |
 | **NR** | Noise Reduction | General broadband noise | All radios |
 | **NR2** | Spectral Noise Reduction | Complex noise, weak signals | Client (PC) |
+| **RN2** | Neural Noise Suppression (RNNoise) | Complex/varying noise (AI-based) | Client (PC) |
 | **ANF** | Auto Notch Filter | Single persistent tone | All radios |
 | **NRL** | Noise Reduction Leaky | Random band noise, background hiss | All radios |
 | **NRS** | Noise Reduction Speech | Background noise during voice | BigBend + Aurora |
@@ -80,7 +81,7 @@ Narrow bandpass filter centered on the CW pitch frequency. Enhances CW signals b
 ### WNB — Wideband Noise Blanker
 Wideband impulse noise blanker. Controlled via the ANT sub-menu on the left sidebar. Has an adjustable level (0-100) and appears as a "WNB" indicator on the FFT display when active.
 
-## Client-Side Filter
+## Client-Side Filters
 
 ### NR2 — Spectral Noise Reduction
 **Purpose:** Advanced noise reduction using the Ephraim-Malah MMSE Log-Spectral Amplitude estimator with OSMS noise floor tracking.
@@ -109,6 +110,31 @@ Unlike the radio-side filters, NR2 runs on your PC's CPU. It processes the demod
 
 **FFTW3:** NR2 optionally uses the FFTW3 library for optimized FFTs. Falls back to a built-in radix-2 FFT if FFTW3 is not installed. See [[NR2 Noise Reduction]] for details.
 
+### RN2 — Neural Noise Suppression (RNNoise)
+**Purpose:** AI-based removal of complex or varying noise using the Mozilla/Xiph RNNoise deep-learning model.
+
+Unlike the radio's RNN (which runs on the FPGA of BigBend/Aurora radios), RN2 runs on your PC's CPU using the open-source RNNoise library. It uses a recurrent neural network trained on speech and noise data to separate voice from background noise in real time.
+
+**How it works:** RN2 upsamples the demodulated 24kHz stereo audio to 48kHz mono (RNNoise's native rate), processes it through the neural network in 480-sample (10ms) frames, and downsamples back to 24kHz stereo.
+
+**How it differs from NR2:** NR2 uses classical spectral subtraction (frequency-domain statistics). RN2 uses a deep-learning model that has learned what speech vs. noise sounds like — it can handle non-stationary noise that statistical methods struggle with (fans cycling, keyboard clicks, band noise that changes character).
+
+**Key features:**
+- Mozilla/Xiph RNNoise BSD-3 library, bundled — no external dependency
+- Processes 480-sample frames at 48kHz (10ms latency)
+- Zero configuration — single toggle, no level adjustment
+- CPU cost: ~1% of one core
+- Mutually exclusive with NR2 (enabling one disables the other)
+
+**When to use:**
+- SSB voice in noisy conditions (band noise, QRM, environmental noise)
+- When radio-side RNN is not available (FLEX-6000 series)
+- As an alternative to NR2 when statistical noise reduction sounds "watery"
+
+**Enabling RN2:** The RNN button in the RX applet cycles through three states: Off → RNN (radio) → RN2 (client) → Off. Also available as a dedicated RN2 button in the VFO widget DSP panel and the left sidebar DSP sub-menu.
+
+**Note:** RN2 and NR2 are mutually exclusive — enabling one automatically disables the other. Either can be stacked with any radio-side filter (NR, NRL, NRS, etc.).
+
 ## Usage Guidelines
 
 - Only enable a filter when its target noise type is present
@@ -117,7 +143,8 @@ Unlike the radio-side filters, NR2 runs on your PC's CPU. It processes the demod
   - **NRL** → Random noise, background hiss
   - **ANFL / ANFT** → Tones, hum, spurs
   - **NRF / NRS / RNN** → Voice clarity enhancement (BigBend/Aurora only)
-  - **NR2** → Weak signal extraction, can stack with any radio-side filter
+  - **NR2** → Weak signal extraction (spectral), can stack with any radio-side filter
+  - **RN2** → Voice in noise (neural network), alternative to NR2, can stack with any radio-side filter
   - **NB / WNB** → Impulse noise (ignition, switching)
   - **APF** → CW signal peaking (CW mode only)
 
@@ -127,8 +154,8 @@ Not all DSP features are shown in every mode:
 
 | Mode | Available | Hidden |
 |------|-----------|--------|
-| **USB/LSB** | NR, NB, ANF, NRL, NRS, RNN, NRF, ANFL, ANFT | APF |
-| **CW** | NR, NB, APF, NRL, NRS, NRF | ANF, RNN, ANFL, ANFT |
-| **RTTY** | NR, NB, NRL, NRS, RNN, NRF | ANF, ANFL, ANFT |
-| **DIGU/DIGL** | NR, NB, NRL, NRS, RNN, NRF | ANF, ANFL, ANFT |
+| **USB/LSB** | NR, NR2, NB, ANF, NRL, NRS, RNN, RN2, NRF, ANFL, ANFT | APF |
+| **CW** | NR, NR2, NB, APF, NRL, NRS, NRF | ANF, RNN, RN2, ANFL, ANFT |
+| **RTTY** | NR, NR2, NB, NRL, NRS, RNN, RN2, NRF | ANF, ANFL, ANFT |
+| **DIGU/DIGL** | NR, NR2, NB, NRL, NRS, RNN, RN2, NRF | ANF, ANFL, ANFT |
 | **FM/NFM** | Hidden (OPT tab replaces DSP) | All |

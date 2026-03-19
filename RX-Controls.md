@@ -43,9 +43,11 @@ Mode-dependent filter width buttons:
 ## DSP Toggles
 
 - **NB** — Noise Blanker (+ level in DSP side panel)
-- **NR** — 3-state cycle: Off → NR → NR2 → Off
+- **NR** — 3-state cycle: Off → NR (radio) → NR2 (client spectral) → Off
 - **ANF** — Auto Notch Filter
-- **NRL, NRS, RNN, NRF** — additional NR algorithms
+- **NRL, NRS** — additional NR algorithms
+- **RNN** — 3-state cycle: Off → RNN (radio) → RN2 (client RNNoise) → Off
+- **NRF** — Noise Reduction Filter
 - **ANFL, ANFT** — additional notch filters
 
 ## RIT / XIT
