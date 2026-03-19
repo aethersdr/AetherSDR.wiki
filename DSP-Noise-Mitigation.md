@@ -21,7 +21,7 @@ Flex Radios provides access to built-in noise mitigation features, plus a client
 
 ## Radio-Side Filters (FPGA)
 
-These run on the radio's FPGA — zero CPU cost to your PC. All use preset, optimized parameters with no user adjustments required — just toggle on/off.
+These run on the radio's FPGA — zero CPU cost to your PC. All use preset, optimized parameters with no user adjustments required — just toggle on/off.  We did; however, add "amount" sliders in the DSP slide bar menu if you're feeling adventurous.  Go wild.
 
 ### NB — Noise Blanker
 Blanks short impulse noise (ignition interference, switching power supplies). Has an adjustable level (0-100) in the DSP side panel.
