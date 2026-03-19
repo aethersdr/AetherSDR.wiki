@@ -56,6 +56,22 @@ Mode-dependent filter width buttons:
 - **XIT** — Transmitter Incremental Tuning (same layout)
 - Step: 10 Hz per click
 
+## CW Decoder (CW/CWL modes only)
+
+When CW or CWL mode is selected, a decode panel appears below the waterfall:
+- **Real-time Morse decode** using the [ggmorse](https://github.com/ggerganov/ggmorse) library (MIT)
+- **Auto-detects** tone pitch (200-1200 Hz) and speed (5-55 WPM)
+- **Confidence coloring** — decoded text is color-coded by decode quality:
+  - Green: high confidence
+  - Yellow: medium confidence
+  - Orange: questionable
+  - Red: low confidence
+- **Stats bar** shows detected pitch (Hz) and speed (WPM)
+- **CLR button** clears the decode text
+- Panel auto-shows when entering CW mode and auto-hides when leaving
+
+The decoder runs on a separate thread and has negligible CPU impact. It works best on clean, well-spaced CW signals. Fast or sloppy fists may produce more yellow/orange text.
+
 ## FM Controls (FM/NFM modes only)
 
 When FM or NFM is selected, the DSP tab becomes OPT:

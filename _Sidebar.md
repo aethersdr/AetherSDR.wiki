@@ -13,7 +13,8 @@
 - [[Profile Management]]
 - [[XVTR (Transverters)]]
 
-### Digital Modes
+### CW & Digital Modes
+- [[CW Decoder]]
 - [[WSJT-X Integration]]
 - [[CAT Control]]
 

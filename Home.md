@@ -21,8 +21,9 @@ Welcome to the AetherSDR documentation. AetherSDR is an open-source, Linux-nativ
 - [[Profile Management]] — Global, TX, and Mic profiles
 - [[XVTR (Transverters)]] — Transverter setup and operation
 
-## Digital Modes
+## CW & Digital Modes
 
+- [[CW Decoder]] — Real-time Morse decode with confidence coloring
 - [[WSJT-X Integration]] — FT8/FT4 with rigctld CAT control
 - [[CAT Control]] — Hamlib rigctld TCP and virtual serial ports
 
