@@ -27,6 +27,7 @@
 - [[Firmware Update]]
 
 ### Advanced
+- [[DSP Noise Mitigation]]
 - [[Multi-Flex]]
 - [[NR2 Noise Reduction]]
 - [[Troubleshooting]]

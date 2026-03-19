@@ -39,6 +39,7 @@ Welcome to the AetherSDR documentation. AetherSDR is an open-source, Linux-nativ
 
 ## Advanced
 
+- [[DSP Noise Mitigation]] — Complete guide to all noise reduction features
 - [[Multi-Flex]] — Operating alongside SmartSDR or Maestro
 - [[NR2 Noise Reduction]] — Client-side spectral noise reduction
 - [[Troubleshooting]] — Common issues and solutions
