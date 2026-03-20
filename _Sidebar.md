@@ -16,6 +16,7 @@
 ### CW & Digital Modes
 - [[CW Decoder]]
 - [[RADE Digital Voice]]
+- [[DAX Virtual Audio]]
 - [[WSJT-X Integration]]
 - [[CAT Control]]
 

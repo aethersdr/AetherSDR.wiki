@@ -1,39 +1,48 @@
 # WSJT-X Integration
 
-AetherSDR includes a built-in Hamlib rigctld server for CAT control with WSJT-X and other digital mode applications.
+AetherSDR provides full WSJT-X integration via built-in DAX virtual audio and Hamlib rigctld CAT control. No physical audio cables or external virtual audio software needed.
 
-## Quick Setup
+## Quick Setup (Linux)
 
-### WSJT-X Settings
+### 1. AetherSDR Setup
 
-1. Open WSJT-X → **Settings** → **Radio** tab
-2. Set **Rig**: `Hamlib NET rigctl`
-3. Set **Network Server**: `127.0.0.1:4532`
-4. Click **Test CAT** — should turn green
+1. Connect to your radio
+2. Set the slice to **DIGU** mode (for FT8/FT4/JT65/etc.)
+3. Set the slice's **DAX channel to 1** (VFO widget → DAX tab)
+4. Enable **DAX** and **rigctld** in the CAT applet (or auto-start via Settings)
 
-### WSJT-X Audio Settings
+### 2. WSJT-X Audio Settings
 
-1. Go to **Settings** → **Audio** tab
-2. **Soundcard Input**: Select your radio's audio output (or AetherSDR DAX device if configured)
-3. **Soundcard Output**: Select your radio's audio input
+1. Open WSJT-X → **File → Settings → Audio** tab
+2. **Soundcard Input:** Select **AetherSDR DAX 1**
+3. **Soundcard Output:** Select **AetherSDR TX**
 
-### AetherSDR Settings
+### 3. WSJT-X Radio Settings
 
-1. The rigctld server auto-starts if enabled in **Settings → Autostart rigctld with AetherSDR**
-2. Or manually enable in the **DIGI** applet → rigctld → **Enable**
-3. Default port: 4532
+1. Go to **Settings → Radio** tab
+2. **Rig:** `Hamlib NET rigctl`
+3. **Network Server:** `127.0.0.1:4532`
+4. **PTT Method:** `CAT`
+5. Click **Test CAT** — should turn green
+
+### 4. Verify
+
+- FT8 signals should appear in the WSJT-X waterfall
+- The DAX 1 level meter in AetherSDR's CAT applet shows activity
+- Click **Tune** in WSJT-X to verify TX (radio keys up, power gauge shows output)
 
 ## Alternative: Direct FlexRadio Connection
 
-WSJT-X has built-in FlexRadio support. You can connect directly:
+WSJT-X has built-in FlexRadio support. You can connect directly without AetherSDR's rigctld:
 
-1. Set **Rig**: `FlexRadio 6xxx`
-2. Set **Network Server**: `<radio IP>:4992`
-3. This bypasses AetherSDR's rigctld entirely
+1. Set **Rig:** `FlexRadio 6xxx`
+2. Set **Network Server:** `<radio IP>:4992`
+
+This bypasses AetherSDR's CAT control entirely. You still need DAX for audio.
 
 ## Multi-Channel CAT
 
-AetherSDR provides 4 independent CAT channels (A-D), each bound to a slice:
+AetherSDR provides 4 independent CAT channels, each bound to a slice:
 
 | Channel | TCP Port | PTY Path | Slice |
 |---------|----------|----------|-------|
@@ -42,10 +51,21 @@ AetherSDR provides 4 independent CAT channels (A-D), each bound to a slice:
 | C | 4534 | /tmp/AetherSDR-CAT-C | Slice 2 |
 | D | 4535 | /tmp/AetherSDR-CAT-D | Slice 3 |
 
-This allows running WSJT-X, Varac, fldigi, etc. simultaneously, each controlling its own slice.
+This allows running WSJT-X, VARA, fldigi, etc. simultaneously, each controlling its own slice. Pair each app with its own DAX channel and CAT port.
+
+## DAX Audio Details
+
+See the full [DAX Virtual Audio](DAX-Virtual-Audio) page for:
+- Per-channel gain controls
+- TX audio routing (automatic mode-aware gating)
+- Troubleshooting missing devices
+- Wiring other digital mode apps (VARA, fldigi, JS8Call)
 
 ## Troubleshooting
 
-- **WSJT-X "Test CAT" takes a long time** — This is normal. WSJT-X runs a test-tune sequence on first connect (changes frequency, checks response). Takes 10-30 seconds.
-- **PTT not working** — Make sure the correct slice has TX assigned (red TX badge in AetherSDR).
-- **Frequency not syncing** — Verify the rigctld port matches in both apps.
+- **No signals decoding:** Verify slice is in DIGU mode with DAX channel 1 assigned. Check that WSJT-X input is "AetherSDR DAX 1" (not your microphone).
+- **WSJT-X "Test CAT" takes a long time:** Normal. WSJT-X runs a test-tune sequence on first connect (10-30 seconds).
+- **PTT not working:** Make sure the correct slice has TX assigned (red TX badge in AetherSDR). PTT method must be `CAT` in WSJT-X.
+- **Frequency not syncing:** Verify the rigctld port matches in both apps (default 4532).
+- **"Error in Sound Input":** DAX may have been toggled off. Re-enable in the CAT applet and restart WSJT-X.
+- **TX audio not reaching radio:** Ensure WSJT-X output is "AetherSDR TX" and the TX slice is in DIGU mode.
