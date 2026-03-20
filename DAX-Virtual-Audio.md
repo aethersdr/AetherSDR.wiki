@@ -89,8 +89,10 @@ This is automatic — when you TX in DIGU mode, your digital app's audio flows t
 
 All DAX channels use:
 - **Sample rate:** 24,000 Hz
-- **Channels:** 2 (stereo)
+- **Channels:** 1 (mono)
 - **Format:** signed 16-bit integer (s16le)
+
+Ham radio DAX audio is inherently mono — SSB, CW, and digital modes are all single-channel. AetherSDR converts stereo radio audio to mono before feeding the DAX devices, and duplicates mono TX audio back to stereo for the radio.
 
 PipeWire/PulseAudio automatically resamples if your app requests a different rate (e.g., WSJT-X at 48kHz).
 
