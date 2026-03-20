@@ -25,7 +25,8 @@ Welcome to the AetherSDR documentation. AetherSDR is an open-source, Linux-nativ
 
 - [[CW Decoder]] — Real-time Morse decode with confidence coloring
 - [[RADE Digital Voice]] — FreeDV AI-based digital voice codec
-- [[WSJT-X Integration]] — FT8/FT4 with rigctld CAT control
+- [[DAX Virtual Audio]] — Virtual audio devices for digital mode apps (WSJT-X, VARA, fldigi)
+- [[WSJT-X Integration]] — FT8/FT4 with rigctld CAT control and DAX audio
 - [[CAT Control]] — Hamlib rigctld TCP and virtual serial ports
 
 ## Remote Operation
