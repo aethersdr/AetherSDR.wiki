@@ -31,14 +31,18 @@ AetherSDR provides full WSJT-X integration via built-in DAX virtual audio and Ha
 - The DAX 1 level meter in AetherSDR's CAT applet shows activity
 - Click **Tune** in WSJT-X to verify TX (radio keys up, power gauge shows output)
 
-## Alternative: Direct FlexRadio Connection
+## Native FlexRadio SmartSDR Integration
 
-WSJT-X has built-in FlexRadio support. You can connect directly without AetherSDR's rigctld:
+WSJT-X has built-in native support for FlexRadio SmartSDR slices — including AetherSDR. This is the simplest setup and **does not require rigctld**.
 
-1. Set **Rig:** `FlexRadio 6xxx`
-2. Set **Network Server:** `<radio IP>:4992`
+1. Go to **Settings → Radio** tab
+2. **Rig:** Select **FlexRadio SmartSDR Slice A** (or whichever slice you're using)
+3. **PTT Method:** `CAT`
+4. Click **Test CAT** — should turn green
 
-This bypasses AetherSDR's CAT control entirely. You still need DAX for audio.
+WSJT-X communicates directly with the radio through AetherSDR's SmartSDR protocol. Frequency, mode, and PTT all work natively. You still need DAX enabled for audio.
+
+> **Note:** The rigctld method (described in Quick Setup above) is an alternative if you prefer Hamlib-style CAT control, but it is **optional** when using the native SmartSDR integration.
 
 ## Multi-Channel CAT
 
