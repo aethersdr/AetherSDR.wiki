@@ -19,7 +19,7 @@ When DAX is enabled, AetherSDR creates virtual audio devices that appear in your
 
 ## Enabling DAX
 
-1. Open the **CAT** applet (right-side applet panel)
+1. Open the **DIGI** applet (right-side applet panel)
 2. Click the **DAX Enable** button
 3. The virtual devices appear immediately in PulseAudio/PipeWire
 
