@@ -52,7 +52,20 @@ Uses a CoreAudio HAL plugin (`AetherSDRDAX.driver`) installed in `/Library/Audio
 
 ### Windows
 
-DAX virtual audio is not yet available on Windows. Use SmartSDR's DAX or a third-party virtual audio cable. See [issue #87](https://github.com/ten9876/AetherSDR/issues/87) for tracking.
+Native DAX virtual audio devices are not yet available on Windows ([issue #87](https://github.com/ten9876/AetherSDR/issues/87)). The AetherSDR Windows binary works for spectrum, waterfall, RX speaker audio, and radio control, but digital mode apps need virtual audio routing to exchange audio with AetherSDR.
+
+**Workaround:** Install a third-party virtual audio cable to bridge audio between AetherSDR and your digital mode apps:
+
+- [VB-Cable](https://vb-audio.com/Cable/) (free, 1 cable; donationware for additional cables)
+- [Virtual Audio Cable (VAC)](https://vac.muzychenko.net/) (paid, multiple cables)
+- [VoiceMeeter](https://vb-audio.com/Voicemeeter/) (free, includes virtual I/O)
+
+Setup:
+1. In AetherSDR: set your PC audio output to the virtual cable input
+2. In your digital mode app (WSJT-X, fldigi, etc.): set the audio input to the virtual cable output
+3. Reverse for TX: app output → virtual cable → AetherSDR input
+
+This is a temporary workaround until native Windows DAX is implemented. For CAT control, AetherSDR's built-in rigctld works on Windows — configure your app to use `Hamlib NET rigctl` at `127.0.0.1:4532`.
 
 ## Per-Channel Gain
 
