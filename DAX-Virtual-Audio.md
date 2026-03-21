@@ -136,16 +136,35 @@ PipeWire/PulseAudio automatically resamples if your app requests a different rat
 - **Duplicate devices showing:** If AetherSDR crashed previously, stale pipe modules may remain. Restart AetherSDR — it cleans up stale modules automatically on DAX start.
 - **WSJT-X says "Error in Sound Input":** The PipeWire/PulseAudio node may have been destroyed (DAX toggled off). Re-enable DAX and restart WSJT-X.
 
-## Wiring Other Applications
+## Compatible Applications
 
-The same pattern works for any digital mode app:
+Any Linux digital mode app that uses standard audio devices and Hamlib rigctld works with AetherSDR:
 
-| Application | Input Device | Output Device | CAT Port |
-|-------------|-------------|---------------|----------|
-| WSJT-X | AetherSDR DAX 1 | AetherSDR TX | 4532 |
-| VARA HF | AetherSDR DAX 1 | AetherSDR TX | 4532 |
-| fldigi | AetherSDR DAX 1 | AetherSDR TX | 4532 |
-| JS8Call | AetherSDR DAX 1 | AetherSDR TX | 4532 |
-| VARA FM (2nd slice) | AetherSDR DAX 2 | AetherSDR TX | 4533 |
+| Application | Modes | Input Device | Output Device | CAT | Works? |
+|-------------|-------|-------------|---------------|-----|--------|
+| **WSJT-X** | FT8, FT4, JT65, JT9, Q65, WSPR | AetherSDR DAX 1 | AetherSDR TX | rigctld 4532 | Yes |
+| **fldigi** | PSK, RTTY, MFSK, CW, etc. | AetherSDR DAX 1 | AetherSDR TX | rigctld 4532 | Yes |
+| **JS8Call** | JS8 | AetherSDR DAX 1 | AetherSDR TX | rigctld 4532 | Yes |
+| **VARA HF/FM** | VARA | AetherSDR DAX 1 | AetherSDR TX | rigctld 4532 | Yes |
+| **FreeDV** | FreeDV digital voice | AetherSDR DAX 1 | AetherSDR TX | rigctld 4532 | Yes |
+| **Direwolf** | APRS, packet | AetherSDR DAX 1 | AetherSDR TX | — | Yes (audio only) |
 
-For SO2R (two radios/slices simultaneously), use different DAX channels and CAT ports for each app.
+For SO2R (two slices simultaneously), use different DAX channels and CAT ports for each app:
+
+| Application | DAX Channel | CAT Port |
+|-------------|-------------|----------|
+| App on Slice A | AetherSDR DAX 1 | 4532 |
+| App on Slice B | AetherSDR DAX 2 | 4533 |
+
+## Incompatible Applications
+
+Some ham radio apps are Windows-only and use Windows-specific interfaces (OmniRig, virtual COM ports) that don't work with AetherSDR's Linux DAX/rigctld:
+
+| Application | Why Incompatible | Alternative |
+|-------------|-----------------|-------------|
+| **PSK Express** (N7YG) | Windows-only, uses OmniRig for CAT | Use **fldigi** for PSK/RTTY on Linux |
+| **N7YG Digital Engine** | Windows-only, OmniRig/N3FJP | Use **fldigi** for PSK/RTTY on Linux |
+| **HRD Digital Master** | Windows-only, proprietary CAT | Use **fldigi** on Linux |
+| **N1MM Logger+** | Windows-only | Use contest loggers with Hamlib support |
+
+If you're running one of these apps on Windows alongside AetherSDR, you would need to use SmartSDR's own DAX and CAT on the Windows side — AetherSDR's DAX is for Linux/macOS apps.
