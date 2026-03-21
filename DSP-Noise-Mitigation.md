@@ -83,6 +83,10 @@ Wideband impulse noise blanker. Controlled via the ANT sub-menu on the left side
 
 ## Client-Side Filters
 
+> **Important:** NR2 and RN2 process audio **on your PC**, not on the radio. They only affect audio played through your computer's speakers or headphones. If you listen through the radio's physical outputs (line out, headphone jack, or front speaker), you will **not** hear NR2/RN2 processing — only the radio's built-in filters (NR, NRS, NRL, RNN, etc.) apply to those outputs.
+>
+> If you use headphones connected directly to the radio, consider switching to PC audio output to benefit from NR2/RN2. Alternatively, use the radio's built-in NR or RNN filters which do apply to the radio's headphone jack.
+
 ### NR2 — Spectral Noise Reduction
 **Purpose:** Advanced noise reduction using the Ephraim-Malah MMSE Log-Spectral Amplitude estimator with OSMS noise floor tracking.
 
