@@ -23,6 +23,7 @@
 ### Remote Operation
 - [[SmartLink Setup]]
 - [[Manual Connection]]
+- [[Low Bandwidth Connections]]
 
 ### Configuration
 - [[Radio Setup]]
