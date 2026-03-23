@@ -33,6 +33,7 @@ Welcome to the AetherSDR documentation. AetherSDR is an open-source, Linux-nativ
 
 - [[SmartLink Setup]] — Operate your radio over the internet
 - [[Manual Connection]] — Connect across routed networks without SmartLink
+- [[Low Bandwidth Connections]] — Reduce traffic for VPN, LTE, and metered links
 
 ## Radio Configuration
 
