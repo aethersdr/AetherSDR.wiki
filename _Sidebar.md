@@ -14,7 +14,9 @@
 - [[XVTR (Transverters)]]
 
 ### CW & Digital Modes
+- [[CWX Panel]]
 - [[CW Decoder]]
+- [[DVK Panel]]
 - [[RADE Digital Voice]]
 - [[DAX Virtual Audio]]
 - [[WSJT-X Integration]]

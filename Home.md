@@ -23,7 +23,9 @@ Welcome to the AetherSDR documentation. AetherSDR is an open-source, Linux-nativ
 
 ## CW & Digital Modes
 
+- [[CWX Panel]] — Keyboard-to-CW keying panel (CW/CWL modes)
 - [[CW Decoder]] — Real-time Morse decode with confidence coloring
+- [[DVK Panel]] — Digital Voice Keyer: 12-slot recording/playback for contesting (voice modes)
 - [[RADE Digital Voice]] — FreeDV AI-based digital voice codec
 - [[DAX Virtual Audio]] — Virtual audio devices for digital mode apps (WSJT-X, VARA, fldigi)
 - [[WSJT-X Integration]] — FT8/FT4 with rigctld CAT control and DAX audio
