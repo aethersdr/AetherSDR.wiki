@@ -9,6 +9,7 @@
 - [[RX Controls]]
 - [[TX Controls]]
 - [[Multi-Slice Operation]]
+- [[Diversity and ESC]]
 - [[TNF (Tracking Notch Filters)]]
 - [[Profile Management]]
 - [[XVTR (Transverters)]]
