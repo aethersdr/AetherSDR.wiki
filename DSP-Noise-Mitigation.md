@@ -1,6 +1,6 @@
 # DSP Noise Mitigation
 
-Flex Radios provide access to built-in noise mitigation features, plus two client-side noise reduction algorithms through AetherSDR: NR2 (spectral) and RN2 (neural network).
+Flex Radios provide access to built-in noise mitigation features, plus three client-side noise reduction algorithms through AetherSDR: NR2 (spectral), RN2 (neural network), and BNR (GPU-accelerated AI).
 
 ## Quick Reference
 
@@ -8,8 +8,9 @@ Flex Radios provide access to built-in noise mitigation features, plus two clien
 |---------|-----------|-------------|---------|
 | **NB** | Noise Blanker | Impulse noise (ignition, switching) | All radios |
 | **NR** | Noise Reduction | General broadband noise | All radios |
-| **NR2** | Spectral Noise Reduction | Complex noise, weak signals | Client (PC) |
-| **RN2** | Neural Noise Suppression (RNNoise) | Complex/varying noise (AI-based) | Client (PC) |
+| **NR2** | Spectral Noise Reduction | Complex noise, weak signals | Client (CPU) |
+| **RN2** | Neural Noise Suppression (RNNoise) | Complex/varying noise (AI-based) | Client (CPU) |
+| **BNR** | GPU Background Noise Removal (NVIDIA Maxine) | All noise types (large-scale AI) | Client (GPU) |
 | **ANF** | Auto Notch Filter | Single persistent tone | All radios |
 | **NRL** | Noise Reduction Leaky | Random band noise, background hiss | All radios |
 | **NRS** | Noise Reduction Speech | Background noise during voice | BigBend + Aurora |
@@ -139,6 +140,27 @@ Unlike the radio's RNN (which runs on the FPGA of BigBend/Aurora radios), RN2 ru
 
 **Note:** RN2 and NR2 are mutually exclusive — enabling one automatically disables the other. Either can be stacked with any radio-side filter (NR, NRL, NRS, etc.).
 
+### BNR — GPU Background Noise Removal (NVIDIA Maxine)
+**Purpose:** State-of-the-art AI noise removal using NVIDIA's Maxine BNR neural network, running on your local RTX GPU.
+
+BNR is the most powerful noise removal option available in AetherSDR. It uses a large-scale neural network optimized with TensorRT, running inside a self-hosted Docker container on your NVIDIA GPU. Audio is sent to the container via gRPC bidirectional streaming, denoised by the GPU in real time, and returned — all in about 15ms.
+
+**How it differs from NR2/RN2:** BNR is trained on vastly larger datasets with GPU-accelerated inference, producing cleaner audio with fewer artifacts. NR2 uses classical spectral statistics, RN2 uses a small CPU-side neural network, while BNR uses a full-scale GPU-optimized neural model.
+
+**Key features:**
+- NVIDIA Maxine BNR residual convolutional RNN, TensorRT optimized
+- 48kHz mono float32, 10ms processing chunks via gRPC
+- Adjustable intensity (0–100%) — dial in the exact amount of denoising
+- ~15ms added latency with jitter buffer for smooth playback
+- ~5% GPU utilization on RTX 4090, ~1.1 GB VRAM
+- Mutually exclusive with NR2 and RN2
+
+**Requirements:** NVIDIA RTX 4000+ GPU, Docker + NVIDIA Container Toolkit, one-time NGC account setup.
+
+**Enabling BNR:** Click the BNR button in the VFO DSP tab or the spectrum overlay DSP panel. Adjust intensity with the slider next to the button in the overlay panel. See [[BNR GPU Noise Removal]] for full setup instructions.
+
+**Note:** NR2, RN2, and BNR are mutually exclusive — enabling any one automatically disables the other two. All three can be stacked with any radio-side filter (NR, NRL, NRS, etc.).
+
 ## Usage Guidelines
 
 - Only enable a filter when its target noise type is present
@@ -149,6 +171,7 @@ Unlike the radio's RNN (which runs on the FPGA of BigBend/Aurora radios), RN2 ru
   - **NRF / NRS / RNN** → Voice clarity enhancement (BigBend/Aurora only)
   - **NR2** → Weak signal extraction (spectral), can stack with any radio-side filter
   - **RN2** → Voice in noise (neural network), alternative to NR2, can stack with any radio-side filter
+  - **BNR** → Maximum noise removal (GPU neural network), best quality, requires RTX 4000+
   - **NB / WNB** → Impulse noise (ignition, switching)
   - **APF** → CW signal peaking (CW mode only)
 
@@ -158,8 +181,8 @@ Not all DSP features are shown in every mode:
 
 | Mode | Available | Hidden |
 |------|-----------|--------|
-| **USB/LSB** | NR, NR2, NB, ANF, NRL, NRS, RNN, RN2, NRF, ANFL, ANFT | APF |
-| **CW** | NR, NR2, NB, APF, NRL, NRS, NRF | ANF, RNN, RN2, ANFL, ANFT |
-| **RTTY** | NR, NR2, NB, NRL, NRS, RNN, RN2, NRF | ANF, ANFL, ANFT |
-| **DIGU/DIGL** | NR, NR2, NB, NRL, NRS, RNN, RN2, NRF | ANF, ANFL, ANFT |
+| **USB/LSB** | NR, NR2, NB, ANF, NRL, NRS, RNN, RN2, BNR, NRF, ANFL, ANFT | APF |
+| **CW** | NR, NR2, NB, APF, NRL, NRS, BNR, NRF | ANF, RNN, RN2, ANFL, ANFT |
+| **RTTY** | NR, NR2, NB, NRL, NRS, RNN, RN2, BNR, NRF | ANF, ANFL, ANFT |
+| **DIGU/DIGL** | NR, NR2, NB, NRL, NRS, RNN, RN2, BNR, NRF | ANF, ANFL, ANFT |
 | **FM/NFM** | Hidden (OPT tab replaces DSP) | All |

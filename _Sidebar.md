@@ -34,6 +34,7 @@
 
 ### Advanced
 - [[DSP Noise Mitigation]]
+- [[BNR GPU Noise Removal]]
 - [[Multi-Flex]]
 - [[NR2 Noise Reduction]]
 - [[Troubleshooting]]
