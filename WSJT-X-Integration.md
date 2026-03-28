@@ -57,6 +57,10 @@ AetherSDR provides 4 independent CAT channels, each bound to a slice:
 
 This allows running WSJT-X, VARA, fldigi, etc. simultaneously, each controlling its own slice. Pair each app with its own DAX channel and CAT port.
 
+## WSJT-X Decode Spotting
+
+AetherSDR can listen for WSJT-X decode messages and automatically spot decoded stations on the panadapter. See the [[SpotHub]] wiki page for full details on the WSJT-X tab, including decode filters (CQ, CQ POTA, Calling Me), per-filter color coding, and SNR-based alpha transparency.
+
 ## DAX Audio Details
 
 See the full [DAX Virtual Audio](DAX-Virtual-Audio) page for:

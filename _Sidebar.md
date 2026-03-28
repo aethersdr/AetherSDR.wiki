@@ -23,6 +23,9 @@
 - [[WSJT-X Integration]]
 - [[CAT Control]]
 
+### Spotting
+- [[SpotHub]]
+
 ### Remote Operation
 - [[SmartLink Setup]]
 - [[Manual Connection]]
