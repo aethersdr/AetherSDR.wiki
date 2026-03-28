@@ -100,17 +100,31 @@ docker login nvcr.io
 # Username: $oauthtoken  (literally type this)
 # Password: <paste your NGC API key>
 
-# Pull and run the container
+# Pull and run the container (STREAMING MODE — required for real-time audio)
 docker run -d \
   --runtime=nvidia \
   -e NVIDIA_VISIBLE_DEVICES=all \
   --shm-size=256m \
   -p 8001:8001 -p 8000:8000 \
   -e NGC_API_KEY=$NGC_API_KEY \
+  -e MODEL_TYPE=v1-48k \
+  -e STREAMING=true \
   --restart unless-stopped \
   --name maxine-bnr \
-  nvcr.io/nim/nvidia/maxine-bnr:latest
+  nvcr.io/nim/nvidia/maxine-bnr:latest \
+  bash -c 'sed -i "s/^#if/if/;s/^#then/then/;s|^#/opt/maxine/grpc-streaming|/opt/maxine/grpc-streaming|;s/^#else/else/" /opt/maxine/grpc/run_grpc_service.sh && exec start_server'
 ```
+
+> **Critical: Streaming vs Transactional mode.** The Maxine BNR container (v1.6.1) ships with **two** gRPC services:
+>
+> | Path | Mode | Description |
+> |------|------|-------------|
+> | `/opt/maxine/grpc/` | **Transactional** (batch) | Accumulates all audio to a file, runs inference, returns result. NOT compatible with real-time use. |
+> | `/opt/maxine/grpc-streaming/` | **Streaming** (real-time) | Processes each 10ms chunk through Triton and returns denoised audio immediately. **Required by AetherSDR.** |
+>
+> The container's startup script has a `STREAMING` environment variable check that selects between them, but it is **commented out** in the current image. The `bash -c 'sed ...'` entrypoint override uncomments the check so `-e STREAMING=true` activates the streaming service.
+>
+> **If you omit the entrypoint override**, the container will always run the transactional service and BNR will silently fail — the client connects and sends audio, but never receives denoised audio back.
 
 The first run downloads the model (~1-2 GB). Subsequent starts use the cached model and boot in ~2 seconds.
 
@@ -121,8 +135,14 @@ docker logs -f maxine-bnr
 
 Look for:
 ```
-Maxine gRPC Service: Listening to 0.0.0.0:8001
+Maxine GRPC Service: Listening to 0.0.0.0:8001
 ```
+
+**Verify the streaming service is running** (not the transactional one):
+```bash
+docker exec maxine-bnr ps aux | grep bnr_service
+```
+You should see `/opt/maxine/grpc-streaming/bnr_service.py`. If you see `/opt/maxine/grpc/bnr_service.py` instead, the container is running in transactional mode — delete it and recreate with the command above.
 
 **The `--restart unless-stopped` flag** means the container automatically starts when Docker starts (on boot). You only need to run the `docker run` command once.
 
@@ -185,17 +205,13 @@ docker stop maxine-bnr
 # View logs
 docker logs -f maxine-bnr
 
+# Verify streaming mode
+docker exec maxine-bnr ps aux | grep bnr_service
+# Should show: /opt/maxine/grpc-streaming/bnr_service.py
+
 # Remove and recreate (e.g., after GPU driver update)
 docker rm -f maxine-bnr
-docker run -d \
-  --runtime=nvidia \
-  -e NVIDIA_VISIBLE_DEVICES=all \
-  --shm-size=256m \
-  -p 8001:8001 -p 8000:8000 \
-  -e NGC_API_KEY=$NGC_API_KEY \
-  --restart unless-stopped \
-  --name maxine-bnr \
-  nvcr.io/nim/nvidia/maxine-bnr:latest
+# Re-run the full docker run command from Step 5 (with the streaming entrypoint override)
 ```
 
 ## Daily Use
@@ -239,6 +255,28 @@ The container doesn't exist. Run the `docker run` command from Step 5 to create 
 
 ### Container shows "Running" but BNR won't connect
 The gRPC server inside the container may still be loading the model. Wait 5-10 seconds after container start, then try again. AetherSDR will retry automatically up to 5 times (2 seconds apart).
+
+### BNR connects but no denoised audio (silence)
+
+**Most likely cause: the container is running the transactional (batch) service instead of the streaming service.**
+
+Verify which service is running:
+```bash
+docker exec maxine-bnr ps aux | grep bnr_service
+```
+
+- `/opt/maxine/grpc/bnr_service.py` — **wrong** (transactional mode, batch processing)
+- `/opt/maxine/grpc-streaming/bnr_service.py` — **correct** (streaming mode, real-time)
+
+The transactional service accumulates all audio into a file before running inference. Since AetherSDR streams audio indefinitely, inference never starts and no denoised audio is returned.
+
+To fix, delete the container and recreate it with the streaming entrypoint override from Step 5:
+```bash
+docker rm -f maxine-bnr
+# Re-run the full docker run command from Step 5
+```
+
+The Maxine BNR container (v1.6.1) has the streaming mode selector commented out in its startup script. The `sed` command in the Step 5 `docker run` uncomments it. If the container was created without this override (e.g., from a plain `docker run` without the `bash -c` entrypoint), it will always use the transactional service.
 
 ### "unable to get number of CUDA devices" in container logs
 The container can't access the GPU. This is usually caused by using `--gpus all` instead of `--runtime=nvidia`, or after a driver update. Fix:
