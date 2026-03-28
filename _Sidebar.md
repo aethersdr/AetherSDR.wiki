@@ -18,6 +18,7 @@
 - [[CWX Panel]]
 - [[CW Decoder]]
 - [[DVK Panel]]
+- [[RTTY Operation]]
 - [[RADE Digital Voice]]
 - [[DAX Virtual Audio]]
 - [[WSJT-X Integration]]
