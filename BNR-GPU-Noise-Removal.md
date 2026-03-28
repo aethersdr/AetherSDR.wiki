@@ -101,10 +101,12 @@ docker login nvcr.io
 # Password: <paste your NGC API key>
 
 # Pull and run the container
-docker run -d --gpus all --shm-size=8gb \
+docker run -d \
+  --runtime=nvidia \
+  -e NVIDIA_VISIBLE_DEVICES=all \
+  --shm-size=256m \
   -p 8001:8001 -p 8000:8000 \
   -e NGC_API_KEY=$NGC_API_KEY \
-  -e STREAMING=true \
   --restart unless-stopped \
   --name maxine-bnr \
   nvcr.io/nim/nvidia/maxine-bnr:latest
@@ -185,10 +187,12 @@ docker logs -f maxine-bnr
 
 # Remove and recreate (e.g., after GPU driver update)
 docker rm -f maxine-bnr
-docker run -d --gpus all --shm-size=8gb \
+docker run -d \
+  --runtime=nvidia \
+  -e NVIDIA_VISIBLE_DEVICES=all \
+  --shm-size=256m \
   -p 8001:8001 -p 8000:8000 \
   -e NGC_API_KEY=$NGC_API_KEY \
-  -e STREAMING=true \
   --restart unless-stopped \
   --name maxine-bnr \
   nvcr.io/nim/nvidia/maxine-bnr:latest
@@ -237,13 +241,18 @@ The container doesn't exist. Run the `docker run` command from Step 5 to create 
 The gRPC server inside the container may still be loading the model. Wait 5-10 seconds after container start, then try again. AetherSDR will retry automatically up to 5 times (2 seconds apart).
 
 ### "unable to get number of CUDA devices" in container logs
-The NVIDIA Container Toolkit lost GPU access (common after driver updates or reboots). Fix:
+The container can't access the GPU. This is usually caused by using `--gpus all` instead of `--runtime=nvidia`, or after a driver update. Fix:
 ```bash
 sudo nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml
 sudo systemctl restart docker
 docker rm -f maxine-bnr
-# Re-run the docker run command from Step 5
+# Re-run the docker run command from Step 5 (must use --runtime=nvidia)
 ```
+
+**Important:** The container must be created with `--runtime=nvidia`, not `--gpus all`. On some systems with newer NVIDIA drivers (595+), `--gpus all` does not properly pass GPU access to the container. If you created the container with `--gpus all`, delete it and recreate with the command from Step 5.
+
+### "No space left on device" / shared memory errors
+The Triton inference server needs shared memory for its Python backend. Fix by recreating the container with `--shm-size=256m` (included in the Step 5 command).
 
 ### Choppy audio with BNR enabled
 This was fixed in v0.7.6 with the jitter buffer. If you still experience it, check `docker logs maxine-bnr` for errors — the model may have failed to load.
