@@ -32,6 +32,11 @@
 - [[Manual Connection]]
 - [[Low Bandwidth Connections]]
 
+### External Control
+- [[FlexControl Tuning Knob]]
+- [[MIDI Controller Mapping]]
+- [[USB Cable Management]]
+
 ### Configuration
 - [[Radio Setup]]
 - [[Audio Settings]]

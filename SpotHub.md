@@ -2,11 +2,11 @@
 
 SpotHub is AetherSDR's unified spot management system. Access it from **Settings → SpotHub...**
 
-SpotHub aggregates spots from four independent sources, displays them on the panadapter as color-coded callsign labels, and provides a sortable spot list with band filtering. All spot sources run on a dedicated worker thread with batched 1/second forwarding to the radio.
+SpotHub aggregates spots from five independent sources, displays them on the panadapter as color-coded callsign labels, and provides a sortable spot list with band filtering. All spot sources run on a dedicated worker thread with batched 1/second forwarding to the radio.
 
 ## Tabs
 
-SpotHub has six tabs: **Cluster**, **RBN**, **WSJT-X**, **POTA**, **Spot List**, and **Display**.
+SpotHub has seven tabs: **Cluster**, **RBN**, **WSJT-X**, **POTA**, **FreeDV**, **Spot List**, and **Display**.
 
 ---
 
@@ -87,6 +87,28 @@ Polls the POTA API for active park activations.
 
 POTA spots show the park reference and name in the Comment column (e.g., `US-4567 Yellowstone National Park SSB`). The API is polled at `https://api.pota.app/spot/activator` — no authentication required. Only new spots are forwarded (tracked by `spotId`).
 
+## FreeDV (FreeDV Reporter)
+
+Connects to the FreeDV QSO Reporter at `qso.freedv.org` via WebSocket for real-time FreeDV station spots.
+
+- **Auto-Start** — automatically connect when radio connects
+- **Console** — shows active FreeDV stations with callsign, frequency, mode, and grid square
+- **Spot Color** — configurable (default: dark orange `#FF8C00`)
+- **Spot Lifetime** — 120 seconds (default), configurable via `FreeDvSpotLifetime` setting
+- **Log File** — `~/.config/AetherSDR/freedv.log`
+
+### How It Works
+
+The FreeDV QSO Reporter uses Socket.IO v4 over WebSocket (no REST API). AetherSDR connects in view-only mode (no callsign required) and receives real-time events:
+
+- **`freq_change`** — a station is active at a frequency → creates a spot
+- **`rx_report`** — a station decoded another station → creates a spot with SNR
+- **`new_connection`** / **`remove_connection`** — stations come online / go offline
+
+On initial connect, the server replays all currently active stations, so spots appear immediately.
+
+FreeDV spots show the mode (e.g., "700E", "1600") and grid square in the Comment column. Requires `qt6-websockets` package (optional dependency — FreeDV tab hidden if not available).
+
 ---
 
 ## Spot List
@@ -103,7 +125,7 @@ A sortable table showing all spots from all sources in one view.
 | Comment | Mode, park reference, decoded message, etc. |
 | Spotter | Who spotted the station |
 | Band | Auto-detected band (160m-6m) |
-| Source | Which source provided the spot (Cluster, RBN, WSJT-X, POTA) |
+| Source | Which source provided the spot (Cluster, RBN, WSJT-X, POTA, FreeDV) |
 
 ### Features
 
