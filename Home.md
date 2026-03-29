@@ -26,10 +26,21 @@ Welcome to the AetherSDR documentation. AetherSDR is an open-source, Linux-nativ
 - [[CWX Panel]] — Keyboard-to-CW keying panel (CW/CWL modes)
 - [[CW Decoder]] — Real-time Morse decode with confidence coloring
 - [[DVK Panel]] — Digital Voice Keyer: 12-slot recording/playback for contesting (voice modes)
+- [[RTTY Operation]] — Mark/Space lines, shift settings, external software setup
 - [[RADE Digital Voice]] — FreeDV AI-based digital voice codec
 - [[DAX Virtual Audio]] — Virtual audio devices for digital mode apps (WSJT-X, VARA, fldigi)
 - [[WSJT-X Integration]] — FT8/FT4 with rigctld CAT control and DAX audio
 - [[CAT Control]] — Hamlib rigctld TCP and virtual serial ports
+
+## Spotting
+
+- [[SpotHub]] — Unified spot manager (DX Cluster, RBN, WSJT-X, POTA, FreeDV)
+
+## External Control
+
+- [[FlexControl Tuning Knob]] — USB tuning knob with acceleration and configurable buttons
+- [[MIDI Controller Mapping]] — Map any MIDI controller to 50+ radio parameters with Learn mode
+- [[USB Cable Management]] — Configure CAT, BCD, Bit, and Passthrough cables on the radio's USB ports
 
 ## Remote Operation
 
