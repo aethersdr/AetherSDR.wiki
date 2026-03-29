@@ -21,6 +21,7 @@
 - [[RTTY Operation]]
 - [[RADE Digital Voice]]
 - [[DAX Virtual Audio]]
+- [[DAX IQ Streaming]]
 - [[WSJT-X Integration]]
 - [[CAT Control]]
 

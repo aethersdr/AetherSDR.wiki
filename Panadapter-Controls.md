@@ -61,3 +61,24 @@ When you pan the display so the VFO frequency is off-screen, a two-line label ap
 - VFO frequency
 
 Double-click the indicator to recenter on the VFO.
+
+## Status Bar Controls
+
+The status bar at the bottom of the main window contains:
+
+- **+PAN icon** — painted spectrum waveform with + sign. Click to add a panadapter (multi-pan mode). Tooltip: "Add Panadapter"
+- **☰ (hamburger)** — toggle the right applet panel visibility. Cyan when panel is shown, dim when hidden. Also available via **View → Applet Panel**.
+
+## Applet Panel
+
+The right-side applet panel hosts all radio controls (VU, RX, TX, PHNE, P/CW, EQ, DIGI, etc.).
+
+### Collapsing the Panel
+
+Click the ☰ hamburger icon in the status bar (or use **View → Applet Panel**) to hide the panel. The spectrum/waterfall expands to fill the freed space. State persists across restarts.
+
+### Reordering Applets
+
+Each applet has a draggable title bar with ⋮⋮ grip dots. Drag the title bar to reorder applets in the panel. The order persists across restarts.
+
+To restore the default order: **View → Reset Applet Order**.

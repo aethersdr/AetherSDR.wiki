@@ -42,11 +42,19 @@ Mode-dependent DSP toggles:
 ### DAX
 - DAX channel selector (Off, 1-4)
 
-## Close and Lock Buttons
+## Slice Buttons
 
-Floating beside the VFO widget:
+Floating beside the VFO widget, stacked vertically:
 - **✕** — close the slice (removes from radio)
 - **🔒** — lock the VFO (prevents tuning changes)
+- **⏺** — record slice audio (pulses red while recording)
+- **▶** — play recorded audio (disabled until recording exists)
+
+### Record & Play
+
+The radio manages recording internally (up to ~2 minutes per slice). Press ⏺ to start recording, press again to stop. The ▶ button enables once a recording exists.
+
+**Voice keyer**: To transmit recorded audio, press MOX first, then ▶. The radio routes playback to the TX path.
 
 ## TX Badge
 

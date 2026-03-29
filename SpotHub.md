@@ -204,3 +204,39 @@ All SpotHub settings are persisted in `~/.config/AetherSDR/AetherSDR.settings`:
 | `SpotsMaxLevel` | `3` | Max label stacking depth |
 | `SpotFontSize` | `16` | Label font size (px) |
 | `SpotBandFilter_*` | `True` | Per-band filter state |
+| `ManualSpotColor` | `#00FF00` | Manual spot color (green) |
+| `ManualSpotLifetime` | `1800` | Manual spot lifetime (seconds) |
+| `SpotForwardToCluster` | `False` | Forward manual spots to DX cluster |
+
+---
+
+## Manual Spot Creation (Click-to-Spot)
+
+Right-click on the panadapter to manually create spots:
+
+### Adding a Spot
+
+1. Right-click on an empty area of the panadapter
+2. Select **"Add Spot at X.XXX MHz..."**
+3. Fill in the dialog:
+   - **Frequency** — pre-filled from click position, snapped to tuning step size
+   - **Callsign** — required
+   - **Comment** — optional
+   - **Lifetime** — 5 min, 15 min, 30 min, 1 hour, or 2 hours
+   - **Forward to DX Cluster** — if checked and cluster is connected, sends a standard `DX` command
+4. Click OK — the spot appears on the panadapter
+
+### Right-Click on Existing Spots
+
+Right-click directly on a spot label for additional options:
+
+| Action | Description |
+|--------|-------------|
+| **Tune to \<callsign\>** | Tunes the active slice to the spot frequency |
+| **Copy Callsign** | Copies callsign to clipboard |
+| **Lookup on QRZ** | Opens qrz.com/db/\<callsign\> in your browser |
+| **Remove Spot** | Removes the spot from the radio |
+
+### Label Deconfliction
+
+Spot labels automatically stack across multiple levels to avoid overlap. When more spots exist than the configured level depth allows, overflow spots are grouped into cluster badges (+N) that can be clicked to expand.
