@@ -36,6 +36,7 @@
 ### External Control
 - [[FlexControl Tuning Knob]]
 - [[MIDI Controller Mapping]]
+- [[TGXL Tuner Control]]
 - [[USB Cable Management]]
 
 ### Configuration

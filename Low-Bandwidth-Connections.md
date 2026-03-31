@@ -61,6 +61,36 @@ SmartSDR sends `client low_bw_connect` automatically and only for SmartLink (WAN
 | Manual IP over LAN | Auto | Unchecked |
 | Manual IP over WAN | Opus | Checked |
 
+## Option 3: Network MTU
+
+**Location:** Settings > Radio Setup > Network > Advanced > Network MTU
+
+The radio's Network MTU setting controls the maximum size of VITA-49 UDP packets. The default in AetherSDR is **1450 bytes** (reduced from the radio default of 1500), which is compatible with most VPN and SD-WAN tunnels.
+
+### Why this matters
+
+VITA-49 FFT and waterfall packets are ~1436 bytes at MTU 1500. Most VPN tunnels add encapsulation overhead that reduces the effective MTU:
+
+| Tunnel Type | Typical Effective MTU |
+|-------------|----------------------|
+| WireGuard | 1420 bytes |
+| OpenVPN (UDP) | 1400 bytes |
+| Cisco SD-WAN | 1400-1450 bytes |
+| ZeroTier | ~1400 bytes |
+| Tailscale | 1280-1420 bytes |
+
+When a 1436-byte packet exceeds the tunnel MTU, it is either fragmented (adding latency) or silently dropped (causing missing spectrum/waterfall). Audio packets are smaller (~1052 bytes) and usually pass through — this is why you might hear audio but see no spectrum over a VPN.
+
+### Recommended MTU Settings
+
+| Connection | MTU Setting |
+|------------|-------------|
+| Home LAN | 1500 (or leave at 1450) |
+| VPN / SD-WAN | 1450 (default) |
+| Satellite / high-overhead tunnels | 1300-1400 |
+
+AetherSDR sends `client set enforce_network_mtu=1 network_mtu=<value>` to the radio on each connect. This is a per-session client-side setting — it does not permanently change the radio's configuration or affect other clients.
+
 ## Additional Tips for Low Bandwidth
 
 Beyond the two settings above, you can further reduce traffic client-side:

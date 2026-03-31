@@ -45,14 +45,32 @@ Click and drag the divider bar between the FFT and waterfall to resize. The spli
 
 ## Band Plan Overlay
 
-The bottom 8px of the FFT shows ARRL band allocations:
+The bottom strip of the FFT shows band allocations with color-coded segments:
 - **Blue** — CW
 - **Red** — Data/Digital
 - **Orange** — Phone/SSB
 - **Cyan** — Beacons
-- **White dots** — spot frequencies (QRP calling, SSTV, etc.) — hover for tooltip
+- **Purple** — Satellite
+- **Yellow** — All modes / FM
+- **White dots** — spot frequencies (QRP calling, FT8, WSPR, etc.) — hover for tooltip
 
-License class brightness: Extra (dim) → General (medium) → Technician (bright)
+### Selecting a Band Plan
+
+**View → Band Plan** offers two controls:
+
+**Size:** Off, Small (6pt), Medium (10pt), Large (12pt), Huge (16pt) — controls the strip height and font size.
+
+**Region:** Select from four bundled band plans:
+- **ARRL (US)** — US allocations with Extra/General/Technician license class markings
+- **IARU Region 1** — Europe, Africa, Middle East, Northern Asia
+- **IARU Region 2** — Americas (similar to ARRL but without US license class distinctions)
+- **IARU Region 3** — Asia-Pacific, Oceania
+
+Key differences between regions include band edges (Region 1 stops 80m at 3.800, Region 2 extends to 4.000; Region 1/3 stop 40m at 7.200, Region 2 extends to 7.300) and CW/Phone boundaries.
+
+The selected plan persists across restarts. Each plan includes both segment allocations and spot frequency markers (FT8, WSPR, QRP calling frequencies, etc.).
+
+License class brightness (ARRL plan only): Extra (dim) → General (medium) → Technician (bright). IARU plans do not use US license class distinctions.
 
 ## Off-Screen VFO Indicator
 
