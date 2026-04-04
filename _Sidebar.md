@@ -34,6 +34,7 @@
 - [[Low Bandwidth Connections]]
 
 ### External Control
+- [[StreamDeck]]
 - [[FlexControl Tuning Knob]]
 - [[MIDI Controller Mapping]]
 - [[TGXL Tuner Control]]
