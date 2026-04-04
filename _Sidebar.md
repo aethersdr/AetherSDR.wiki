@@ -24,6 +24,7 @@
 - [[DAX IQ Streaming]]
 - [[WSJT-X Integration]]
 - [[CAT Control]]
+- [[TCI Server]]
 
 ### Spotting
 - [[SpotHub]]
