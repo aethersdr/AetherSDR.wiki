@@ -47,6 +47,7 @@
 - [[Firmware Update]]
 
 ### Advanced
+- [[GPU Rendering]]
 - [[DSP Noise Mitigation]]
 - [[BNR GPU Noise Removal]]
 - [[Multi-Flex]]
