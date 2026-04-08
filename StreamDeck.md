@@ -53,25 +53,12 @@ If you haven't already, download and install the [Elgato Stream Deck app](https:
 
 ### Install the AetherSDR Plugin
 
-1. Download the AetherSDR source or clone the repository:
-   ```
-   git clone https://github.com/ten9876/AetherSDR.git
-   ```
+1. Go to the [AetherSDR releases page](https://github.com/ten9876/AetherSDR/releases/latest)
+2. Download **`com.aethersdr.radio.streamDeckPlugin`**
+3. Double-click the downloaded file — the Elgato app installs it automatically
+4. The "AetherSDR" category now appears in the Elgato app's action list
 
-2. Open a terminal in the plugin directory:
-   ```
-   cd AetherSDR/plugins/elgato-aethersdr
-   ```
-
-3. Build the plugin:
-   ```
-   npm install
-   npm run package
-   ```
-
-4. Double-click the generated `aethersdr.streamDeckPlugin` file — the Elgato app will install it automatically.
-
-5. The "AetherSDR" category now appears in the Elgato app's action list.
+That's it — no command line, no build tools, just download and double-click.
 
 ### Add Actions to Your Deck
 
