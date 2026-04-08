@@ -1,138 +1,157 @@
 # StreamDeck Integration
 
-AetherSDR includes native Elgato StreamDeck support — no external software required. The StreamDeck connects directly via USB HID and displays live radio state on its LCD keys.
+AetherSDR supports Elgato Stream Deck devices via the [StreamController](https://streamcontroller.github.io/docs/) plugin system and AetherSDR's built-in [TCI server](TCI-Server). This approach works with all Stream Deck models on Linux, macOS, and Windows.
 
-## Supported Devices
+> **Note:** Prior to v0.8.6, AetherSDR had native USB HID StreamDeck support. This was replaced by the TCI-based plugin for better flexibility, cross-platform support, and community extensibility.
 
-| Model | Keys | Dials | Touchscreen | Status |
-|-------|------|-------|-------------|--------|
-| Stream Deck Mini | 6 (3×2) | — | — | Supported |
-| Stream Deck Mini MK2 | 6 (3×2) | — | — | Supported |
-| Stream Deck Original | 15 (5×3) | — | — | Supported |
-| Stream Deck Original V2 | 15 (5×3) | — | — | Supported |
-| Stream Deck MK2 | 15 (5×3) | — | — | Supported |
-| Stream Deck XL | 32 (8×4) | — | — | Supported |
-| Stream Deck XL V2 | 32 (8×4) | — | — | Supported |
-| Stream Deck Neo | 8 (4×2) | — | Info strip | Supported |
-| Stream Deck Pedal | 3 | — | — | Supported |
-| Stream Deck + | 8 (4×2) | 4 | 800×100 | Supported |
-| **Stream Deck + XL** | **36 (9×4)** | **6** | **1200×100** | **Tested** |
+## Prerequisites
 
-## Setup
+1. **AetherSDR v0.8.6+** with TCI server enabled
+2. **StreamController** — the open-source Linux Stream Deck application ([installation guide](https://streamcontroller.github.io/docs/latest/installation/))
+3. Python 3.10+
 
-### Linux
+## Installation
 
-1. Install the udev rule for non-root HID access:
-   ```bash
-   echo 'SUBSYSTEM=="usb", ATTRS{idVendor}=="0fd9", TAG+="uaccess"' | sudo tee /etc/udev/rules.d/70-streamdeck.rules
-   sudo udevadm control --reload-rules && sudo udevadm trigger
-   ```
-2. Unplug and replug the StreamDeck
-3. Launch AetherSDR — the device is auto-detected
+### 1. Enable the TCI Server
 
-### macOS / Windows
+In AetherSDR, go to **Settings → Autostart TCI with AetherSDR** and check it. The TCI WebSocket server listens on port 40001 by default.
 
-Plug in the StreamDeck and launch AetherSDR. No additional drivers needed.
+Verify it's running: connect to a radio, then check the status bar — you should see the TCI icon.
 
-## Default Layout (XL+ / XL)
+### 2. Install StreamController
 
-```
-Row 1: [160m] [80m] [60m] [40m] [30m] [20m] [17m] [15m] [12m]
-Row 2: [10m]  [6m]  [USB] [LSB] [CW]  [FT8] [AM]  [FM]  [SAM]
-Row 3: [FREQ] [FREQ] [SPLIT] [LOCK] [MUTE] [MOX] [TUNE] [ATU]
-Row 4: [NB]  [NR]  [ANF] [NR2] [RN2] [APF] [AGC] [DAX] [APD]
+Follow the [StreamController installation guide](https://streamcontroller.github.io/docs/latest/installation/) for your platform.
+
+### 3. Install the AetherSDR Plugin
+
+Copy the plugin from the AetherSDR source tree to StreamController's plugin directory:
+
+```bash
+# Linux
+cp -r /path/to/AetherSDR/plugins/streamcontroller-aethersdr \
+  ~/.var/app/com.core447.StreamController/data/plugins/com_aethersdr_radio
+
+# Or if using a system install:
+cp -r /usr/share/AetherSDR/plugins/streamcontroller-aethersdr \
+  ~/.var/app/com.core447.StreamController/data/plugins/com_aethersdr_radio
 ```
 
-Smaller devices use a subset of these buttons based on available keys.
+Restart StreamController after copying. The "AetherSDR" plugin should appear in the plugin list.
 
-## Button Actions
+### 4. Configure the Connection
 
-### Row 1 — Band Select
-Press a band button to tune to that band's default frequency and recenter the panadapter. The active band is highlighted in cyan.
+The plugin connects to AetherSDR's TCI server at `ws://localhost:40001` automatically. No configuration needed if both are running on the same machine.
 
-### Row 2 — Mode Select
-Press a mode button to switch the active slice's mode. The active mode is highlighted. 10m and 6m are band buttons in this row.
+For remote operation, set the TCI host in the plugin settings to the IP of the machine running AetherSDR.
 
-### Row 3 — Controls
+## Available Actions (43 total)
 
-| Button | Action |
-|--------|--------|
-| FREQ | Frequency display (no action) |
-| SPLIT | Toggle split mode (creates TX slice) |
-| LOCK | Toggle slice lock |
-| MUTE | Toggle slice audio mute |
-| MOX | Toggle transmit |
-| TUNE | Toggle tune carrier (blocked when TGXL is in Operate) |
-| ATU | Start ATU / TGXL autotune (auto-detects TGXL) |
+### TX Control
+| Action | Description |
+|--------|-------------|
+| PTT | Push-to-talk (hold to transmit) |
+| MOX Toggle | Toggle transmit on/off |
+| TUNE Toggle | Toggle tune carrier |
+| RF Power | Adjust RF power level |
+| Tune Power | Adjust tune power level |
 
-### Row 4 — DSP Toggles
+### Frequency / Band
+| Action | Description |
+|--------|-------------|
+| Band 160m–6m | Direct band select (11 bands) |
+| Band Up / Down | Step through bands sequentially |
+| Tune Up / Down | Nudge frequency by one step |
 
-| Button | Action |
-|--------|--------|
-| NB | Toggle noise blanker |
-| NR | Toggle noise reduction |
-| ANF | Toggle auto notch filter |
-| NR2 | Toggle client-side spectral NR |
-| RN2 | Toggle client-side RNNoise |
-| APF | Toggle audio peak filter |
-| AGC | Cycle AGC mode: off → slow → med → fast |
-| DAX | Toggle DAX audio |
-| APD | Toggle adaptive predistortion |
+### Mode
+| Action | Description |
+|--------|-------------|
+| Mode USB, LSB, CW, AM, FM, DIGU, DIGL, FT8 | Direct mode select |
 
-## Dial Actions (Stream Deck + / + XL)
+### Audio
+| Action | Description |
+|--------|-------------|
+| Mute Toggle | Toggle audio mute |
+| Volume Up / Down | Adjust AF gain |
 
-| Dial | Turn | Push |
-|------|------|------|
-| 1 | VFO tuning | Cycle step size |
-| 2 | AF gain | Toggle mute |
-| 3 | RF power | Toggle TUNE |
-| 4 | Squelch level | Toggle squelch on/off |
-| 5 | RIT offset | Toggle RIT on/off |
-| 6 | XIT offset | Toggle XIT on/off |
+### DSP
+| Action | Description |
+|--------|-------------|
+| NB Toggle | Noise blanker |
+| NR Toggle | Noise reduction |
+| ANF Toggle | Auto notch filter |
+| APF Toggle | Audio peak filter |
+| SQL Toggle | Squelch |
 
-## Touchscreen Strip (Stream Deck + / + XL)
+### Slice
+| Action | Description |
+|--------|-------------|
+| Split Toggle | Toggle split mode |
+| Lock Toggle | Toggle VFO lock |
+| RIT Toggle | Toggle RIT |
+| XIT Toggle | Toggle XIT |
 
-Displays the current frequency and mode. Updates in real time.
+### DVK (Digital Voice Keyer)
+| Action | Description |
+|--------|-------------|
+| Play | Play DVK recording |
+| Record | Start/stop DVK recording |
 
-## Configuration
+## Layout Tips
 
-Open **Settings → StreamDeck...** to access the configuration dialog:
+- **Stream Deck XL (32 keys):** Use Row 1 for bands, Row 2 for modes, Row 3 for TX/slice controls, Row 4 for DSP toggles
+- **Stream Deck MK2 (15 keys):** Focus on the controls you use most — band/mode on top rows, TX/DSP on bottom
+- **Stream Deck Mini (6 keys):** PTT, MOX, TUNE, band up/down, and one mode toggle
+- **Stream Deck + (8 keys + 4 dials):** Keys for toggles, assign dials to VFO tune, volume, RF power, squelch via StreamController's dial actions
+- **Stream Deck Pedal (3 keys):** PTT on center pedal, band up/down on sides
 
-- **Device selector** — choose which connected StreamDeck to configure
-- **Visual button grid** — shows the current layout with row labels
-- **Brightness slider** — adjust key backlight brightness (0–100%)
-- **Dial info** — shows current dial assignments and push actions
+## How It Works
 
-## Live Updates
+```
+StreamDeck Hardware
+       ↓ USB HID
+StreamController App
+       ↓ Plugin API
+AetherSDR Plugin (Python)
+       ↓ WebSocket
+AetherSDR TCI Server (port 40001)
+       ↓ TCP 4992
+FlexRadio
+```
 
-All key images update at 10 Hz:
-- Band/mode highlights follow the active slice
-- Frequency display tracks VFO changes
-- MOX turns red during transmit
-- TUNE turns amber during tune
-- DSP toggles reflect current state
-- Image caching ensures only changed keys are sent to the device
+The plugin maintains a persistent WebSocket connection to AetherSDR's TCI server. Button presses send TCI commands; radio state changes are pushed back to update button labels and indicators.
 
 ## Troubleshooting
 
-### Device not detected
-- Check `lsusb | grep 0fd9` — you should see your StreamDeck
-- Ensure the udev rule is installed (Linux)
-- Try unplugging and replugging
+### Plugin not appearing in StreamController
+- Verify the plugin was copied to the correct directory
+- Check that the directory name is `com_aethersdr_radio`
+- Restart StreamController
 
-### Keys not updating
-- Check Settings → StreamDeck... — device should show as connected
-- Restart AetherSDR if the device was plugged in after launch
+### Buttons not responding
+- Check that AetherSDR is running and connected to a radio
+- Verify TCI is enabled: **Settings → Autostart TCI with AetherSDR**
+- Check StreamController logs for WebSocket connection errors
 
-### Device freezes
-- Unplug and replug the USB cable — this resets the HID interface
-- This can happen if AetherSDR crashes while writing to the device
+### Connection refused
+- Ensure AetherSDR's TCI server is running (port 40001)
+- If running remotely, check firewall rules for port 40001
+- Try `wscat -c ws://localhost:40001` to test the connection manually
 
-## Dependencies
+## Extending the Plugin
 
-StreamDeck support requires the `hidapi` library:
-- **Arch/CachyOS:** `pacman -S hidapi`
-- **Ubuntu/Debian:** `apt install libhidapi-dev`
-- **macOS:** `brew install hidapi`
+The plugin source is in `plugins/streamcontroller-aethersdr/` in the AetherSDR repository. Each action is a self-contained Python class in the `actions/` directory. To add a new action:
 
-The feature is compiled when `hidapi` is found (`HAVE_HIDAPI`). If not available, StreamDeck support is silently disabled.
+1. Create a new directory under the appropriate category (e.g., `actions/DSP/MyAction/`)
+2. Create `MyAction.py` extending `ActionBase` from the plugin
+3. Register it in `main.py`
+
+See the [TCI protocol documentation](https://github.com/ExpertSDR3/TCI) for available commands.
+
+## Migration from Native StreamDeck (pre-v0.8.6)
+
+If you were using the built-in StreamDeck support in v0.8.5 or earlier:
+
+1. The `hidapi` library is no longer required for StreamDeck (still needed for HID encoders like FlexControl)
+2. The **Settings → StreamDeck...** menu item has been removed
+3. Install StreamController + the AetherSDR plugin as described above
+4. The udev rule for StreamDeck access is now managed by StreamController, not AetherSDR
