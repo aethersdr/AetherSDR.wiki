@@ -99,10 +99,13 @@ Unplug and replug your Stream Deck after running this.
 
 ### Install the AetherSDR Plugin
 
-Copy the plugin to StreamController's plugin directory:
+1. Go to the [AetherSDR releases page](https://github.com/ten9876/AetherSDR/releases/latest)
+2. Download **`streamcontroller-aethersdr.zip`**
+3. Extract and copy to StreamController's plugin directory:
 
 ```bash
-cp -r /path/to/AetherSDR/plugins/streamcontroller-aethersdr \
+unzip streamcontroller-aethersdr.zip
+cp -r streamcontroller-aethersdr \
   ~/.var/app/com.core447.StreamController/data/plugins/com_aethersdr_radio
 ```
 
