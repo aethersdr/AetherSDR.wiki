@@ -20,7 +20,7 @@ If you're buying a Stream Deck specifically for ham radio, here's what to consid
 | **Stream Deck XL** | 32 (8x4) | Full layout — bands, modes, DSP, TX, and slice controls all visible at once | ~$250 |
 | **Stream Deck +** | 8 keys + 4 dials | Contesters — physical dials for VFO tuning, volume, RF power | ~$200 |
 | **Stream Deck Mini** | 6 (3x2) | Budget option — PTT, band up/down, and a few essential toggles | ~$80 |
-| **Stream Deck Pedal** | 3 foot switches | Hands-free PTT — press with your foot while operating CW or adjusting controls | ~$90 |
+| **Stream Deck Pedal** | 3 foot switches | Hands-free PTT — press with your foot while operating SSB or adjusting controls | ~$90 |
 
 **Our recommendation:** The **Stream Deck MK2** (15 keys) is the sweet spot for most operators. If you want everything on screen at once without pages, go for the **XL**.
 
