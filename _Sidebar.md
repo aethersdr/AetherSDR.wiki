@@ -38,6 +38,7 @@
 - [[StreamDeck]]
 - [[FlexControl Tuning Knob]]
 - [[MIDI Controller Mapping]]
+- [[MQTT Station Automation]]
 - [[TGXL Tuner Control]]
 - [[USB Cable Management]]
 

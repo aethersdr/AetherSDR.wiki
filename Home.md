@@ -40,6 +40,7 @@ Welcome to the AetherSDR documentation. AetherSDR is an open-source, Linux-nativ
 
 - [[FlexControl Tuning Knob]] — USB tuning knob with acceleration and configurable buttons
 - [[MIDI Controller Mapping]] — Map any MIDI controller to 50+ radio parameters with Learn mode
+- [[MQTT Station Automation]] — Subscribe/publish to control rotators, antenna switches, and Node-RED flows
 - [[USB Cable Management]] — Configure CAT, BCD, Bit, and Passthrough cables on the radio's USB ports
 
 ## Remote Operation
