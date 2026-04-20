@@ -8,6 +8,7 @@
 - [[VFO Widget]]
 - [[RX Controls]]
 - [[TX Controls]]
+- [[PooDoo Audio]]
 - [[Multi-Slice Operation]]
 - [[Diversity and ESC]]
 - [[TNF (Tracking Notch Filters)]]
