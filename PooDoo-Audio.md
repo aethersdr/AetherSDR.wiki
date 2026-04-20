@@ -9,7 +9,7 @@ broadcast-style voice shaping that studio engineers have in DAWs,
 without leaving the SDR.
 
 ```
-[MIC] → [GATE] → [EQ] → [DESS] → [COMP] → [TUBE] → [PUDU] → [TX]
+[MIC] → [GATE] → [EQ] → [DESS] → [COMP] → [TUBE] → [PUDU] → [VERB] → [TX]
 ```
 
 ## Prerequisites
@@ -350,6 +350,71 @@ The **PooDoo™ wordmark** on the editor glows in response to the wet
 RMS level — a visual confirmation that the exciter is actually
 adding energy, not just filtering.
 
+### VERB — reverb (Freeverb)
+
+**Purpose**: add a sense of space. The finishing stage of the chain,
+positioned after PUDU so the exciter harmonics get their own tail.
+
+**Important**: reverb on TX voice is unusual for ham radio. Most
+operators want dry, punchy, intelligible audio — reverb trades
+intelligibility for "bigness". It ships **disabled by default** and
+is best used for broadcast-style rag-chewing, AM, or stylistic
+choices. Contest and DX operators should leave it off.
+
+**DSP**: Freeverb (Jezar's canonical 2000 implementation) — 8
+parallel lowpass-feedback comb filters summed through 4 series
+allpass filters, stereo-spread by 23 samples between channels.
+CPU-cheap (under 1 % of one core at 24 kHz), latency-predictable.
+
+**Key parameters**
+
+| Knob | Range | What it does |
+|---|---|---|
+| **Size** | 0 – 100 % | Room size — scales the comb delay lengths. Small = tight booth, large = hall |
+| **Decay** | 0.3 – 5 s | Tail length (T60-style) — how long the reverb rings after input stops |
+| **Damping** | 0 – 100 % | High-frequency absorption in the tail. Low = bright/metallic, high = warm/soft |
+| **Pre-delay** | 0 – 100 ms | Gap between the dry signal and the start of the wet tail |
+| **Mix** | 0 – 100 % | Dry/wet blend — 0 = no reverb, 100 = maximum wet level |
+
+Applet tile and floating editor run the same parameters; changes in
+either view are mirrored to the other at 30 Hz.
+
+**Example: subtle broadcast "space"**
+
+1. **Size = 35 %** — small-room character, intimate not cavernous.
+2. **Decay = 0.8 s** — audible tail but clears quickly between
+   syllables.
+3. **Damping = 70 %** — warm tail, no metallic HF ring.
+4. **Pre-delay = 15 ms** — separates direct from reverb enough to
+   keep consonants crisp.
+5. **Mix = 8 %** — barely audible, just enough to glue the voice.
+
+Turn **Mix** to 0 and click ⏺/▶ in quick succession to A/B against
+dry; the effect should be noticeable only on a direct comparison.
+
+**Example: AM broadcaster hall**
+
+1. **Size = 70 %**, **Decay = 1.8 s** — big room.
+2. **Damping = 40 %** — brighter tail.
+3. **Pre-delay = 30 ms** — pronounced separation.
+4. **Mix = 20 %** — audible wetness.
+
+Pair with **Mode = Even** on PUDU and light COMP makeup for that
+classic AM broadcast character.
+
+**Pitfalls**
+
+- **Latency**: `Pre-delay` adds exactly its value to the wet path's
+  group delay, and the comb tail adds more. With Pre-delay at 50 ms
+  you'll hear a noticeable gap on keyed TX — not a problem for
+  rag-chew but unwelcome for contest/DX timing.
+- **Reverb into compressor**: if you drag VERB ahead of COMP in the
+  chain, the compressor sees wet peaks and squashes them. Interesting
+  for some effects, not usually what you want. Keep VERB last.
+- **High Mix + high Decay + PUDU Air** stacks up HF energy and tail
+  length simultaneously — the signal gets wash-y and muddled. Dial
+  one of the three back.
+
 ## PUDU Monitor — record & play
 
 The record (⏺) and play (▶) buttons next to the TX/RX toggle in the
@@ -410,7 +475,7 @@ stage's parameters live under `ClientGate*`, `ClientEq*`,
 
 To share a chain configuration with another operator: copy the
 `ClientGate*`, `ClientEq*`, `ClientDeEss*`, `ClientComp*`,
-`ClientTube*`, `ClientPudu*`, and `ClientCompTxChainStages` entries
+`ClientTube*`, `ClientPudu*`, `ClientReverb*`, and `ClientCompTxChainStages` entries
 from your settings file.
 
 ## Starting presets by mic / voice type
@@ -428,6 +493,7 @@ transmit.
 | COMP | Thresh -18, Ratio 4:1, Atk 25, Rel 150, Makeup +5, Ceiling -1 + LIMIT |
 | TUBE | Model A, Drive 6, Tone +0.2, Mix 40% |
 | PUDU | Mode Even, Poo Mix 20%, Doo Air 6, Doo Mix 20% |
+| VERB | Off (typical), or Size 30%, Decay 0.7s, Damp 70%, Pre 15ms, Mix 6% |
 
 ### Condenser mic, female voice
 
@@ -439,6 +505,7 @@ transmit.
 | COMP | Thresh -20, Ratio 3:1, Atk 20, Rel 120, Makeup +4 |
 | TUBE | Model C, Drive 9, Bias 20%, Mix 45% |
 | PUDU | Mode Even (avoid Odd for condensers), Poo Mix 15%, Doo Mix 10% |
+| VERB | Off |
 
 ### Contest-aggressive / DX-punch
 
@@ -450,6 +517,7 @@ transmit.
 | COMP | Thresh -16, Ratio 8:1, Atk 10, Rel 100, Makeup +8, LIMIT active |
 | TUBE | Model B, Drive 12, Mix 60% |
 | PUDU | Mode Odd, Doo Air 12, Doo Mix 40% |
+| VERB | Off — every dB of decay costs intelligibility |
 
 All presets are starting points — the point of PooDoo™ is to listen
 and tweak.
