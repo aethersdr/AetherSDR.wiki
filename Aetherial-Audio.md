@@ -1,21 +1,39 @@
-# PooDoo™ Audio
+# Aetherial Audio
 
-PooDoo™ Audio is AetherSDR's client-side TX DSP chain — a six-stage
-processor that shapes your microphone audio before it's encoded and
-sent to the radio. Every stage runs on your computer, at the radio's
-native 24 kHz sample rate, independent of the radio's own onboard
-processing. The intent is to give FLEX users the same caliber of
-broadcast-style voice shaping that studio engineers have in DAWs,
-without leaving the SDR.
+Aetherial Audio is AetherSDR's client-side audio DSP suite. Since
+v0.9.0 it runs on **both TX and RX** with fully independent state on
+each path: shape your microphone audio on the way out, and shape what
+comes out of your headphones on the way in. Every stage runs on your
+computer at the radio's native 24 kHz sample rate, independent of the
+radio's onboard processing. The intent is to give FLEX users the same
+caliber of broadcast-style audio shaping that studio engineers have
+in DAWs, without leaving the SDR.
+
+**TX chain** (microphone shaping, before encoding to the radio):
 
 ```
 [MIC] → [GATE] → [EQ] → [DESS] → [COMP] → [TUBE] → [PUDU] → [VERB] → [TX]
 ```
 
+**RX chain** (received-audio shaping, before your headphones):
+
+```
+[RADIO] → [DSP] → [EQ] → [GATE] → [COMP] → [TUBE] → [PUDU] → [SPEAK]
+```
+
+Both chains use the same DSP cores (Parametric EQ, AGC-T expander/gate,
+AGC-C compressor, Tube saturator, PUDU exciter) but with **separate**
+parameter sets so you can dial in transmit and receive independently.
+The applet titles read **Aetherial Parametric EQ**, **Aetherial AGC-T**,
+**Aetherial AGC-C**, **Aetherial Tube**, **Aetherial PUDU**, with the
+side (TX or RX) appended.
+
 ## Prerequisites
 
-PooDoo™ processes PC microphone audio. To route your mic through the
-chain you need:
+### TX chain
+
+Aetherial Audio TX processes PC microphone audio. To route your mic
+through the chain you need:
 
 1. **Mic source = PC** (set in the P/CW applet)
 2. **DAX TX = OFF** (DAX bypasses client-side processing)
@@ -29,10 +47,29 @@ The `[TX]` endpoint **pulses red** while you are transmitting on
 your own slice (MultiFlex transmissions from other clients don't
 trigger the pulse).
 
+### RX chain
+
+The RX chain processes the audio the radio is already streaming to
+you, so there's no source-routing setup. The bookend tiles report
+status:
+
+- **`[RADIO]`** turns **green** when PC audio is flowing from the
+  radio (something to process).
+- **`[DSP]`** is the client-side noise-reducer indicator. When NR2,
+  NR4, or BNR is engaged it shows that name (e.g. `NR4`) with the
+  same blue-ring / green-dot styling as an active stage; when no
+  client NR is active it reads `DSP` and dims out.
+- **`[SPEAK]`** turns green when your output is unmuted.
+
+If `[RADIO]` is grey there's nothing to process — usually a
+disconnected radio or a stalled stream. If `[SPEAK]` is grey your
+output is muted at the panel level.
+
 ## The CHAIN widget
 
-The CHAIN applet — top of the PooDoo™ Audio container — is the
-central interaction surface.
+The CHAIN applet — top of the Aetherial Audio container — is the
+central interaction surface, and **drives both TX and RX** depending
+on which side is selected at the top.
 
 ### Interactions
 
@@ -40,22 +77,93 @@ central interaction surface.
 |---|---|
 | Single-click a stage | Toggle bypass on/off |
 | Double-click a stage | Open the floating editor |
-| Drag a stage | Reorder the chain |
+| Drag a stage | Reorder the chain (TX *and* RX) |
 | Right-click a stage | Context menu (Edit… / Bypass) |
 
 **Reordering**: drag `[COMP]` in front of `[EQ]` and the chain runs
 compressor-before-EQ. The applet-stack panel below the CHAIN
 re-orders its tiles to match so your vertical scroll matches the
-signal flow.
+signal flow. TX and RX each have **their own** chain order — drag
+on TX changes only TX, drag on RX changes only RX.
 
 ### Header buttons
 
-- **[TX] / [RX]** — mode toggle. TX shows the six-stage chain. RX is
-  reserved for the future client-side RX DSP chain.
-- **[⏺] / [▶]** — PUDU monitor (record/playback — see below).
-- **[BYPASS]** — one-click disable of every currently-enabled stage.
-  Click again to re-enable only the stages that were on before. Useful
-  for A/B comparing processed vs dry signal.
+- **[TX] / [RX]** — side toggle. TX shows the microphone chain, RX
+  shows the received-audio chain. The applet stack below CHAIN
+  filters to match the selected side.
+- **[⏺] / [▶]** — PUDU monitor (record/playback — see below). TX-only;
+  hidden when the RX side is selected because there's nothing to
+  pre-audition (you're already hearing the chain output live).
+- **[BYPASS]** — one-click disable of every currently-enabled stage on
+  the selected side. Click again to re-enable only the stages that
+  were on before. Useful for A/B comparing processed vs dry signal.
+  Each side has its own BYPASS state.
+
+## Using the RX chain
+
+The RX chain is brand-new in v0.9.0 and tends to surprise operators
+the first time they enable it. A few notes to set expectations.
+
+### Where it sits in the audio path
+
+`[RADIO] → [DSP] → Aetherial RX stages → [SPEAK]`
+
+The radio's onboard AGC, RX EQ, NB, NR, etc. all run *before* the
+audio gets to your computer. The Aetherial RX chain processes that
+already-decoded audio — it doesn't replace the radio's RX DSP, it
+adds finishing on top. This is by design: the radio's noise reduction
+and AGC are well-tuned for SSB band conditions; Aetherial RX is for
+the listening polish that's hard to do at the radio level.
+
+### Independent state from TX
+
+Each Aetherial stage holds **two complete parameter sets** — one for
+TX and one for RX. Switching the CHAIN's side toggle from TX to RX
+flips every applet tile and editor to the RX values. There is no
+"copy from TX" button: settings that work on transmit (compression
+designed to fight intermodulation, EQ tuned to your microphone)
+rarely sound right on receive.
+
+### What's actually useful on RX?
+
+- **Aetherial Parametric EQ — RX**: pull harshness out of bright
+  stations, add chest to thin ones, tame a hot 800 Hz bump that
+  fatigues over a long contest. Set the LPF to whatever your slice
+  filter is (3 kHz for SSB) — boost above that is wasted.
+- **Aetherial AGC-T — RX**: the gate, used as an *expander*, can
+  knock down inter-syllable hiss between transmissions on a noisy
+  band without adding the pumping you'd get from a hard gate. Use
+  Expander mode (green button), not Gate mode.
+- **Aetherial AGC-C — RX**: low-ratio compression (1.5:1 or 2:1) on
+  RX evens out signal-strength variation across operators, so a
+  pile-up doesn't make you ride the AF gain. Aim for 2-4 dB of
+  reduction, not the heavy hand you'd use on TX.
+- **Aetherial Tube — RX** and **Aetherial PUDU — RX**: useful in
+  small doses for adding warmth or presence to thin-sounding
+  stations. Easy to overcook — your ears will tell you when.
+
+### What to avoid
+
+- **Heavy compression on RX**: makes weak signals leap up alongside
+  strong ones — exactly what the radio's AGC was already trying to
+  prevent. If you find yourself fighting AGC pumping, *that's* the
+  parameter to fix, not RX compression.
+- **High Tube drive on RX**: you can't fix a noisy band with
+  saturation. The tube character is musical on TX where you control
+  the source; on RX it just adds harmonic mud to whatever the band
+  is doing.
+- **De-essing on RX**: there's no DESS stage in the RX chain — that
+  was an intentional omission. Inter-station sibilance varies
+  dramatically by operator; tracking it with a single sidechain
+  produces audible artefacts on every voice.
+
+### Editor windows
+
+Each Aetherial stage's floating editor has a frameless title bar
+that reads, e.g. **"Aetherial Parametric EQ — RX"** or
+**"Aetherial AGC-C — TX"**. Double-click the title bar to maximise,
+drag it to move, use the trio at the right edge to minimise /
+maximise / close.
 
 ## Stage reference
 
@@ -125,7 +233,7 @@ syllables), lengthen Release.
 The EQ has fixed frequency anchors (HPF / LF shelf / 7 peaks / HF
 shelf / LPF), four filter families (Clean / Warm / Vintage / Modern),
 and a per-band gain + Q (bandwidth). It replaces the radio's onboard
-TX EQ — leave the radio EQ flat when PooDoo™ is active.
+TX EQ — leave the radio EQ flat when Aetherial is active.
 
 **Editor layout**
 
@@ -295,7 +403,7 @@ The curve widget shows the current transfer function — you'll see it
 bend visibly as you raise Drive, and shift asymmetrically as you
 raise Bias.
 
-### PUDU — exciter (PooDoo™)
+### PUDU — exciter (Aetherial PUDU)
 
 **Purpose**: add sparkle (high-frequency exciter) and body (low-
 frequency enhancement). The finishing stage.
@@ -346,7 +454,7 @@ The six-knob layout splits into two groups:
 TUBE high-drive produces a harsh, hyped sound. Pick one character
 surface — usually PUDU for broadcast, EQ for personal preference.
 
-The **PooDoo™ wordmark** on the editor glows in response to the wet
+The **PUDU wordmark** on the editor glows in response to the wet
 RMS level — a visual confirmation that the exciter is actually
 adding energy, not just filtering.
 
@@ -468,15 +576,20 @@ every new recording.
 
 ## Saving and sharing configurations
 
-PooDoo™ settings persist across restarts via `AppSettings`. Each
+Aetherial settings persist across restarts via `AppSettings`. Each
 stage's parameters live under `ClientGate*`, `ClientEq*`,
-`ClientDeEss*`, `ClientComp*`, `ClientTube*`, `ClientPudu*` keys in
-`~/.config/AetherSDR/AetherSDR.settings`.
+`ClientDeEss*`, `ClientComp*`, `ClientTube*`, `ClientPudu*`,
+`ClientReverb*` keys in `~/.config/AetherSDR/AetherSDR.settings`.
+The TX and RX sides use distinct keys (e.g. `ClientCompTxThreshold` vs
+`ClientCompRxThreshold`) so the two paths never trample each other.
 
-To share a chain configuration with another operator: copy the
-`ClientGate*`, `ClientEq*`, `ClientDeEss*`, `ClientComp*`,
-`ClientTube*`, `ClientPudu*`, `ClientReverb*`, and `ClientCompTxChainStages` entries
-from your settings file.
+The chain order itself is persisted under `ClientCompTxChainStages`
+(TX) and `ClientCompRxChainStages` (RX).
+
+To share a chain configuration with another operator, copy the
+relevant `Client*Tx*` block (or `Client*Rx*` block) from your
+settings file. Sending only the TX block is the usual case — the
+recipient probably has their own RX preferences.
 
 ## Starting presets by mic / voice type
 
@@ -519,7 +632,7 @@ transmit.
 | PUDU | Mode Odd, Doo Air 12, Doo Mix 40% |
 | VERB | Off — every dB of decay costs intelligibility |
 
-All presets are starting points — the point of PooDoo™ is to listen
+All presets are starting points — the point of Aetherial Audio is to listen
 and tweak.
 
 ## Troubleshooting
@@ -552,4 +665,6 @@ won't be clobbered on un-bypass.
 
 - [[Audio Settings]] — PC audio device selection + sample rates.
 - [[TX Controls]] — the surrounding TX applet chain.
-- [[DSP Noise Mitigation]] — RX-side NR (the mirror of this chain).
+- [[RX Controls]] — RX panel controls (filters, AGC, squelch).
+- [[DSP Noise Mitigation]] — client-side noise reduction (NR2, NR4,
+  BNR) — these feed the `[DSP]` indicator on the RX chain.

@@ -16,6 +16,7 @@ Welcome to the AetherSDR documentation. AetherSDR is an open-source, Linux-nativ
 - [[VFO Widget]] — Frequency display, sub-menus, slice management
 - [[RX Controls]] — Filters, DSP, AGC, squelch, RIT/XIT
 - [[TX Controls]] — Power, profiles, ATU, MOX, TUNE
+- [[Aetherial Audio]] — Client-side TX and RX audio DSP suite (EQ, AGC-T, AGC-C, Tube, PUDU)
 - [[Multi-Slice Operation]] — Working with multiple VFOs
 - [[TNF (Tracking Notch Filters)]] — Creating and managing notch filters
 - [[Profile Management]] — Global, TX, and Mic profiles
