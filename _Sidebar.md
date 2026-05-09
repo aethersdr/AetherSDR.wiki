@@ -60,6 +60,9 @@
 - [[BNR GPU Noise Removal]]
 - [[NR2 Noise Reduction]]
 - [[Multi-Flex]]
+
+### Help
+- [[Support and Logging]]
 - [[Troubleshooting]]
 
 ### Contributing

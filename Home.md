@@ -77,6 +77,10 @@ Windows builds available as a courtesy.
 - [[BNR GPU Noise Removal]] — NVIDIA Maxine setup for GPU AI denoising
 - [[NR2 Noise Reduction]] — Client-side spectral noise reduction parameter reference
 - [[Multi-Flex]] — Operating alongside SmartSDR or Maestro
+
+## Help
+
+- [[Support and Logging]] — Help → Support…, log categories, AI-assisted bug reports, the 💡 lightbulb
 - [[Troubleshooting]] — Common issues and solutions
 
 ## Contributing

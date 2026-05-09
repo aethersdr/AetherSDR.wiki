@@ -78,6 +78,15 @@ sudo apt install gstreamer1.0-pulseaudio gstreamer1.0-pipewire
 - Port forwarding not configured (TCP 4994, UDP 4993)
 - You're on the same LAN as the radio (SmartLink only lists radios for remote access)
 
+## Capturing diagnostics
+
+Before raising a bug, open **Help → Support…** — it has live
+log-category toggles, a tail of `aethersdr.log`, "Open Log Folder"
+and "File an Issue" buttons (the latter builds a support bundle and
+copies an AI prompt to your clipboard).  See [[Support and Logging]]
+for the full reference, including what each category covers and
+when to enable it.
+
 ## Log File Location
 
 The log file is at:
@@ -85,7 +94,9 @@ The log file is at:
 - **macOS**: `~/Library/Preferences/AetherSDR/AetherSDR/aethersdr.log`
 - **Windows**: `%APPDATA%/AetherSDR/AetherSDR/aethersdr.log`
 
-The log is overwritten on each launch. Share it when reporting bugs.
+The log is overwritten on each launch. Share it when reporting bugs
+(and skim for serials / IPs first — see [[Support and Logging]]
+privacy notes).
 
 ## Settings File Location
 

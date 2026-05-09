@@ -24,12 +24,30 @@ See [[AI-Assisted Development]] for how to contribute using Claude AI.
 
 ## Reporting Bugs
 
-Use the [bug report template](https://github.com/ten9876/AetherSDR/issues/new?template=bug_report.yml). Include:
+The fastest path is **Help → Support…** inside AetherSDR — it builds
+a support bundle, copies an AI prompt to your clipboard, and opens
+GitHub's bug-report form.  See [[Support and Logging]] for the
+detailed walk-through (logging categories, when to enable each,
+privacy notes).
+
+If you'd rather file by hand, use the
+[bug report template](https://github.com/ten9876/AetherSDR/issues/new?template=bug_report.yml)
+and include:
 - What happened vs. what you expected
 - Radio model and firmware version
-- Linux distro and Qt version
-- Log file (`~/.config/AetherSDR/AetherSDR/aethersdr.log`)
+- OS, distro, and Qt version
+- Log file (`~/.config/AetherSDR/AetherSDR/aethersdr.log` — see
+  [[Support and Logging]] for macOS / Windows paths)
 
 ## Feature Requests
 
-Use the [feature request template](https://github.com/ten9876/AetherSDR/issues/new?template=feature_request.yml) or use Claude AI to generate a structured request — see [CONTRIBUTING.md](https://github.com/ten9876/AetherSDR/blob/main/CONTRIBUTING.md#ai-assisted-feature-requests) for the prompt.
+Click the **lightbulb 💡** in AetherSDR's title bar (or use **Help
+→ Submit your idea… 💡**) — it opens the AI-Assisted Issue Reporter
+which pastes a structured prompt into Claude, ChatGPT, Gemini,
+Grok, or Perplexity and lets you describe your idea in plain
+English; the AI writes the issue body for you.
+
+If you'd rather file by hand, use the
+[feature request template](https://github.com/ten9876/AetherSDR/issues/new?template=feature_request.yml).
+The prompt the lightbulb uses is also documented in
+[CONTRIBUTING.md](https://github.com/ten9876/AetherSDR/blob/main/CONTRIBUTING.md#ai-assisted-feature-requests).
