@@ -24,12 +24,34 @@ Click the labels at the bottom of the widget to open sub-menus:
 - **AGC-T** — AGC mode dropdown (Off/Slow/Med/Fast) + threshold slider
 
 ### DSP
-Mode-dependent DSP toggles:
-- **USB/LSB**: NR, NB, ANF, NRL, NRS, RNN, NRF, ANFL, ANFT
-- **CW**: NR, NB, APF, NRL, NRS, NRF (+ APF level)
-- **RTTY**: NR, NB, NRL, NRS, RNN, NRF (+ Mark/Shift selectors)
-- **DIGU/DIGL**: NR, NB, NRL, NRS, RNN, NRF (+ Offset selector)
+Mode-dependent DSP toggles.  Voice modes also surface the six
+client-side noise-reduction backends (NR2 / RN2 / NR4 / MNR / BNR
+/ DFNR — see [[DSP Noise Mitigation]]) and an **ADSP** chip that
+opens the Aetherial DSP Settings dialog.  Buttons unavailable on
+your platform (e.g. MNR off macOS, BNR without an RTX GPU) are
+dimmed with an explanatory tooltip.
+
+- **USB/LSB**: NR, NB, ANF, NRL, NRS, RNN, NRF, ANFL, ANFT, plus
+  client NR backends + ADSP launcher
+- **CW**: NR, NB, APF, NRL, NRS, NRF (+ APF level) — client-side
+  NR is voice-only and auto-disables in CW
+- **RTTY**: NR, NB, NRL, NRS, RNN, NRF (+ Mark/Shift selectors) —
+  client NR auto-disables (voice-only)
+- **DIGU/DIGL**: NR, NB, NRL, NRS, RNN, NRF (+ Offset selector) —
+  client NR auto-disables (voice-only)
 - **FM/NFM**: OPT tab replaces DSP (CTCSS, repeater offset, duplex)
+
+Right-click any DSP button for a quick parameter popup (NR2 strength,
+NR4 reduction amount, etc.) without opening the full settings dialog.
+
+### Filter widen / narrow shortcuts
+
+Default keyboard shortcuts `[` / `]` (or any custom key bound to
+`filter_widen` / `filter_narrow`) adjust filter width by ±100 Hz in
+the **mode-correct** direction.  USB / CWU / DIGU / RTTY widen by
+moving the upper edge up; LSB / CWL / DIGL widen by moving the lower
+edge down.  MIDI bindings `global.filterWiden` /
+`global.filterNarrow` follow the same logic.
 
 ### Mode
 - Mode dropdown + 3 quick-select buttons (USB, CW, AM)

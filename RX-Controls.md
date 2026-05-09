@@ -42,13 +42,42 @@ Mode-dependent filter width buttons:
 
 ## DSP Toggles
 
+Radio-side DSP (runs on the radio's FPGA):
 - **NB** — Noise Blanker (+ level in DSP side panel)
-- **NR** — 3-state cycle: Off → NR (radio) → NR2 (client spectral) → Off
 - **ANF** — Auto Notch Filter
-- **NRL, NRS** — additional NR algorithms
-- **RNN** — 3-state cycle: Off → RNN (radio) → RN2 (client RNNoise) → Off
-- **NRF** — Noise Reduction Filter
-- **ANFL, ANFT** — additional notch filters
+- **NRL** — Noise Reduction Leaky
+- **NRS** — Noise Reduction Speech (BigBend / Aurora only)
+- **NRF** — Noise Reduction Filter (BigBend / Aurora only)
+- **ANFL / ANFT** — additional notch filters
+- **APF** — Audio Peaking Filter (CW mode only)
+
+Client-side NR (runs on your PC; mutually exclusive — see
+[[DSP Noise Mitigation]]):
+- **NR2** — spectral / Ephraim-Malah MMSE-LSA (always available)
+- **RN2** — RNNoise neural network (always available)
+- **NR4** — libspecbleach spectral denoiser (requires `HAVE_SPECBLEACH`
+  build flag; on Windows that means LLVM `clang-cl`)
+- **MNR** — Apple MMSE-Wiener (macOS-only)
+- **BNR** — NVIDIA Maxine GPU AI (requires NVIDIA RTX GPU + Docker)
+- **DFNR** — DeepFilterNet3 neural (requires `HAVE_DFNR` build flag)
+
+Three-state cycles share a button to keep the row compact:
+- **NR** — Off → NR (radio) → NR2 (client spectral) → Off
+- **RNN** — Off → RNN (radio) → RN2 (client RNNoise) → Off
+
+The remaining client NR backends each have their own button.
+
+**ADSP** — opens the Aetherial DSP Settings dialog (full parameter
+view for every NR backend).  Right-click any DSP button for a quick
+parameter popup without leaving the panel.
+
+**ADSP cluster bypass** — the **ADSP** chip in the Aetherial Audio
+CHAIN row bypasses *all* client-side NR backends in one click and
+restores your selection on the second click — useful for A/B
+comparing processed vs. unprocessed receive audio.
+
+Client-side NR backends are voice-only and auto-disable when you
+switch to CW, RTTY, or DIGI modes.
 
 ## RIT / XIT
 

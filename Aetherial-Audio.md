@@ -12,21 +12,27 @@ in DAWs, without leaving the SDR.
 **TX chain** (microphone shaping, before encoding to the radio):
 
 ```
-[MIC] → [GATE] → [EQ] → [DESS] → [COMP] → [TUBE] → [PUDU] → [VERB] → [TX]
+[MIC] → [GATE] → [EQ] → [DESS] → [COMP] → [TUBE] → [EVO] → [VERB] → [FINAL] → [TX]
 ```
 
 **RX chain** (received-audio shaping, before your headphones):
 
 ```
-[RADIO] → [DSP] → [EQ] → [GATE] → [COMP] → [TUBE] → [PUDU] → [SPEAK]
+[RADIO] → [DSP] → [EQ] → [DESS] → [GATE] → [COMP] → [TUBE] → [EVO] → [FINAL] → [SPEAK]
 ```
 
-Both chains use the same DSP cores (Parametric EQ, AGC-T expander/gate,
-AGC-C compressor, Tube saturator, PUDU exciter) but with **separate**
-parameter sets so you can dial in transmit and receive independently.
+Both chains use the same DSP cores — Parametric EQ, AGC-T expander/gate,
+AGC-C compressor, Tube saturator, AetherVoice™ exciter (formerly PUDU,
+labelled `EVO` on the chain widget) — with **separate** parameter sets
+so you can dial in transmit and receive independently.  TX adds reverb
+(`VERB`).  Both sides terminate in a final-output stage (`FINAL`) that
+hosts a brickwall limiter (TX) or output trim (RX), DC-block,
+test-tone, and Quindar tones (TX, on PTT engage/disengage).
+
 The applet titles read **Aetherial Parametric EQ**, **Aetherial AGC-T**,
-**Aetherial AGC-C**, **Aetherial Tube**, **Aetherial PUDU**, with the
-side (TX or RX) appended.
+**Aetherial AGC-C**, **Aetherial Tube**, and the **AetherVoice** /
+**Aetherial Final Output Stage** panels, with the side (TX or RX)
+appended.
 
 ## Prerequisites
 
@@ -55,10 +61,13 @@ status:
 
 - **`[RADIO]`** turns **green** when PC audio is flowing from the
   radio (something to process).
-- **`[DSP]`** is the client-side noise-reducer indicator. When NR2,
-  NR4, or BNR is engaged it shows that name (e.g. `NR4`) with the
-  same blue-ring / green-dot styling as an active stage; when no
-  client NR is active it reads `DSP` and dims out.
+- **`[DSP]`** is the client-side noise-reducer indicator.  When any
+  of NR2 / RN2 / NR4 / MNR / BNR / DFNR is engaged it shows that name
+  (e.g. `NR4`) with the same blue-ring / green-dot styling as an
+  active stage; when no client NR is active it reads `DSP` and dims
+  out.  The whole NR cluster can be bypassed in one click via the
+  **ADSP** chip in the CHAIN row — useful for A/B-ing processed vs
+  unprocessed receive audio without losing the per-mode parameters.
 - **`[SPEAK]`** turns green when your output is unmuted.
 
 If `[RADIO]` is grey there's nothing to process — usually a
@@ -152,10 +161,12 @@ rarely sound right on receive.
   saturation. The tube character is musical on TX where you control
   the source; on RX it just adds harmonic mud to whatever the band
   is doing.
-- **De-essing on RX**: there's no DESS stage in the RX chain — that
-  was an intentional omission. Inter-station sibilance varies
-  dramatically by operator; tracking it with a single sidechain
-  produces audible artefacts on every voice.
+- **Heavy de-essing on RX**: a DESS stage now exists on RX (added in
+  v0.9.8) but inter-station sibilance varies dramatically by
+  operator.  Track it lightly — aim for 1–2 dB of reduction on the
+  sibilants you actually hear, not the heavy hand you'd use on TX.
+  Over-tracking produces audible artefacts on every voice as the
+  sidechain fights wildly different mic timbres.
 
 ### Editor windows
 
@@ -522,6 +533,58 @@ classic AM broadcast character.
 - **High Mix + high Decay + PUDU Air** stacks up HF energy and tail
   length simultaneously — the signal gets wash-y and muddled. Dial
   one of the three back.
+
+### FINAL — final-output stage
+
+**Purpose**: the last thing the audio touches before it leaves the
+chain.  TX gets a brickwall limiter that guarantees no sample escapes
+above the configured ceiling (so your VITA-49 packets never clip the
+radio's modulator); RX gets a level trim so you can match the
+processed RX path against the dry path.  Both sides also expose a
+DC-block toggle, a test-tone injector for chain tuning, and (TX only)
+the Apollo-era Quindar K/BK chirp on PTT engage and disengage.
+
+**Key controls — TX side**
+
+| Chip / knob | Range | What it does |
+|---|---|---|
+| **LIM** | on/off | Engages the brickwall limiter |
+| **DC** | on/off | 25 Hz high-pass to strip DC offset |
+| **TONE** | on/off | 1 kHz test tone at the head of the chain (right-click for freq + level editor) |
+| **QUIN** | on/off | Quindar tones on PTT engage/disengage (right-click for style/freq/WPM) |
+| **Trim** | -12..+12 dB | Master output gain post-limiter |
+| Ceiling (drag handle on the meter) | -12..0 dB | Where the limiter clamps |
+
+The horizontal meter shows pre-limiter input peak (blue backdrop),
+post-limiter output peak (green→red gradient bar), gain reduction
+(red overlay from the right edge), and the ceiling notch with a
+draggable amber triangle.  PK / RMS / GR / CRST readouts on the
+right; OVR latch chip flashes red on a pre-limiter clip and self-
+clears after 1.5 s.  LIMIT chip flashes while the limiter is
+actively clamping; the **Lim: NN%** chip reports trailing-window
+limiter activity.
+
+**Key controls — RX side**
+
+The RX final-output panel mirrors the TX visual language but drops
+the limiter machinery (no brickwall on receive).  Trim, MUTE, and
+BOOST chips on the right; same gradient meter with white leading-
+edge tick (RMS) and cyan peak-hold hairline.
+
+### QUIN — Quindar tones
+
+Originally NASA's Apollo-era voice-loop chirp: a 2525 Hz "intro"
+tone on PTT engage and a 2475 Hz "outro" on PTT release.  Right-click
+the QUIN chip to open the editor:
+
+- **Style** — Tone or Morse.  Tone produces the classic K/BK chirp;
+  Morse keys "K" and "BK" at a configurable WPM and pitch.
+- **Level** — -20..0 dBFS into the mix.
+- **Tone fields** — Intro / Outro frequency (2400–2700 Hz) and
+  duration (100–500 ms).
+- **Morse fields** — WPM (20–60) and pitch (400–1200 Hz).
+- **Test intro / Test outro** buttons audition the configured tone
+  through a dedicated local sink without flipping MOX.
 
 ## PUDU Monitor — record & play
 

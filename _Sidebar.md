@@ -12,7 +12,9 @@
 - [[Multi-Slice Operation]]
 - [[Diversity and ESC]]
 - [[TNF (Tracking Notch Filters)]]
+- [[Memory Channels]]
 - [[Profile Management]]
+- [[Slice Colors]]
 - [[XVTR (Transverters)]]
 
 ### CW & Digital Modes
@@ -29,6 +31,10 @@
 
 ### Spotting
 - [[SpotHub]]
+
+### Tools
+- [[AetherSweep]]
+- [[ShackSwitch]]
 
 ### Remote Operation
 - [[SmartLink Setup]]
@@ -52,8 +58,8 @@
 - [[GPU Rendering]]
 - [[DSP Noise Mitigation]]
 - [[BNR GPU Noise Removal]]
-- [[Multi-Flex]]
 - [[NR2 Noise Reduction]]
+- [[Multi-Flex]]
 - [[Troubleshooting]]
 
 ### Contributing

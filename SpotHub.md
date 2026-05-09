@@ -2,11 +2,13 @@
 
 SpotHub is AetherSDR's unified spot management system. Access it from **Settings → SpotHub...**
 
-SpotHub aggregates spots from five independent sources, displays them on the panadapter as color-coded callsign labels, and provides a sortable spot list with band filtering. All spot sources run on a dedicated worker thread with batched 1/second forwarding to the radio.
+SpotHub aggregates spots from six independent sources, displays them on the panadapter as colour-coded callsign labels, and provides a sortable spot list with band filtering.  All spot sources run on a dedicated worker thread with batched 1/second forwarding to the radio.  The Display tab also exposes a separate **Signal History markers** path that detects voice signals + QRM directly from the panadapter spectrum (no spotter required).
+
+The window opens with frameless chrome by default — a custom 18 px title bar at the top and 8-axis edge resize on the body, matching every other floating dialog in AetherSDR.  Toggle frameless mode globally via **View → Frameless Window**.
 
 ## Tabs
 
-SpotHub has seven tabs: **Cluster**, **RBN**, **WSJT-X**, **POTA**, **FreeDV**, **Spot List**, and **Display**.
+SpotHub has eight tabs: **Cluster**, **RBN**, **WSJT-X**, **SpotCollector**, **POTA**, **FreeDV**, **Spot List**, and **Display**.  POTA and FreeDV are hidden if their respective optional dependencies (no extra build flags / `qt6-websockets`) aren't available.
 
 ---
 
@@ -74,6 +76,22 @@ The decoded message text (e.g., `CQ KK7GWY DN18`) appears in the Comment column 
 
 See also: [[WSJT-X Integration]] for audio and CAT setup.
 
+## SpotCollector
+
+A local UDP listener that accepts spot packets from third-party
+software (loggers, contest tools, custom scripts).  Useful for
+funnelling spots from any UDP-capable application into the same
+panadapter overlay as your DX cluster spots.
+
+- **Port** — UDP port to listen on (configurable; default per the
+  Auto-Start state)
+- **Auto-Start** — automatically start listening on radio connect
+- **Console** — live packet log with parse status
+
+Packets are deduplicated against the existing spot pool and
+forwarded to the radio on the same 1/sec batch cycle as the other
+sources.
+
 ## POTA (Parks on the Air)
 
 Polls the POTA API for active park activations.
@@ -137,18 +155,73 @@ A sortable table showing all spots from all sources in one view.
 
 ## Display
 
-Controls how spots appear on the panadapter.
+Controls how spots appear on the panadapter.  The tab opens with a
+single compact **toggle row** at the top — every "show this on the
+panadapter" switch lives here as a green-checked button:
 
-- **Spots: Enabled/Disabled** — toggle spot rendering
-- **Levels** — max vertical stacking depth for labels (1-10)
+```
+[Spots] [Passive] [Memories] [Auto] [Signals] [QRM] [Clear All]
+```
+
+| Toggle | What it does |
+|---|---|
+| **Spots** | Master enable for the spot overlay (DXC/RBN/WSJT-X/POTA/FreeDV/SpotCollector) |
+| **Passive** | Receive and render radio-side spots without sending `spot add` commands back to the radio |
+| **Memories** | Render the radio's memory channels as a spot-like feed on the panadapter |
+| **Auto** | Auto-switch slice mode when clicking a spot that includes mode info (CW, FT8, RTTY, etc.) |
+| **Signals** | Gold markers for detected voice-width signals (Signal History — generated locally from the spectrum) |
+| **QRM** | Red markers for persistent carriers and wideband interference (also Signal History) |
+| **Clear All** | Wipes DX spots, memories feed, and S-History / QRM marker state in one click |
+
+### General display sliders
+
+- **Levels** — max vertical stacking depth for labels (1–10)
 - **Position** — vertical starting position (% from top of spectrum)
-- **Font Size** — spot label font size (8-32px)
-- **Spot Lifetime** — how long DXC/RBN spots remain on the panadapter (1-1440 minutes)
-- **Override Colors** — force all spots to one color (overrides per-source colors)
-- **Override Background** — control label background color and opacity
-- **Background Opacity** — 0-100%
+- **Font Size** — spot label font size (8–32 px)
+- **Spot Lifetime** — non-linear slider with 10 sec → 24 hr range
+- **Override Colors** — force all spots to one colour (overrides per-source colours)
+- **Override Background** — control label background colour, opacity, and Auto-contrast toggle
+- **Background Opacity** — 0–100%
+- **Spot Lines** — toggle vertical tick lines from each label down to the spectrum
 - **Total Spots** — current count of spots on the radio
-- **Clear All Spots** — removes all spots from radio and resets dedup timers
+
+### DXCC Coloring (left column below the divider)
+
+Imports an ADIF log file and colours spot labels by worked status:
+new DXCC entity, new band, new mode, or already worked.  Live-watches
+the log file so colours update whenever your logger writes a new QSO.
+
+- **DXCC Colors** toggle (Enabled / Disabled)
+- **Log File (ADIF)** — Browse… picker; arms a file watcher
+  automatically
+- **Imported** — live "N QSOs / M entities" status
+- **Colors** — four swatch pickers (New DXCC, New Band, New Mode,
+  Worked).  Click a swatch to choose a colour.
+
+### Signal History (right column below the divider)
+
+Tunes the panadapter-driven Signal History markers — the
+**Signals** and **QRM** toggles on the top row gate visibility,
+these sliders shape detection.
+
+- **Marker Lifetime** (15–300 s, default 60) — how long an inactive
+  marker persists before purge
+- **QRM Gate** (3–30 s, default 6) — minimum age before a narrow
+  carrier or wideband signal is classified as QRM
+- **Edge Threshold** (1.0–10.0 dB, default 3.0) — softer noise+dB
+  threshold used by the slope edge walk that refines voice-width
+  markers toward the carrier (lower = closer to carrier but more
+  noise-sensitive)
+- **Colors** — Signals / QRM swatch pickers (defaults: amber
+  `#FFC800` for voice, red `#FF0000` for QRM)
+- **Snap to Step** — when enabled, click-to-tune on a Signal
+  History or QRM marker rounds to the active slice's step size,
+  hiding the small carrier offset that comes from detecting voice
+  on the panadapter
+
+The Signal/QRM markers share the same rendering pipeline as DX
+spots — they honour Levels, Position, Font Size, override colours,
+and override background settings.
 
 ---
 

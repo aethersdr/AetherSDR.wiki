@@ -27,13 +27,28 @@ To auto-start DAX on every connection: **Settings → Autostart DAX with AetherS
 
 ## Platform Support
 
-### Linux (PulseAudio / PipeWire)
+### Linux (PipeWire native / PulseAudio)
 
-Uses `module-pipe-source` and `module-pipe-sink` from PulseAudio. Works with both PulseAudio and PipeWire (via `pipewire-pulse` compatibility). The devices appear in:
+When PipeWire is detected, AetherSDR uses **native `pw_stream`**
+DAX endpoints (since v0.9.5).  This drops the round-trip latency
+from ~400 ms (the legacy pipe-based path) to ~200 ms and uses
+PipeWire's own buffer scheduling rather than relying on the
+PulseAudio compatibility layer.
 
+On systems without PipeWire, AetherSDR falls back to the legacy
+PulseAudio path using `module-pipe-source` and `module-pipe-sink`.
+
+The devices appear in:
+- **PipeWire** apps: visible as PipeWire nodes (native path) or via
+  the pulse-compat layer
 - **PulseAudio** apps: visible as capture/playback devices
-- **PipeWire** apps: visible as nodes
 - **JACK** apps: visible via PipeWire's JACK compatibility layer
+
+**DAX2 coexistence (v0.9.5):** the native PipeWire path also fixes
+the cases where a second client (SmartSDR / Maestro / a fellow
+AetherSDR instance) holds DAX channels — channel ownership is
+tracked per-client so disconnecting one doesn't tear down the
+other's audio.
 
 Verify devices are visible:
 ```bash

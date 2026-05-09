@@ -62,3 +62,28 @@ The Radio Setup dialog has 9 tabs matching SmartSDR's configuration interface.
 - All fields editable: name, RF/IF freq, LO error, RX gain, max power, RX only
 - LO freq auto-calculated from RF - IF
 - Remove button with immediate UI update
+
+The XVTR band-stack key sent to the radio (e.g. `band=X0`,
+`band=X1`) uses the radio's status-object index, not the 1-based
+"setup order" field — fixed in v0.9.8 (#2342) for FLEX-8000-series
+firmware 4.2.x where the two values diverge by 1.
+
+## Peripherals Tab
+
+Added in v0.9.4 for ShackSwitch antenna-switch integration.
+
+- Auto-discovery of ShackSwitch devices on the local subnet via
+  the Antenna Genius UDP broadcast on port 9007
+- Manual IP entry for devices on different subnets
+- Connect / Disconnect per device
+- Status indicators (connected, hardware version, port count)
+
+Once a device is connected, the [[ShackSwitch]] applet appears in
+the right-side applet panel.
+
+## Connection dialog options
+
+The Connect-to-Radio dialog (Settings → Connect to Radio…) gained
+a **"Connect to last radio on startup"** opt-out checkbox in v0.9.4.
+Uncheck it if you want the dialog to appear at every launch
+instead of auto-connecting silently.

@@ -22,6 +22,25 @@ AetherSDR filters all status messages and VITA-49 packets by `client_handle` so 
 - Early slice status messages may arrive without `client_handle`. AetherSDR creates temporary SliceModels for all slices, then removes the ones that don't match when `client_handle` appears.
 - The radio broadcasts ALL status updates to ALL clients via `sub xxx all`. AetherSDR filters them client-side.
 
+## Multi-client startup hardening (v0.9.4)
+
+When SmartSDR / Maestro / another AetherSDR is **already connected**
+and you launch AetherSDR alongside it, status messages can interleave
+in races that would previously mis-attribute panadapters and slices
+to the wrong client.  v0.9.4 hardens three specific paths:
+
+- **Panadapter creation** — pan ownership is determined from the
+  radio's status response, not from the order packets arrive in
+- **Slice ownership** — the temporary "create-then-prune" approach
+  is bounded so we don't accidentally lock a slice we don't own
+- **PC audio stream acquisition** — RX audio stream IDs are
+  validated against the client handle before binding the local
+  audio sink
+
+If you regularly run alongside DAX or SmartSDR, the v0.9.4 release
+is the floor — earlier versions could occasionally hang on connect
+in these races.
+
 ## multiFLEX Dashboard
 
 **Settings → multiFLEX** opens a live dashboard showing all connected stations:
