@@ -57,9 +57,34 @@ sudo apt install gstreamer1.0-pulseaudio gstreamer1.0-pipewire
 
 | Issue | Fix |
 |-------|-----|
+| `error while loading shared libraries: libOpenGL.so.0` (Ubuntu 26.04) | `sudo apt install libopengl0` — see below |
 | `SEGV in isConnected` | Fixed in v0.3.90+ (recursive call bug) |
 | `libfftw3-3.dll not found` (Windows) | Install FFTW3 or use v0.4.10+ which bundles it |
 | `MangoHud` crash on exit | Not our bug — disable MangoHud: `MANGOHUD=0 ./AetherSDR` |
+
+### Ubuntu 26.04 — missing libOpenGL.so.0
+
+Ubuntu 26.04 LTS no longer pulls in `libopengl0` by default for the
+desktop image.  AetherSDR (via Qt6 + QRhi for the GPU spectrum and
+waterfall) explicitly links against `libOpenGL.so.0`, so the
+binary refuses to start with a missing-library error if the
+package isn't installed.
+
+```bash
+sudo apt install libopengl0
+```
+
+This is the **modern** GLVND-split desktop OpenGL runtime, not the
+legacy `libgl1` monolithic library.  Both packages can be (and
+usually are) installed side-by-side; they cover different parts of
+the OpenGL ABI and don't conflict.
+
+If you're building from source on 26.04, the `apt install` line in
+[the README](https://github.com/ten9876/AetherSDR#building-from-source)
+already includes `libopengl0` so this only bites users who install
+only the AppImage.
+
+*Reported by Glick11 on the FlexRadio community forum.*
 
 ## No FFT After Profile Load
 
