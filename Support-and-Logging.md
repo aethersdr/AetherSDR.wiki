@@ -75,7 +75,7 @@ Below the grid, the dialog shows the path of the current log file, its size, and
 | **macOS** | `~/Library/Preferences/AetherSDR/logs/` |
 | **Windows** | `%LOCALAPPDATA%\AetherSDR\logs\` |
 
-- Every launch starts a new file named `aethersdr-<date>-<time>.log`. `aethersdr.log` in the same folder points at the newest one.
+- Every launch starts a new file named `aethersdr-<date>-<time>.log`. Attach the newest one. On Linux and macOS, `aethersdr.log` in the same folder is a link to it; on Windows it is a `.lnk` shortcut.
 - A log that grows past 100 MB is rotated to a new file.
 - Old logs are pruned at startup after 7 days or once they total more than 500 MB; the two most recent are always kept.
 - Logging is buffered and written in the background, so it does not slow the app down.

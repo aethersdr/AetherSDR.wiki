@@ -112,4 +112,4 @@ The full guide is [docs/debugging-crashes.md](https://github.com/aethersdr/Aethe
 | **Settings** (`AetherSDR.db`) | `~/.config/AetherSDR/` | `~/Library/Preferences/AetherSDR/` | `%LOCALAPPDATA%\AetherSDR\` |
 | **Logs** | `~/.config/AetherSDR/logs/` | `~/Library/Preferences/AetherSDR/logs/` | `%LOCALAPPDATA%\AetherSDR\logs\` |
 
-Each launch writes a new timestamped log; `aethersdr.log` points to the newest. See [[Support and Logging]] and [[Settings and Backups]].
+Each launch writes a new timestamped log; attach the newest one. See [[Support and Logging]] and [[Settings and Backups]].
