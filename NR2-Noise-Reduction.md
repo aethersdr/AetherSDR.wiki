@@ -1,55 +1,75 @@
-# NR2 Spectral Noise Reduction
+# NR2 Noise Reduction
 
-NR2 is a client-side spectral noise reduction algorithm that complements the radio's built-in NR. It uses the Ephraim-Malah MMSE Log-Spectral Amplitude estimator with OSMS noise floor tracking.
+NR2 is a client-side spectral noise reduction method that complements the radio's built-in NR. It uses the Ephraim-Malah MMSE Log-Spectral Amplitude estimator, derived from Warren Pratt NR0V's WDSP library, and runs on your computer's CPU — not on the radio.
 
 *Contributed by @EI6JGB*
 
+For how NR2 compares with the other six client-side methods, see [[DSP Noise Mitigation]].
+
 ## How It Works
 
-NR2 processes the demodulated audio (24kHz mono) on your CPU — not on the radio's FPGA. It runs a 256-point FFT with 50% overlap, estimates the noise floor per frequency bin, and applies a spectral gain that suppresses noise while preserving speech.
-
-**CPU cost**: ~1-2% of one core. Negligible on any modern machine.
+NR2 processes the demodulated receive audio on your CPU. It estimates the noise floor in each frequency bin and applies a spectral gain that suppresses noise while preserving speech. Like every client-side method, it processes the left and right channels independently, and it keeps its noise estimate across a transmission so it does not have to re-converge every time you unkey.
 
 ## Enabling NR2
 
-### From the RX Applet
-The **NR** button cycles through three states:
-1. Click → **NR** (radio-side noise reduction)
-2. Click → **NR2** (client-side spectral noise reduction)
-3. Click → **Off**
+- **AetherRX:** open **Settings → AetherRX...** (or the **AetherRX** button on the VFO flag's DSP tab), go to the **AetherNR** tab and select **NR2** in the method row. NR2's settings appear below it.
+- **Shortcut:** bind **NR Cycle (Off/NR/NR2/NR4/DFNR)** under **Settings → Configure Shortcuts...**, or to a MIDI control.
 
-### From the VFO Widget
-Click the **NR2** button in the DSP sub-menu.
+NR2 is a voice method: it switches itself off in CW, CWL, RTTY and DIGU/DIGL.
 
-### From the DSP Side Panel
-Click the **NR2** button in the left-side DSP overlay panel.
+## Settings
 
-## FFTW Wisdom Generation
+| Setting | Range / options | What it does |
+|---|---|---|
+| **Gain method** | Linear, Log, **Gamma**, Trained | The speech model used to compute the suppression gain. Gamma is the default. |
+| **Noise estimation** | **OSMS**, MMSE, NSTAT | How the noise floor is tracked. Try NSTAT if the noise changes quickly. |
+| **Reduction** | 0.50–2.00 | How aggressively noise is suppressed. |
+| **Naturalness** | 0–0.15 | Leaves a small residual noise floor, trading depth for a more natural sound. |
+| **Smoothing** | 0.50–0.98 | Smooths the gain over time to reduce musical artifacts. Higher is smoother but slower. |
+| **Threshold** | 0.05–0.50 | Speech-detector sensitivity. Lower keeps quiet voices but lets more noise through. |
+| **AE Filter (artifact elimination)** | On / off | Reduces ringing and musical artifacts. |
+| **Noise fill (psychoacoustic)** | Off by default | Mixes a little shaped noise back into the gaps between syllables. **Fill level**, **Fill character** and **Fill bandwidth** shape it. |
 
-On first use, NR2 generates optimized FFT plans (FFTW "wisdom"). This takes 1-2 minutes and shows a progress dialog. Audio continues playing during generation using a fallback FFT.
+Start with the defaults. If you hear musical warbling, raise Smoothing. If weak voices disappear, lower Threshold.
 
-The wisdom file is saved at `~/.config/AetherSDR/AetherSDR/aethersdr_fftw_wisdom` and reused on subsequent launches.
+## FFTW Wisdom
 
-To regenerate wisdom (e.g., after upgrading FFTW):
-```bash
-rm ~/.config/AetherSDR/AetherSDR/aethersdr_fftw_wisdom
-```
+The first time you enable NR2, AetherSDR optimizes the FFT plans it uses (FFTW "wisdom"). An **AetherSDR — FFTW Wisdom** window appears while this runs:
+
+- It shows progress, a **Working** activity indicator and an **Elapsed** time counter. Planning can take several minutes on some systems; if the progress pauses, the window says it is still working.
+- The window is modeless — keep operating while it runs. On macOS it stays visible when AetherSDR is not the frontmost app.
+- Clicking NR2 again while it runs brings the same window forward instead of starting a second run.
+- **Cancel** stops after the FFT plan currently being computed. NR2 is then not enabled, and your audio is left unchanged.
+- NR2 switches on when planning finishes, and the window closes itself.
+
+The result is saved **as soon as planning finishes**, so a crash or force-quit afterwards does not lose it, and later launches skip the wait. The same cache also speeds up the WDSP receive setup on the [[Hermes-Lite 2]].
+
+The wisdom file is stored at:
+
+| Platform | Path |
+|---|---|
+| Linux / macOS | `~/.config/AetherSDR/aethersdr_fftw_wisdom` |
+| Windows | `%APPDATA%\AetherSDR\aethersdr_fftw_wisdom` |
+
+To force a fresh optimization (for example after upgrading FFTW), quit AetherSDR, delete that file, and enable NR2 again.
+
+> **Upgrading from an older version:** older builds kept the file in a double-nested `~/.config/AetherSDR/AetherSDR/` folder. Current builds use the path above, so NR2 optimizes its plans once more after upgrading. You can delete the old file.
 
 ## When to Use NR2
 
+- **Steady noise** — constant hiss or hum on a relatively quiet band, where you want to dial in exactly the right amount of suppression
 - **Weak signals** where the radio's NR isn't enough
 - **Stacking with radio NR** — NR and NR2 use different algorithms and can complement each other (enable NR on the radio, NR2 in AetherSDR)
-- **CW and SSB** — most effective on voice and CW signals
 
-NR2 adapts to the noise floor within ~1 second when changing bands or conditions.
+NR2 is less effective against impulse noise (clicks, pops, lightning crashes); use the radio's NB or WNB for those.
 
-## Optional Dependency
+## Build Requirement
 
-NR2 works with or without FFTW3:
-- **With FFTW3**: Optimized FFTs via hardware-specific plans
-- **Without FFTW3**: Built-in radix-2 FFT (slightly less efficient, same audio quality)
+FFTW3 is required to build AetherSDR (the bundled WDSP library depends on it). Release builds include it. When building from source:
 
-Install FFTW3:
 - Arch: `sudo pacman -S fftw`
-- Ubuntu: `sudo apt install libfftw3-dev`
+- Ubuntu/Debian: `sudo apt install libfftw3-dev`
 - macOS: `brew install fftw`
+- Windows: run `scripts/setup/setup-fftw.ps1`
+
+See [[Building from Source]].

@@ -1,111 +1,171 @@
 # RX Controls
 
-The RX applet on the right panel provides all receiver controls.
+The **RX** applet in the applet panel is the slice-centred receive control
+surface. It repeats the slice's identity at the top and gives you step size,
+filter, audio, squelch, AGC and RIT/XIT for the selected slice, with more room
+than the compact VFO flag. Radio-side DSP buttons (NR, NB, ANF, APF, NRL, NRS,
+RNN, NRF, ANFL, ANFT) are on the VFO flag's DSP tab; see [[VFO Widget]].
+
+Most of this page describes a FlexRadio. On other radio families, controls the
+radio cannot honour are dimmed with the reason in their tooltip, or refuse
+with a notice; see [Other radios](#other-radios) below.
 
 ## Header Row
 
-- **Slice badge** (A/B/C/D) — colored per slice
+- **Slice badge** — the slice letter, in the slice's colour (see
+  [[Slice Colors]])
 - **Lock icon** — tune lock
-- **Antenna** — RX/TX antenna indicators
-- **Filter width** — current filter bandwidth
-- **Mode dropdown** — USB, LSB, CW, AM, FM, etc.
+- **Antenna** — RX and TX antenna buttons. They show the local display names
+  you set in Radio Setup → Antennas (for example "80m Dipole"), while the
+  radio still uses ANT1/ANT2.
+- **Filter width** — current filter bandwidth (reads **AUTO** while the
+  adaptive RX filter is fitting)
+- **TX badge** — shows whether this slice transmits
 - **Frequency** — double-click to enter directly
 
 ## Step Size
 
-Step stepper with ◀ ▶ buttons. Available sizes: 10, 50, 100, 250, 500, 1000, 2500, 5000, 10000 Hz. Step sizes are mode-dependent.
+Step stepper with ◀ ▶ buttons. Available sizes: 10, 50, 100, 250, 500, 1000,
+2500, 5000, 10000 Hz. Step sizes are mode-dependent.
 
 ## Filter Presets
 
-Mode-dependent filter width buttons:
-- **USB/LSB**: 1.8K, 2.1K, 2.4K, 2.7K, 3.3K, 6K
-- **CW**: 50, 100, 250, 400, 500, 1K
-- **AM/SAM**: 3K, 4K, 6K, 10K, 14K, 20K
-- **DIGU/DIGL**: 1K, 2.4K, 3K
-- **FM/NFM**: fixed by firmware (cannot be changed)
+Mode-dependent filter width buttons (FlexRadio):
 
-## AF Gain / Pan
+- **USB/LSB**: 1.8K, 2.1K, 2.4K, 2.7K, 2.9K, 3.3K, 4K, 6K
+- **CW**: 50, 100, 250, 400, 500, 600, 800, 1K
+- **AM/SAM**: 5.6K, 6K, 8K, 10K, 12K, 14K, 16K, 20K
+- **DIGU/DIGL**: 100, 300, 600, 1K, 1.5K, 2K, 3K, 6K
+- **RTTY**: 250, 300, 350, 400, 500, 1K, 1.5K, 3K
+- **DFM**: 6K to 20K in 2K steps
+- **FM/NFM**: fixed by the radio
 
-- **AF slider** (0-100) — audio volume (client-side)
-- **Pan slider** (L/R) — stereo balance with center marker
-- **Mute** — speaker emoji toggle
+Radios that publish their own filter widths (such as networked Icom) show
+those instead.
+
+### Adaptive RX filter (USB/LSB)
+
+An automatic filter that fits the passband to the station you are hearing. It
+is on the VFO flag's mode tab, under the filter-width buttons, not in this
+applet: tick **Adaptive RX filter** and set the **Lo cut / Hi cut** bounds and
+the **SNR**, **Speed**, **Splat** and **Het** options. The filter readout shows
+**AUTO** while a fit is live, it is suspended while you transmit, and any
+manual filter change takes back control. See [[VFO Widget]].
+
+## AF Gain, Pan and Mute
+
+- **AF slider** (0–100) — slice audio volume
+- **Pan slider** (L/R) — stereo balance with a centre marker
+- **Mute** (speaker icon):
+  - **single-click** mutes or unmutes this slice;
+  - **double-click** mutes or unmutes **all** your slices.
+
+AetherSDR waits briefly after a click to see whether it is a double-click. Set
+the wait in **Settings → Radio Setup → Appearance & Behavior → Single-click
+delay** (0–1000 ms, with **Reset** for the platform default). At 0, single
+clicks act instantly and double-click actions are disabled.
+
+Mute belongs to the radio: AetherSDR does not restore a slice's mute itself
+when you reconnect.
 
 ## Squelch
 
-- **SQL button** — enable/disable
-- **Level slider** (0-100)
+The **SQL** button cycles through three states:
+
+| State | Button | What the slider sets |
+|---|---|---|
+| **Off** | plain | — |
+| **SQL** (manual) | lit | The squelch level |
+| **AUTO** | amber, labelled AUTO | A margin of **5–20 dB** above the measured panadapter noise floor (default 10 dB) |
+
+- In **AUTO**, squelch tracks the band's noise floor as it changes, opening
+  only for signals that stand the margin above it.
+- In **SQL**, a threshold line shows on the panadapter while you adjust it and
+  hides itself 3 seconds after you stop.
+- Your manual level is remembered **per slice**, whichever control changes it
+  (applet, VFO flag, MIDI or other controllers, the radio or another client).
+  Auto tracking never overwrites it, so switching back from AUTO returns to
+  your manual level.
+- Switching a slice to **RTTY** turns squelch off, because squelch breaks the
+  decode.
+- The squelch scale, the panadapter SQL line and Auto SQL follow each radio's
+  own scale. On radios where Auto SQL is not available, a slice set to AUTO
+  drops to manual at its manual level.
+
+> **Upgrading from an older version:** AetherSDR no longer saves the squelch
+> level between sessions. On connect, each slice uses the level the radio
+> reports.
 
 ## AGC
 
-- **Mode dropdown** — Off, Slow, Med, Fast
-- **Threshold slider** — AGC-T level
+- **Mode** — Off, Slow, Med, Fast
+- **AGC-T slider** — the AGC threshold
 
-## DSP Toggles
+**AGC-T calibration:** right-click the AGC-T slider, or use
+**Tools → Calibrate AGC-T...**, to calibrate the threshold against the
+measured noise floor on the active slice. It does not transmit.
 
-Radio-side DSP (runs on the radio's FPGA):
-- **NB** — Noise Blanker (+ level in DSP side panel)
-- **ANF** — Auto Notch Filter
-- **NRL** — Noise Reduction Leaky
-- **NRS** — Noise Reduction Speech (BigBend / Aurora only)
-- **NRF** — Noise Reduction Filter (BigBend / Aurora only)
-- **ANFL / ANFT** — additional notch filters
-- **APF** — Audio Peaking Filter (CW mode only)
-
-Client-side NR (runs on your PC; mutually exclusive — see
-[[DSP Noise Mitigation]]):
-- **NR2** — spectral / Ephraim-Malah MMSE-LSA (always available)
-- **RN2** — RNNoise neural network (always available)
-- **NR4** — libspecbleach spectral denoiser (requires `HAVE_SPECBLEACH`
-  build flag; on Windows that means LLVM `clang-cl`)
-- **MNR** — Apple MMSE-Wiener (macOS-only)
-- **BNR** — NVIDIA Maxine GPU AI (requires NVIDIA RTX GPU + Docker)
-- **DFNR** — DeepFilterNet3 neural (requires `HAVE_DFNR` build flag)
-
-Three-state cycles share a button to keep the row compact:
-- **NR** — Off → NR (radio) → NR2 (client spectral) → Off
-- **RNN** — Off → RNN (radio) → RN2 (client RNNoise) → Off
-
-The remaining client NR backends each have their own button.
-
-**ADSP** — opens the Aetherial DSP Settings dialog (full parameter
-view for every NR backend).  Right-click any DSP button for a quick
-parameter popup without leaving the panel.
-
-**ADSP cluster bypass** — the **ADSP** chip in the Aetherial Audio
-CHAIN row bypasses *all* client-side NR backends in one click and
-restores your selection on the second click — useful for A/B
-comparing processed vs. unprocessed receive audio.
-
-Client-side NR backends are voice-only and auto-disable when you
-switch to CW, RTTY, or DIGI modes.
+On the Hermes-Lite 2, AGC runs on the computer: with AGC **Off**, the AGC-T
+slider sets a fixed gain (4–64 dB, default 10 dB) remembered per receiver, and
+**DIGU/DIGL open with AGC off**. See [[Hermes-Lite 2]].
 
 ## RIT / XIT
 
-- **RIT** — Receiver Incremental Tuning (amber toggle + zero + step buttons)
+- **RIT** — Receiver Incremental Tuning (toggle, zero and step buttons)
 - **XIT** — Transmitter Incremental Tuning (same layout)
 - Step: 10 Hz per click
 
-## CW Decoder (CW/CWL modes only)
+## FM Controls (FM/NFM)
 
-When CW or CWL mode is selected, a decode panel appears below the waterfall:
-- **Real-time Morse decode** using the [ggmorse](https://github.com/ggerganov/ggmorse) library (MIT)
-- **Auto-detects** tone pitch (200-1200 Hz) and speed (5-55 WPM)
-- **Confidence coloring** — decoded text is color-coded by decode quality:
-  - Green: high confidence
-  - Yellow: medium confidence
-  - Orange: questionable
-  - Red: low confidence
-- **Stats bar** shows detected pitch (Hz) and speed (WPM)
-- **CLR button** clears the decode text
-- Panel auto-shows when entering CW mode and auto-hides when leaving
+When FM or NFM is selected the applet shows repeater controls:
 
-The decoder runs on a separate thread and has negligible CPU impact. It works best on clean, well-spaced CW signals. Fast or sloppy fists may produce more yellow/orange text.
+- Repeater **Offset** (MHz)
+- Offset direction: **−**, **Simplex**, **+**, and **REV** (listen on the
+  repeater input)
 
-## FM Controls (FM/NFM modes only)
+Tone mode and tone value (CTCSS) are on the VFO flag's FM tab. On networked
+Icom radios the **REV** button becomes **XFC**, a momentary
+transmit-frequency check.
 
-When FM or NFM is selected, the DSP tab becomes OPT:
-- Tone mode (Off, CTCSS TX, CTCSS TX/RX)
-- Tone value (41 standard EIA tones, 67.0-254.1 Hz)
-- Repeater offset (MHz)
-- Direction (Simplex, Up, Down)
-- REV button
+## Client-side noise reduction
+
+AetherSDR's own noise-reduction methods run on your computer, one at a time:
+**NR2**, **RN2**, **NR4**, **MNR** (macOS only), **BNR** (NVIDIA RTX/GeForce
+GPU, Linux and Windows), **DFNR** and **NNR**. Choose a method and adjust it on
+the **AetherNR** tab of **Settings → AetherRX...**, which also opens from the
+**AetherRX** launcher on the VFO flag's DSP tab. The launcher lights while a
+method is running. Right-clicking a DSP button gives a quick parameter popup.
+
+- Each method processes the left and right channels separately, so pan and
+  diversity are preserved.
+- Client NR is for voice and turns itself off in CW, RTTY and digital modes.
+- **BYPASS** at the foot of the AetherRX window turns off whichever method is
+  running and restores it on the second click, for a quick A/B comparison.
+
+See [[DSP Noise Mitigation]] and [[Aetherial Audio]].
+
+## CW (APF and decoder)
+
+- **APF** (audio peaking filter) toggle and level are in the **P/CW** applet in
+  CW modes, as well as on the VFO flag. The level slider is inactive until APF
+  is switched on.
+- The CW decoder panel appears below the waterfall in CW modes. See
+  [[CW Decoder]].
+
+## WFM (satellite data)
+
+A software wide-FM demodulator for 9600-baud satellite data runs on the
+computer from DAX IQ. It is in the panadapter's **DAX** flyout: set **IQ Ch**
+first, then press **WFM** below it. The first time, choose a virtual audio
+cable as its output. It needs a radio with DAX IQ; other radios refuse with a
+notice. See [[DAX IQ Streaming]].
+
+## Other radios
+
+On the Hermes-Lite 2, ANAN-G2, RTL-SDR and networked Icom radios, every
+control either works through the radio's own route, is **dimmed with its
+reason** in the tooltip and screen-reader description, or **refuses with a
+notice** (once per session) before anything is sent. Examples that refuse when
+the radio cannot do them: antenna choices the radio has no port for, WFM,
+CWL, and NR/ANF from MIDI or keyboard shortcuts. On these radios the **NR cycle** keyboard/controller action goes straight to
+the client NR2 method, because the radio has no NR of its own. See [[Supported Radios]].

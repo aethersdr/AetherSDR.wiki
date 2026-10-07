@@ -1,46 +1,69 @@
 # RADE Digital Voice (FreeDV Radio Autoencoder)
 
-AetherSDR includes RADE v1, an AI-based digital voice codec from the [FreeDV](https://freedv.org/) project. RADE uses a neural network to encode speech into an OFDM waveform for transmission over HF radio, then decode it back to speech on the receiving end.
+AetherSDR includes RADE v1, an AI-based digital voice codec from the [FreeDV](https://freedv.org/) project. RADE uses a neural network to encode speech into an OFDM waveform for transmission over HF radio, then decode it back to speech on the receiving end. All the encoding and decoding happens on your PC; the radio just carries the waveform in a data mode.
 
 *Contributed by @pepefrog1234*
 
 ## How It Works
 
-The radio is set to DIGU or DIGL (SSB passthrough) — it just transmits the raw OFDM waveform. All the encoding and decoding happens on your PC:
+The radio is set to DIGU or DIGL (SSB passthrough) — it just transmits and receives the raw OFDM waveform. On your PC:
 
-**TX path:** Mic (24kHz) → downsample to 16kHz → LPCNet feature extraction → RADE encoder → OFDM modulation (8kHz) → upsample to 24kHz → VITA-49 → radio transmits
+**TX path:** microphone → LPCNet feature extraction → RADE encoder → OFDM modulation → radio transmits
 
-**RX path:** DAX audio from radio (24kHz) → downsample to 8kHz → RADE demodulator → neural decoder → FARGAN vocoder (16kHz) → upsample to 24kHz → speaker
+**RX path:** receive audio from the radio → RADE demodulator → neural decoder → FARGAN vocoder → speaker
 
 ## Enabling RADE
 
-Select **RADE** from the mode dropdown in either the RX applet or the VFO widget. The radio automatically switches to DIGU (≥10 MHz) or DIGL (<10 MHz) for passthrough.
+Select **RADE** from the mode dropdown in either the RX applet or the VFO widget. AetherSDR then:
 
-RADE mode appears in the mode list only when AetherSDR is built with RADE support (enabled by default on Linux and macOS).
+- sets the radio to **DIGU** or **DIGL** using the band's usual sideband (LSB bands get DIGL; 60 m uses DIGU);
+- sets the filter to **750–2250 Hz** (mirrored for DIGL);
+- makes the RADE slice the **TX slice**.
+
+RADE stays active across PTT cycles. It switches itself off if the radio or another client changes the slice to a mode other than DIGU/DIGL. If the RADE engine fails to start, the slice's previous mode, filter and TX assignment are restored.
+
+RADE appears in the mode list only when AetherSDR is built with RADE support, which the Linux, macOS and Windows release builds include.
+
+You can also start RADE from **Tools → FreeDV Reporter...**: double-clicking a station tunes to it and switches the slice to RADE.
+
+## Sync and SNR
+
+While RADE is active, the VFO flag shows:
+
+- a **RADE** badge with a sync LED next to the frequency — **green ●** when the modem is synchronised, grey ○ when it is not;
+- a **RADE info row** below the frequency with the far-end **callsign** (when received), the decoded **SNR** and the **frequency offset**.
+
+The same readouts are in the **RADE Status** applet (button **RADE**, in the applet drawer, closed by default), which shows "RADE inactive" when RADE is off.
+
+The RADE modem uses pilot symbols for synchronisation and can acquire signals down to approximately 0 dB SNR.
+
+## End-of-Over Callsign
+
+At the end of each over, RADE sends an **end-of-over (EOO)** frame that carries the transmitting station's callsign.
+
+- **Receiving:** the far end's callsign is decoded from its EOO frame, shown in the RADE info row and the RADE Status applet, and posted to FreeDV Reporter when reporting is on.
+- **Transmitting:** AetherSDR encodes **your** callsign into your EOO frame and holds the transmitter until the frame has played out. The callsign comes from **SpotHub → FreeDV**: the radio's callsign when **Use radio** is ticked, otherwise the **Callsign** you entered there. If neither is set, no callsign is sent.
+
+## FreeDV Reporter
+
+FreeDV Reporter is the FreeDV community's live view of who is on the air.
+
+- Turn on reporting in **SpotHub → FreeDV** with **Enable FreeDV Reporter reporting when RADE is active**, and set **Callsign** (or **Use radio**), **Grid Square** (or **Use GPS**) and **Station Msg**.
+- **Tools → FreeDV Reporter...** opens the reporter panel. Its **Message** field is the same setting as SpotHub's **Station Msg** — the two stay in sync, and changes go out live. The field is disabled while reporting is off.
+- Double-click a station in the panel to tune to it and force RADE.
+
+See [[SpotHub]] for the FreeDV spot feed.
 
 ## Requirements
 
 - **Both stations** must be running RADE — one station transmits RADE OFDM, the other decodes it
 - Compatible with other FreeDV RADE v1 implementations (FreeDV GUI, etc.)
-- Internet access required at build time (Opus is auto-downloaded during cmake configure)
 
 ## Technical Details
 
 - **Codec:** RADE v1 (Radio Autoencoder) by David Rowe VK5DGR
 - **Library:** [radae_nopy](https://github.com/drowe67/radae_nopy) (BSD-2 license), bundled
-- **Dependency:** Opus with FARGAN/LPCNet (auto-downloaded and built via ExternalProject)
+- **Dependency:** Opus with FARGAN/LPCNet, built from a vendored snapshot — nothing is downloaded during the build
 - **Resampling:** r8brain-free-src polyphase resampler for all rate conversions
-- **Frequency selection:** DIGL below 10 MHz, DIGU at 10 MHz and above
-- **Filter:** 0-3500 Hz passband for DIGU, -3500-0 Hz for DIGL (set automatically)
-
-## Platform Support
-
-| Platform | RADE Support |
-|----------|-------------|
-| **Linux** | Yes (bundled, auto-built) |
-| **macOS** | Yes (bundled, auto-built) |
-| **Windows** | Not yet — Opus build requires autotools (see [#87](https://github.com/ten9876/AetherSDR/issues/87)) |
-
-## Sync and SNR
-
-The RADE modem uses pilot symbols for synchronization and can acquire signals down to approximately 0 dB SNR. A visual sync/SNR indicator in the VFO widget is planned ([#88](https://github.com/ten9876/AetherSDR/issues/88)).
+- **Mode selection:** DIGU or DIGL following the band's conventional sideband
+- **Filter:** 750–2250 Hz for DIGU, −2250 to −750 Hz for DIGL (set automatically)

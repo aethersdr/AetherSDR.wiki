@@ -1,76 +1,90 @@
 # USB Cable Management
 
-AetherSDR can configure USB-serial adapters plugged into the FlexRadio's rear-panel USB ports. These cables provide CAT control, band decoder output, per-bit switching, and raw serial passthrough to external devices — all managed remotely over the network.
+AetherSDR can configure USB-serial adapters plugged into the FlexRadio's rear-panel USB ports. These cables provide CAT control, band decoder output, per-bit switching, LDPA amplifier control and raw serial passthrough to external devices — all managed remotely over the network.
 
 ## Overview
 
-The radio automatically detects USB-serial adapters on its rear USB ports and reports them via status messages. AetherSDR displays them in **Radio Setup → USB Cables** (or **Settings → USB Cables**) where you can configure each cable's type, serial parameters, and behavior.
+The radio detects USB-serial adapters on its rear USB ports and reports them in status messages. AetherSDR lists them on the **USB Cables** page of Radio Setup, where you set each cable's type, serial parameters and behaviour.
 
-## Accessing the USB Cables Tab
+## Opening the USB Cables page
 
-Two ways:
-- **Settings → USB Cables** — opens Radio Setup directly on the USB Cables tab
-- **Radio Setup → USB Cables** tab (rightmost tab)
+- `Settings → USB Cables…` opens Radio Setup directly on the page.
+- Or open `Settings → Radio Setup…` and pick **USB Cables** under CONTROLLERS & HARDWARE.
 
-## Cable Types
+## Cable list
 
-### CAT Cable
+The **Cables** list on the left shows every cable the radio reports, with its type in brackets (for example `[BCD]`) and "(unplugged)" when it is not plugged in:
 
-Provides CAT (Computer Aided Transceiver) control via a serial port. External devices like amplifiers, antenna tuners, or logging software connect to the radio's USB port and receive frequency/mode updates.
-
-**Settings:**
-- **Serial Parameters**: Speed (300–921600 baud), Data Bits (7/8), Parity, Stop Bits, Flow Control
-- **Source**: Which frequency to report — Active Slice, TX Slice, TX Pan, TX Ant, RX Ant, or Ordinal Slice
-- **Auto Report**: Automatically send frequency/mode updates when they change
-
-### BCD Cable
-
-Outputs Binary Coded Decimal band data for external band decoders. Antenna switches, bandpass filter banks, and amplifier band switches read the BCD value to know which band the radio is on.
-
-**Settings:**
-- **BCD Type**: HF only, VHF only, or HF+VHF
-- **Polarity**: Active High or Active Low
-- **Source**: Which frequency determines the band output
-
-### Bit Cable
-
-Provides 8 independent output bits (0–7) for per-band or per-frequency switching. Each bit can be configured independently for band selection, frequency range matching, or PTT-dependent output.
-
-**Per-bit settings:**
-- **Enable**: Activate this bit
-- **Source**: Frequency source (Active Slice, TX Slice, etc.)
-- **Output**: "Band" (matches a specific band) or "Freq Range" (matches a frequency range)
-- **Polarity**: Active High or Active Low
-- **Band**: Which band activates this bit (e.g., "20" for 20 meters)
-
-### Passthrough Cable
-
-Raw serial tunnel — bytes sent to one end come out the other. Used for direct serial communication with a device plugged into the radio's USB port, tunneled over the network to your client.
-
-**Settings:**
-- **Serial Parameters**: Speed, Data Bits, Parity, Stop Bits, Flow Control
-
-## Cable List
-
-The left panel shows all detected cables with status indicators:
-
-| Color | Meaning |
+| Colour | Meaning |
 |-------|---------|
 | **Green** | Enabled and plugged in |
 | **Yellow** | Enabled but unplugged |
 | **Grey** | Disabled |
 
-Click a cable to view and edit its properties in the right panel.
+Click a cable to edit it on the right. Every cable page starts with its name, an **Enabled** checkbox, its plugged-in status, and the **Cable Type** selector.
 
-## Use Cases
+## Cable Type
 
-- **Amplifier tracking**: CAT cable sends frequency to your amplifier so it tracks band changes automatically
-- **Antenna switching**: BCD cable drives a remote antenna switch (e.g., Array Solutions, DX Engineering)
-- **Bandpass filters**: Bit cable controls per-band relay outputs on a filter bank
-- **Remote serial devices**: Passthrough cable tunnels serial data to a device at the radio site
+**Cable Type** chooses the cable's protocol: **CAT**, **Bit**, **BCD**, **LDPA** or **Passthrough**. Changing it reconfigures the cable on the radio, so the mouse wheel cannot change it by accident — click and choose.
+
+A freshly plugged cable with no type yet opens the **Unconfigured** page: "Select a cable type to configure this device." Pick a type to configure it, or use **Remove This Cable** to remove it from the radio.
+
+Each cable keeps its own serial settings.
+
+## Cable types
+
+### CAT
+
+Sends CAT (Computer Aided Transceiver) frequency and mode data over the serial port. Amplifiers, antenna tuners and logging software plugged into the radio's USB port follow the radio.
+
+- **Serial parameters:** Speed, Data Bits (7/8), Parity, Stop Bits (1/2), Flow (none, RTS/CTS, DTR/DSR, XON/XOFF)
+- **Source:** which frequency to report — None, TX Pan, TX Slice, Active Slice, TX Ant, RX Ant or Ordinal Slice
+- **Auto Report:** send updates automatically when frequency or mode changes
+
+### BCD
+
+Outputs Binary Coded Decimal band data for external band decoders: antenna switches, bandpass filter banks and amplifier band switches.
+
+- **BCD Type:** HF (bcd), VHF (vbcd) or HF+VHF (bcd_vbcd)
+- **Polarity:** Active High or Active Low
+- **Source:** which frequency determines the band output
+
+### Bit
+
+Eight independent output bits (Bit 0–7) for per-band or per-frequency switching. Pick a bit in the **Bits** list and set it in **Bit Settings**:
+
+- **Enabled**
+- **Source**, and **Antenna/Slice** when the source needs one
+- **Output:** `band` (matches a band) or `freq_range` (matches a frequency range)
+- **Band** (for `band`), or **Low Freq (MHz)** and **High Freq (MHz)** (for `freq_range`)
+- **Polarity:** High or Low
+- **PTT Dependent:** the bit follows transmit
+- **PTT Delay** and **TX Delay:** 0–10000 ms
+
+### LDPA
+
+Controls an LDPA amplifier on 2m or 4m.
+
+- **Band:** 2m or 4m
+- **Preamp:** on or off
+- **Source:** which frequency the amplifier follows
+
+### Passthrough
+
+A raw serial tunnel — bytes sent to one end come out the other. Used to talk directly to a device plugged into the radio's USB port, tunnelled over the network to your client.
+
+- **Serial parameters:** Speed, Data Bits, Parity, Stop Bits, Flow
+
+## Use cases
+
+- **Amplifier tracking:** a CAT cable sends frequency to your amplifier so it follows band changes
+- **Antenna switching:** a BCD cable drives a remote antenna switch
+- **Bandpass filters:** a Bit cable drives per-band relays on a filter bank
+- **VHF amplifier:** an LDPA cable sets a 2m/4m LDPA amplifier's band and preamp
+- **Remote serial devices:** a Passthrough cable tunnels serial data to a device at the radio site
 
 ## Notes
 
-- Cables appear and disappear automatically — no manual creation needed
-- Cable configuration is stored in the radio, not in AetherSDR
-- USB cables configured here are on the **radio's** USB ports, not your computer's USB ports (for local USB-serial PTT/CW keying, see the Serial tab)
+- Cables appear and disappear automatically as the radio reports them.
+- Cable configuration is stored in the radio, not in AetherSDR.
+- These are the **radio's** USB ports, not your computer's. For USB-serial PTT/CW keying on your computer, see **Radio Setup → Serial & Controllers**. For accessories AetherSDR talks to directly, see [[Peripherals]].

@@ -6,12 +6,12 @@ Diversity reception uses two SCUs (Signal Processing Units) to receive the same 
 
 | Requirement | Details |
 |-------------|---------|
-| **Radio** | Dual-SCU model: FLEX-8600(M), FLEX-6700(R), FLEX-6600(M), AU-520(M) |
+| **Radio** | A dual-SCU FlexRadio. AetherSDR reads diversity support from the radio model's capabilities (as FlexLib does), so dual-SCU models including the ML, CL, MLS and CLS variants show the DIV button |
 | **Antennas** | Two antennas connected to different ports (e.g., ANT1 + ANT2, or ANT1 + RX_A) |
 | **License** | DIV_ESC feature requires SmartSDR+ or higher |
 | **Firmware** | v4.x recommended |
 
-> Single-SCU radios (FLEX-6400, FLEX-6500, AU-510) do not support diversity mode. The DIV button will not appear.
+> Single-SCU radios (for example the FLEX-6400 and FLEX-6500) do not support diversity mode. The DIV button will not appear. Diversity is a FlexRadio feature; it is not offered on other radio families.
 
 ## How Diversity Works
 
@@ -67,7 +67,7 @@ The circular display shows the current phase and gain as a dot on a polar plot:
 - **Distance from center** = gain (center = 0.0, edge = 2.0)
 - **Crosshairs** mark 0°/90°/180°/270° and the mid-gain reference circle (gain = 1.0)
 
-As you adjust the phase and gain sliders, the dot moves in real time.
+As you adjust the phase and gain sliders, the dot moves in real time. You can also **click anywhere on the polar plot** to set phase and gain directly at that point.
 
 ### ESC Signal Meter
 
@@ -103,6 +103,8 @@ Even without a specific interference source, diversity + ESC can reduce overall 
 - **Different antenna types work best** — e.g., a vertical + a horizontal dipole give the most diversity benefit since they respond differently to noise sources
 - **Same-band, different-polarization antennas** are ideal for diversity
 - **Phase settings are frequency-dependent** — what works on 20m may not be optimal on 40m
+- **Client noise reduction keeps the two antennas apart.** Every AetherSDR noise-reduction method processes left and right separately, so if you pan the two diversity slices to opposite ears, each ear keeps its own antenna (see [[DSP Noise Mitigation]])
+- **A diversity child is not a split partner** — the SPLIT/SWAP badges ignore it (see [[Split Operation]])
 - **ESC state is not saved** — you'll need to re-adjust after band changes or reconnects
 
 ## Protocol Details

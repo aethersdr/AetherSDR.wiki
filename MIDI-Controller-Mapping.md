@@ -1,67 +1,84 @@
 # MIDI Controller Mapping
 
-AetherSDR supports class-compliant USB MIDI controllers for hands-on control of radio parameters. Any standard MIDI controller — Behringer X-Touch Mini, Korg nanoKONTROL, Akai MIDImix, or any device that sends standard MIDI CC/Note messages — can map its knobs, faders, and buttons to AetherSDR controls.
+AetherSDR supports class-compliant USB MIDI controllers for hands-on control of the radio. Any standard controller — Behringer X-Touch Mini, Korg nanoKONTROL, Akai MIDImix, a DJ controller, or anything else that sends MIDI CC, Note or Pitch Bend messages — can map its knobs, faders, encoders and buttons to AetherSDR controls.
 
 ## Requirements
 
 - A class-compliant USB MIDI controller (no special drivers needed)
-- AetherSDR built with RtMidi support (`rtmidi` package)
-- Linux: `sudo pacman -S rtmidi` (Arch) or `sudo apt install librtmidi-dev` (Debian/Ubuntu)
-
-RtMidi is an optional dependency. If not installed, the MIDI Mapping menu item will not appear.
+- MIDI support is built into AetherSDR on all platforms (RtMidi is bundled)
 
 ## Quick Start
 
-1. Plug in your MIDI controller
-2. Open **Settings → MIDI Mapping**
-3. Click **Refresh** to see your controller in the port dropdown
-4. Select it and click **Connect** — status turns green
-5. Move a knob or fader — the activity indicator shows the MIDI message
-6. Select a parameter from the dropdown (e.g., "AF Gain")
-7. Click **Learn**, then move the knob you want to assign
-8. The binding appears in the table — that knob now controls AF Gain
+1. Plug in your MIDI controller.
+2. Open **Settings → MIDI Mapping…**.
+3. Click **Refresh**, pick your controller from the **Port** list and click **Connect** — the status turns green.
+4. Move a knob or fader — the activity line shows the MIDI message.
+5. Choose a parameter (for example "AF Gain").
+6. Click **Learn**, then move the control you want to assign.
+7. The binding appears in the table — that control now drives AF Gain.
 
-## MIDI Learn
+## Mapping Dialog
 
-MIDI Learn is the fastest way to create bindings:
+**MIDI Device**
 
-1. Choose a parameter from the dropdown (filter by category: RX, TX, Phone/CW, EQ, Global)
-2. Click **Learn** — the button changes to "Cancel Learn"
-3. Move a knob, push a button, or slide a fader on your controller
-4. AetherSDR captures the MIDI message (CC number, channel) and creates the binding
-5. The binding is saved automatically to `~/.config/AetherSDR/midi.settings`
+- **Port** with **Refresh** and **Connect / Disconnect**
+- **Auto-connect on startup** — reconnect to the last device at launch
+- Activity line — the last message received (channel, type, number, value)
+
+**Parameter Bindings**
+
+- Binding table: **Parameter**, **MIDI Source**, **Channel**, **Invert**, **Relative**, an edit (**✎**) button and a delete (**×**) button
+- Category filter: All, RX, TX, Phone/CW, EQ, Global, Mode, Band, Filter, Slice, Display, Frequency
+- **Learn** / **Manual…** to add a binding, **Clear All** to remove every binding
+- **Profile** row: **Save**, **Load**, **Import...**, **Export...**
+
+## Adding bindings
+
+### MIDI Learn
+
+1. Choose a parameter (use the category filter to narrow the list).
+2. Click **Learn** — the button changes to **Cancel Learn**.
+3. Move a knob, press a button or slide a fader.
+4. AetherSDR captures the message and creates the binding. Bindings are saved automatically.
+
+### Manual entry
+
+Click **Manual…** to type a binding instead of learning it: **Channel** (Any or 1–16), **Type** (Note On, Control Change (CC) or Pitch Bend), **Number** (note or CC number), plus **Invert value range** and **Relative (knob sends deltas)**.
+
+The **✎** button on any row opens the same form filled in, so you can fix a binding that Learn captured wrongly without re-learning it. If two bindings share the same source, AetherSDR warns you — only the last one would work.
 
 ## Supported MIDI Messages
 
 | Message Type | Use | Example |
 |-------------|-----|---------|
-| **Control Change (CC)** | Knobs, faders, sliders | CC #7 → AF Gain (0-127 maps to 0-200) |
-| **Note On/Off** | Buttons, pads | Note C3 → Toggle MOX |
-| **Pitch Bend** | High-resolution tuning | 14-bit (0-16383) for smooth VFO control |
+| **Control Change (CC)** | Knobs, faders, encoders | CC #7 → AF Gain (0–127 maps to 0–200) |
+| **Note On / Off** | Buttons, pads | Note C3 → MOX |
+| **Pitch Bend** | High-resolution controls | 14-bit (0–16383) |
 
-## Mappable Parameters (50+)
+## Relative encoders
 
-### RX Controls
+Endless encoders send small "turned up / turned down" deltas instead of an absolute position. Tick **Relative** on the binding. AetherSDR recognises both common relative encodings (two's-complement 1/127 and centre-64 65/63) from the first detents and re-checks if the values stop making sense, so a mis-detected knob corrects itself. Fast turns are smoothed so a burst of deltas does not overshoot.
+
+The **VFO Tune Knob** parameter is meant for an endless encoder bound as **Relative**; as an absolute control it treats 64 as centre.
+
+## Mappable Parameters
+
+### RX
 | Parameter | Type | Range |
 |-----------|------|-------|
 | AF Gain | Slider | 0–200 |
 | Squelch Level | Slider | 0–100 |
 | AGC Threshold | Slider | 0–100 |
 | Audio Pan | Slider | 0–100 |
-| Noise Blanker | Toggle | on/off |
-| Noise Reduction | Toggle | on/off |
-| Auto Notch | Toggle | on/off |
-| Squelch Enable | Toggle | on/off |
-| Audio Mute | Toggle | on/off |
-| Tune Lock | Toggle | on/off |
-| RIT Enable | Toggle | on/off |
-| XIT Enable | Toggle | on/off |
-| NR2 (Spectral) | Toggle | on/off |
-| RN2 (RNNoise) | Toggle | on/off |
-| Step Size Up/Down | Trigger | momentary |
-| Tune Up/Down | Slider | relative (center=64) |
+| VFO Tune Knob | Slider | 0–127 (relative, centre 64) |
+| Noise Blanker, Adaptive RX Filter, Noise Reduction, Auto Notch | Toggle | on/off |
+| NR2 (Spectral), RN2 (RNNoise), NR4 (Spectral Bleach), DFNR (DeepFilter) | Toggle | on/off |
+| Squelch Enable, Audio Mute, Tune Lock, Center Lock | Toggle | on/off |
+| RIT Enable, XIT Enable | Toggle | on/off |
+| Step Size Up, Step Size Down | Trigger | momentary |
+| NR Cycle, AGC Cycle | Trigger | momentary |
 
-### TX Controls
+### TX
 | Parameter | Type | Range |
 |-----------|------|-------|
 | RF Power | Slider | 0–100 |
@@ -69,101 +86,99 @@ MIDI Learn is the fastest way to create bindings:
 | MOX | Toggle | on/off |
 | TUNE | Toggle | on/off |
 | ATU Start | Trigger | momentary |
+| Two-Tone Tune | Trigger | momentary |
 
-### Phone/CW Controls
+### Phone/CW
 | Parameter | Type | Range |
 |-----------|------|-------|
 | Mic Level | Slider | 0–100 |
 | Monitor Volume | Slider | 0–100 |
-| Speech Processor | Toggle | on/off |
-| DAX | Toggle | on/off |
-| Monitor | Toggle | on/off |
-| VOX Enable | Toggle | on/off |
 | VOX Level | Slider | 0–100 |
 | AM Carrier | Slider | 0–100 |
 | CW Speed | Slider | 5–100 WPM |
+| CW Break-In Delay | Slider | 0–2000 ms |
+| Speech Processor, DAX, Monitor, VOX Enable | Toggle | on/off |
+| CW Sidetone, CW Iambic, CW Iambic Mode (0=A, 1=B), CW Swap Paddles, CWL Frequency Offset, CW Break-In (QSK) | Toggle | on/off |
+| PTT (hold) | Gate | held = transmit |
+| Trigger straight key, Trigger CW Left Paddle, Trigger CW Right Paddle | Gate | held = key down |
 
-### Equalizer
+Gate parameters follow the button: press to key, release to un-key.
+
+### EQ
 | Parameter | Type | Range |
 |-----------|------|-------|
-| TX/RX EQ Enable | Toggle | on/off |
-| 8 frequency bands | Slider | -10 to +10 dB each |
+| TX EQ Enable, RX EQ Enable | Toggle | on/off |
+| 63 Hz … 8 kHz (8 bands, TX EQ) | Slider | −10 to +10 dB |
 
 ### Global
 | Parameter | Type | Range |
 |-----------|------|-------|
 | Master Volume | Slider | 0–100 |
 | Headphone Volume | Slider | 0–100 |
-| Master Mute | Toggle | on/off |
-| TX Button | Toggle | on/off |
-| TNF Global | Toggle | on/off |
+| Master Mute, TX Button, TNF Global | Toggle | on/off |
+| QSO Record, QSO Playback | Toggle | on/off |
+| Band Up, Band Down | Trigger | momentary |
+| Mode Up, Mode Down | Trigger | momentary |
+| Next Slice, Previous Slice | Trigger | momentary |
 
-## Mapping Dialog
+### Mode, Band, Filter, Slice, Display, Frequency
+| Category | Parameters (all triggers) |
+|----------|---------------------------|
+| Mode | Mode USB, LSB, CW, CWL, AM, SAM, FM, NFM, DFM, DSTR, DIGU, DIGL, RTTY |
+| Band | Band 160m, 80m, 60m, 40m, 30m, 20m, 17m, 15m, 12m, 10m, 6m, 2m |
+| Filter | Filter Widen, Filter Narrow |
+| Slice | Split Toggle |
+| Display | Band Zoom, Segment Zoom, Panadapter Zoom In, Panadapter Zoom Out, Open Memories |
+| Frequency | Tune Up 1 MHz, Tune Down 1 MHz |
 
-Open via **Settings → MIDI Mapping**. The dialog has:
-
-- **Device selector** — dropdown of available MIDI ports with Connect/Disconnect
-- **Activity indicator** — shows last received MIDI message (channel, type, CC#, value)
-- **Auto-connect** — automatically reconnect to the last device on startup
-- **Binding table** — all active bindings with parameter name, MIDI source, channel, invert toggle, and delete button
-- **Category filter** — filter the parameter list by RX, TX, Phone/CW, EQ, or Global
-- **Learn button** — start MIDI Learn for the selected parameter
-- **Profiles** — save and load named binding sets for different controllers
-
-## Binding Options
-
-Each binding in the table supports:
-
-- **Invert** — reverse the value range (useful for faders that are physically upside-down)
-- **Delete** — remove the binding (× button)
-- **Channel** — displays the MIDI channel (1-16) the binding responds to
-
-## Profiles
-
-Save your bindings as a named profile for easy switching between controllers:
-
-1. Type a profile name in the profile field
-2. Click **Save** — bindings are saved to `~/.config/AetherSDR/midi/<name>.xml`
-3. Switch controllers, click **Load** to recall a different profile
+Digital-voice modes that need a helper (such as DSTR) are only offered when that helper is available, and **Mode Up / Mode Down** skip DSTR while the D-STAR helper is not running.
 
 ## Value Mapping
 
-MIDI values are scaled to each parameter's range:
+- **Sliders:** CC value 0–127 maps linearly to the parameter's range.
+- **Toggles:** CC > 63 = on, ≤ 63 = off. Note On toggles the current state.
+- **Triggers:** fire on Note On or CC > 63 (one shot, no repeat while held).
+- **Gates:** on while the note or CC is held, off when released.
+- **Pitch Bend:** 14-bit value (0–16383) for high-resolution control.
+- **Invert** reverses the range (for faders mounted upside-down).
 
-- **Sliders**: CC value 0–127 maps linearly to the parameter's min–max range
-- **Toggles**: CC > 63 = on, ≤ 63 = off. Note On toggles the current state.
-- **Triggers**: Fire on Note On or CC > 63 (one-shot, no repeat on hold)
-- **Pitch Bend**: 14-bit value (0–16383) for high-resolution control
+## Profiles
 
-## Settings File
+Save your bindings as named profiles to switch between controllers or layouts.
 
-All MIDI configuration is stored in a dedicated file, separate from the main AetherSDR settings:
+- **Save** — type a name in the **Profile** box and click **Save**. The dialog reports whether it saved or overwrote a profile.
+- **Load** — pick a profile and click **Load** to apply it to the current bindings.
+- **Import...** — load a profile file into your profile list. It accepts AetherSDR profile XML or a **SmartSDR `.map` file** (the per-controller maps vendors publish for SmartSDR for iOS/Mac); the format is detected from the content, and SmartSDR band and mode selections are translated. A summary lists what was imported and anything skipped — controls with no AetherSDR equivalent, invalid values and duplicates — so nothing is dropped silently. A name that already exists gets a " (2)" suffix instead of being overwritten. Click **Load** to apply the imported profile.
+- **Export...** — write the current bindings to an AetherSDR profile XML (suggested name `AetherSDR_MidiProfile_<date>_<time>_v<version>.xml`) that **Import** reads back.
+
+## Settings Files
+
+MIDI configuration lives in its own files in the AetherSDR configuration folder (`~/.config/AetherSDR/` on Linux), separate from the main `AetherSDR.db` settings store:
 
 ```
-~/.config/AetherSDR/midi.settings     — device preferences and active bindings
-~/.config/AetherSDR/midi/<name>.xml   — saved profiles
+midi.settings      — device preferences and active bindings
+midi/<name>.xml    — saved profiles
 ```
+
+## Non-Flex radios
+
+On Hermes-Lite 2, Icom, ANAN-G2 and RTL-SDR, bindings for features the radio does not have (for example CWL, NR/ANF on, split or CWX) refuse with a warning and a once-per-session notice instead of silently doing nothing. On these radios **NR Cycle** goes straight to NR2.
 
 ## Troubleshooting
 
 ### No MIDI ports shown
-- Check that your controller is plugged in and recognized: `amidi -l` should list it
-- Click **Refresh** to re-scan
-- Ensure `rtmidi` is installed
-
-### MIDI Mapping menu not visible
-AetherSDR was built without RtMidi. Install `rtmidi` and rebuild:
-```bash
-sudo pacman -S rtmidi  # Arch
-cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
-cmake --build build -j$(nproc)
-```
+- Check that your controller is plugged in and recognised (on Linux, `amidi -l` should list it).
+- Click **Refresh** to re-scan. Selections follow the device, not its position in the list, so a refresh does not swap your port.
 
 ### Knob moves but parameter doesn't change
-- Verify the binding exists in the table
-- Check the activity indicator — if it shows a different CC# than expected, re-learn the binding
-- Make sure the radio is connected (parameters only work when connected)
+- Check the binding exists in the table and that the activity line shows the CC number you expect; if not, edit the binding with **✎** or re-learn it.
+- Make sure the radio is connected.
+- On a non-Flex radio, look for a notice saying the radio does not support that control.
 
 ### Values jump or are reversed
-- Use the **Invert** checkbox in the binding table to reverse the direction
-- Some controllers send CC values 0-127 in reverse (fader up = 0)
+- Tick **Invert** to reverse the direction.
+- An endless encoder that jumps between extremes needs **Relative** ticked.
+
+## See also
+
+- [[FlexControl Tuning Knob]] · [[USB Control Surfaces]] · [[Ulanzi Dial]] · [[Keyboard Shortcuts]]

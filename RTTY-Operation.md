@@ -2,9 +2,11 @@
 
 ## Overview
 
-RTTY (Radio Teletype) is a digital mode that encodes text as two alternating audio tones — a **Mark** tone and a **Space** tone. AetherSDR supports RTTY operation using the radio's built-in RTTY demodulator via the RTTY mode selector.
+RTTY (Radio Teletype) is a digital mode that encodes text as two alternating audio tones — a **Mark** tone and a **Space** tone. AetherSDR supports RTTY with the radio's **RTTY** mode, a **built-in RTTY decoder** that shows received text below the waterfall, and the usual DAX and CAT path for external RTTY software.
 
 When you switch to RTTY mode, AetherSDR displays two dashed vertical lines on the panadapter labeled **M** (Mark) and **S** (Space). These lines show exactly where the two RTTY tones sit in the audio passband, and they move with your VFO frequency.
+
+Squelch switches itself off when a slice enters RTTY, because it would break the decode, and AetherSDR's client-side noise reduction is voice-only and stays off in RTTY.
 
 ## Mark and Space Explained
 
@@ -37,11 +39,40 @@ Panadapter view (RTTY mode):
   ←── 170 Hz shift ───→
 ```
 
+The M/S lines appear only in **RTTY** mode. A DIGL slice shows the normal carrier marker, not RTTY cues.
+
+## Built-in RTTY Decoder
+
+When the selected slice is in **RTTY**, a decoder pane opens below the waterfall and shows the decoded text (Baudot/ITA2, with LTRS/FIGS shift tracking).
+
+| Control | Options | What it does |
+|---|---|---|
+| **Mark** | **Auto**, 2125, 2210, 1700, 1275, 1000, 915, 850, 500 Hz | The Mark tone. **Auto** follows the slice's mark setting from the radio, live. |
+| **Shift** | 45, 50, 75, 100, **170**, 182, 200, 240, 425, 450, 500, 850 Hz | Mark-to-space shift |
+| **Baud** | **45.45**, 50, 75, 100, 110, 150, 300 | Symbol rate |
+| **REV** | On / off | Reverse polarity — space above mark (inverted signal) |
+| **Sens** | 0–100 (default 0) | Display squelch: hides characters the decoder is not confident about, so noise between transmissions doesn't fill the pane. 0 shows everything; about 38 hides what the stats bar calls UNLOCK; 100 keeps only near-certain copy. Display only — nothing is retuned. |
+| **CPY ALL** | — | Copy all decoded text to the clipboard |
+| **CLR** | — | Clear the text |
+| **✕** | — | Close the decoder pane |
+
+The stats bar updates about twice a second with the mark and space levels, the SNR and **LOCKED** / **UNLOCK**. Mark, Shift, Baud, REV and Sens are remembered.
+
+### Which audio is decoded
+
+Like the [[CW Decoder]], the RTTY decoder follows the **selected slice**. On a FlexRadio, assign a **DAX RX channel** to that slice and the decoder reads it alone, regardless of speaker gain, mute or other slices. Without one it uses the shared receive audio and shows **RX: shared audio**.
+
+### Closing and reopening the pane
+
+Closing the pane with **✕** turns the decoder off, and it stays closed on later RTTY slices. To bring it back, open **Settings → Radio Setup → Phone & CW** and set **RTTY Decode** (in the **Digital** group) to **Enabled**.
+
+The decoder also works on the [[Hermes-Lite 2]].
+
 ## Settings
 
 ### Mark Frequency
 
-The Mark tone frequency (offset from carrier) can be set in **Radio Setup → Phone/CW**. The default is **2125 Hz**, which is the worldwide amateur RTTY standard. Other common values:
+The radio's default Mark tone is **RTTY Mark Default** in **Settings → Radio Setup → Phone & CW** (Digital group). The default is **2125 Hz**, which is the worldwide amateur RTTY standard. Other common values:
 
 | Mark Frequency | Usage |
 |----------------|-------|
@@ -59,12 +90,12 @@ The shift is set per-slice via `rtty_shift` in the radio's slice status.
 
 ## Using RTTY with External Software
 
-Most operators use external RTTY software (MMTTY, fldigi, WSJT-X, etc.) connected via AetherSDR's DAX virtual audio and CAT control:
+Many operators use external RTTY software (MMTTY, fldigi, etc.) connected through AetherSDR's DAX virtual audio and CAT control:
 
-1. **Enable DAX** — In the DIGI applet, enable DAX on a channel (e.g., DAX 1). This creates a virtual audio device that routes RX audio to your RTTY software.
-2. **Set up CAT** — In the DIGI applet, enable rigctld or a PTY serial port for CAT control. Your RTTY software uses this to key the radio and read frequency.
+1. **Enable DAX** — Assign a DAX channel (for example DAX 1) to the slice and make sure DAX is running in the **DAX** applet. This routes the slice's receive audio to a virtual audio device your RTTY software can open.
+2. **Set up CAT** — In the **CAT** applet, enable a port (rigctld, TS-2000 or Flex dialect, or a virtual serial port on Linux/macOS). Your RTTY software uses it to key the radio and read the frequency.
 3. **Select RTTY mode** — Switch the slice to RTTY mode. The radio applies the correct filter bandwidth and enables its RTTY demodulator.
-4. **Use DIGU/DIGL for AFSK** — If your RTTY software generates audio-frequency shift keying (AFSK) rather than expecting the radio to do FSK, use DIGU or DIGL mode instead of RTTY. The Mark/Space lines will not appear in DIGU/DIGL since the demodulation is handled by your software.
+4. **Use DIGU/DIGL for AFSK** — If your RTTY software generates audio-frequency shift keying (AFSK) rather than expecting the radio to do FSK, use DIGU or DIGL mode instead of RTTY. The Mark/Space lines and the built-in decoder do not appear in DIGU/DIGL, since the demodulation is handled by your software.
 
 ### Recommended RTTY Software
 
@@ -91,12 +122,20 @@ See the [[DAX Virtual Audio]] and [[CAT Control]] wiki pages for setup details.
 
 ### Mark/Space lines are in the wrong position
 
-The Mark frequency may not match the station you're receiving. Most amateur stations use 2125 Hz Mark / 170 Hz Shift. If the lines don't align with the signal's two tones, check Radio Setup → Phone/CW for the Mark default setting.
+The Mark frequency may not match the station you're receiving. Most amateur stations use 2125 Hz Mark / 170 Hz Shift. If the lines don't align with the signal's two tones, check **RTTY Mark Default** in Radio Setup → Phone & CW.
 
 ### I don't see the M/S lines
 
 The Mark and Space lines only appear in **RTTY** mode. They do not appear in DIGU, DIGL, or other modes. Make sure the slice mode selector shows RTTY.
 
+### The decoder pane doesn't appear
+
+The pane opens only for a selected slice in RTTY mode. If you closed it earlier, re-enable **RTTY Decode** in Radio Setup → Phone & CW.
+
+### The decoder prints gibberish between transmissions
+
+Raise **Sens** on the decoder bar (around 38 hides unlocked copy).
+
 ### Audio sounds like two alternating tones but no decode
 
-Make sure the RTTY signal's tones align with the M and S dashed lines on the panadapter. Tune your VFO until both tones sit on their respective lines. If using external software, verify the DAX channel is routing audio correctly.
+Make sure the RTTY signal's tones align with the M and S dashed lines on the panadapter. Tune your VFO until both tones sit on their respective lines. Check that Shift, Baud and REV match the signal. If using external software, verify the DAX channel is routing audio correctly.

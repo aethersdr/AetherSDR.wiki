@@ -1,198 +1,83 @@
 # DAX Virtual Audio
 
-DAX (Data Audio Exchange) creates virtual audio devices on your PC that digital mode applications (WSJT-X, VARA, fldigi, JS8Call, etc.) can use as their audio input/output. Audio flows between the radio and the app through AetherSDR — no physical audio cables needed.
+DAX (Digital Audio eXchange) creates virtual audio devices on your computer that digital-mode programs (WSJT-X, fldigi, JS8Call, VARA and others) use as their sound card. Receive audio flows from a slice to the program, and the program's transmit audio flows back to the radio, all through AetherSDR with no cables.
 
-## How It Works
+DAX is a **FlexRadio** feature. On other radio families the DAX applet, menu entry and overlay button are hidden; use the [[TCI Server]] for audio there.
 
-When DAX is enabled, AetherSDR creates virtual audio devices that appear in your system's audio device list:
+## Devices
+
+AetherSDR offers **up to eight RX channels plus one TX channel**. The number of RX channels follows the connected radio's slice capacity (for example 8 on a FLEX-6700, 4 on a FLEX-6600 or 8600, 2 on a FLEX-6300 or 6400). Rows and devices above that number are not shown.
 
 | Device | Direction | Purpose |
-|--------|-----------|---------|
-| **AetherSDR DAX 1** | Capture (input) | RX audio from Slice A |
-| **AetherSDR DAX 2** | Capture (input) | RX audio (available for 2nd slice) |
-| **AetherSDR DAX 3** | Capture (input) | RX audio (available for 3rd slice) |
-| **AetherSDR DAX 4** | Capture (input) | RX audio (available for 4th slice) |
-| **AetherSDR TX** | Playback (output) | TX audio to radio |
+|---|---|---|
+| **AetherSDR DAX 1** … **DAX 8** | Capture (input) | Receive audio from whichever slice is assigned that DAX channel |
+| **AetherSDR TX** | Playback (output) | Transmit audio to the radio |
 
-**RX path:** Radio → VITA-49 UDP → AetherSDR → DAX virtual device → your app reads audio
-**TX path:** Your app writes audio → DAX TX device → AetherSDR → VITA-49 UDP → radio transmits
+## Platform support
 
-## Enabling DAX
+| Platform | DAX |
+|---|---|
+| **Linux** | Built in. Needs PipeWire. Receive channels are native PipeWire streams; they also show up through PipeWire's PulseAudio and JACK layers. |
+| **macOS** | Built in, through the **DAX Virtual Audio Driver** that ships in the AetherSDR DMG; install it from there. If it is missing, enabling DAX shows "DAX Audio Driver Missing". |
+| **Windows** | No built-in DAX driver. The DAX applet says "No built-in DAX driver on Windows. Use TCI, or SmartSDR DAX." Use the [[TCI Server]] (audio and CAT over one connection), or FlexRadio's own SmartSDR DAX. |
 
-1. Open the **DIGI** applet (right-side applet panel)
-2. Click the **DAX Enable** button
-3. The virtual devices appear immediately in PulseAudio/PipeWire
+On Linux, check the devices with:
 
-To auto-start DAX on every connection: **Settings → Autostart DAX with AetherSDR**
-
-## Platform Support
-
-### Linux (PipeWire native / PulseAudio)
-
-When PipeWire is detected, AetherSDR uses **native `pw_stream`**
-DAX endpoints (since v0.9.5).  This drops the round-trip latency
-from ~400 ms (the legacy pipe-based path) to ~200 ms and uses
-PipeWire's own buffer scheduling rather than relying on the
-PulseAudio compatibility layer.
-
-On systems without PipeWire, AetherSDR falls back to the legacy
-PulseAudio path using `module-pipe-source` and `module-pipe-sink`.
-
-The devices appear in:
-- **PipeWire** apps: visible as PipeWire nodes (native path) or via
-  the pulse-compat layer
-- **PulseAudio** apps: visible as capture/playback devices
-- **JACK** apps: visible via PipeWire's JACK compatibility layer
-
-**DAX2 coexistence (v0.9.5):** the native PipeWire path also fixes
-the cases where a second client (SmartSDR / Maestro / a fellow
-AetherSDR instance) holds DAX channels — channel ownership is
-tracked per-client so disconnecting one doesn't tear down the
-other's audio.
-
-Verify devices are visible:
 ```bash
-# List DAX capture devices
-pactl list sources short | grep aethersdr
-
-# List DAX playback device
-pactl list sinks short | grep aethersdr
+pactl list sources short | grep aethersdr   # DAX 1..N capture devices
+pactl list sinks short   | grep aethersdr   # TX device
 ```
 
-Stale devices from crashed sessions are automatically cleaned up on the next DAX start.
+Stale devices left by a crash are cleaned up the next time DAX starts.
 
-### macOS
+## Turning DAX on
 
-Uses a CoreAudio HAL plugin (`AetherSDRDAX.driver`) installed in `/Library/Audio/Plug-Ins/HAL/`. The devices appear in **System Settings → Sound** and in any app's audio device picker.
+- The **DAX Audio** applet (applet-tray button **DAX**) has a **DAX: Enabled / Disabled** button at the bottom.
+- **Settings → Autostart DAX with AetherSDR** is the same setting: while it is on, DAX starts every time you connect. This menu entry is not shown on Windows.
 
-### Windows
+## The DAX Audio applet
 
-Native DAX virtual audio devices are not yet available on Windows ([issue #87](https://github.com/ten9876/AetherSDR/issues/87)). The AetherSDR Windows binary works for spectrum, waterfall, RX speaker audio, and radio control, but digital mode apps need virtual audio routing to exchange audio with AetherSDR.
+Each RX row shows **DAX n:**, the slice currently assigned to that channel (or "—"), and a combined **level meter and gain slider**. The **TX:** row shows which slice holds transmit and the gain applied to audio coming from your program. Gains are saved per channel.
 
-**Workaround:** Install a third-party virtual audio cable to bridge audio between AetherSDR and your digital mode apps:
+## Assigning a slice to a DAX channel
 
-- [VB-Cable](https://vb-audio.com/Cable/) (free, 1 cable; donationware for additional cables)
-- [Virtual Audio Cable (VAC)](https://vac.muzychenko.net/) (paid, multiple cables)
-- [VoiceMeeter](https://vb-audio.com/Voicemeeter/) (free, includes virtual I/O)
+The radio sends a slice's audio to the DAX channel set on that slice. Choose it on the slice's **VFO widget → DAX tab** (**DAX Ch**). The channel list follows the radio's capacity, and a slice on a channel the radio cannot back shows **Off**.
 
-Setup:
-1. In AetherSDR: set your PC audio output to the virtual cable input
-2. In your digital mode app (WSJT-X, fldigi, etc.): set the audio input to the virtual cable output
-3. Reverse for TX: app output → virtual cable → AetherSDR input
+The panadapter overlay's **DAX** flyout is for IQ instead: it holds **IQ Ch** and the **WFM** button (see [[DAX IQ Streaming]]).
 
-This is a temporary workaround until native Windows DAX is implemented. For CAT control, AetherSDR's built-in rigctld works on Windows — configure your app to use `Hamlib NET rigctl` at `127.0.0.1:4532`.
+## Transmit audio
 
-## Per-Channel Gain
+When a digital program transmits in a digital mode (DIGU, DIGL), its audio from **AetherSDR TX** goes to the radio. Voice modes use your microphone. You don't switch anything by hand.
 
-Each DAX channel has an independent gain slider combined with a level meter (MeterSlider widget) in the CAT applet:
+## Wiring WSJT-X (Linux and macOS)
 
-- **RX channels (1–4):** Adjust the output level sent to the virtual device. The level meter shows the current RMS audio level.
-- **TX channel:** Adjust the input gain from the virtual device. Level meter shows real-time TX audio level with no smoothing for responsive feedback.
+1. Put the slice in **DIGU** and set its DAX channel to **1**.
+2. Turn DAX on, and turn on a **Rigctld** CAT port (see [[CAT Control]]).
+3. In WSJT-X, **File → Settings → Audio**: Input **AetherSDR DAX 1**, Output **AetherSDR TX**.
+4. **Settings → Radio**: Rig `Hamlib NET rigctl`, Network Server `127.0.0.1:4532`, PTT Method `CAT`.
 
-Gain settings persist across restarts via AppSettings.
+Full walk-through: [[WSJT-X Integration]].
 
-## Slice-to-DAX Channel Mapping
+## Other programs
 
-The radio assigns DAX channels to slices based on each slice's `dax` setting:
+| Program | Modes | Audio in | Audio out | Rig control |
+|---|---|---|---|---|
+| **WSJT-X / JTDX** | FT8, FT4, JT65, Q65, WSPR | AetherSDR DAX n | AetherSDR TX | Rigctld CAT port, or TCI |
+| **fldigi** | PSK, RTTY, MFSK, CW, … | AetherSDR DAX n | AetherSDR TX | Rigctld CAT port |
+| **JS8Call** | JS8 | AetherSDR DAX n | AetherSDR TX | Rigctld CAT port |
+| **VARA HF/FM** | VARA | AetherSDR DAX n | AetherSDR TX | Rigctld CAT port |
+| **Dire Wolf** | APRS, packet | AetherSDR DAX n | AetherSDR TX | — |
 
-- **Slice A** with `dax=1` → audio appears on **AetherSDR DAX 1**
-- **Slice B** with `dax=2` → audio appears on **AetherSDR DAX 2**
-- etc.
+For packet and APRS you may not need an external modem at all: see [[AetherModem Packet Radio]].
 
-Set the DAX channel for a slice in the **RX applet → DAX** dropdown, or via the **VFO widget → DAX tab**.
+For two programs on two slices, give each its own DAX channel and its own CAT port (with a different **VFO A** slice).
 
-## TX Audio Routing
+## Troubleshooting
 
-AetherSDR uses mode-aware gating to route the correct audio source during TX:
+- **No audio in the program:** the slice needs a DAX channel and the program must read that channel's device. On Linux, `pactl list source-outputs` shows what each program is reading.
+- **TX audio does not reach the radio:** the program's output must be **AetherSDR TX**, and the TX slice must be in a digital mode.
+- **A DAX row is missing:** the connected radio has fewer slices than that channel number.
+- **"Error in Sound Input" in WSJT-X:** DAX was switched off. Turn it back on and restart the program.
+- **Windows:** use the [[TCI Server]] instead.
 
-| Mode | Audio Source |
-|------|-------------|
-| USB, LSB, AM, FM (voice) | PC microphone |
-| DIGU, DIGL, RTTY, DFM (digital) | DAX TX virtual device |
-| RADE (digital voice) | RADE modem engine |
-
-This is automatic — when you TX in DIGU mode, your digital app's audio flows through the DAX TX device. When you TX in USB mode, your microphone is used. No manual switching needed.
-
-## Audio Format
-
-All DAX channels use:
-- **Sample rate:** 24,000 Hz
-- **Channels:** 1 (mono)
-- **Format:** signed 16-bit integer (s16le)
-
-Ham radio DAX audio is inherently mono — SSB, CW, and digital modes are all single-channel. AetherSDR converts stereo radio audio to mono before feeding the DAX devices, and duplicates mono TX audio back to stereo for the radio.
-
-PipeWire/PulseAudio automatically resamples if your app requests a different rate (e.g., WSJT-X at 48kHz).
-
-## Wiring WSJT-X to DAX (Linux)
-
-### Step 1: Enable DAX and CAT
-
-1. Connect to your radio in AetherSDR
-2. Enable **DAX** in the CAT applet (or auto-start via Settings)
-3. Enable **rigctld** in the CAT applet (or auto-start via Settings)
-4. Verify your slice is in **DIGU** mode (for FT8/FT4)
-5. Set the slice's DAX channel to **1** (VFO widget → DAX tab)
-
-### Step 2: Configure WSJT-X Audio
-
-1. Open WSJT-X → **File → Settings → Audio** tab
-2. **Soundcard Input:** Select **AetherSDR DAX 1**
-3. **Soundcard Output:** Select **AetherSDR TX**
-4. Click **OK**
-
-> **Tip:** If "AetherSDR DAX 1" doesn't appear, make sure DAX is enabled in the CAT applet and check with `pactl list sources short | grep aethersdr`.
-
-### Step 3: Configure WSJT-X Radio
-
-1. Go to **Settings → Radio** tab
-2. **Rig:** `Hamlib NET rigctl`
-3. **Network Server:** `127.0.0.1:4532`
-4. Click **Test CAT** — should turn green
-5. **PTT Method:** `CAT` (rigctld handles PTT)
-
-### Step 4: Verify
-
-1. You should see FT8 signals decoding in the WSJT-X waterfall
-2. The DAX 1 level meter in AetherSDR's CAT applet should show activity
-3. To test TX: click **Tune** in WSJT-X — the radio should key up and you'll see power on the TX applet gauge
-
-### Troubleshooting
-
-- **No audio in WSJT-X waterfall:** Check that the slice has `dax=1` set and is in DIGU mode. Verify with `pactl list source-outputs` that WSJT-X is connected to the correct source.
-- **TX audio not reaching radio:** Ensure WSJT-X output is set to "AetherSDR TX", not your speakers. Check that the TX slice is in DIGU mode (not USB).
-- **Duplicate devices showing:** If AetherSDR crashed previously, stale pipe modules may remain. Restart AetherSDR — it cleans up stale modules automatically on DAX start.
-- **WSJT-X says "Error in Sound Input":** The PipeWire/PulseAudio node may have been destroyed (DAX toggled off). Re-enable DAX and restart WSJT-X.
-
-## Compatible Applications
-
-Any Linux digital mode app that uses standard audio devices and Hamlib rigctld works with AetherSDR:
-
-| Application | Modes | Input Device | Output Device | CAT | Works? |
-|-------------|-------|-------------|---------------|-----|--------|
-| **WSJT-X** | FT8, FT4, JT65, JT9, Q65, WSPR | AetherSDR DAX 1 | AetherSDR TX | rigctld 4532 | Yes |
-| **fldigi** | PSK, RTTY, MFSK, CW, etc. | AetherSDR DAX 1 | AetherSDR TX | rigctld 4532 | Yes |
-| **JS8Call** | JS8 | AetherSDR DAX 1 | AetherSDR TX | rigctld 4532 | Yes |
-| **VARA HF/FM** | VARA | AetherSDR DAX 1 | AetherSDR TX | rigctld 4532 | Yes |
-| **FreeDV** | FreeDV digital voice | AetherSDR DAX 1 | AetherSDR TX | rigctld 4532 | Yes |
-| **Direwolf** | APRS, packet | AetherSDR DAX 1 | AetherSDR TX | — | Yes (audio only) |
-
-For SO2R (two slices simultaneously), use different DAX channels and CAT ports for each app:
-
-| Application | DAX Channel | CAT Port |
-|-------------|-------------|----------|
-| App on Slice A | AetherSDR DAX 1 | 4532 |
-| App on Slice B | AetherSDR DAX 2 | 4533 |
-
-## Incompatible Applications
-
-Some ham radio apps are Windows-only and use Windows-specific interfaces (OmniRig, virtual COM ports) that don't work with AetherSDR's Linux DAX/rigctld:
-
-| Application | Why Incompatible | Alternative |
-|-------------|-----------------|-------------|
-| **PSK Express** (N7YG) | Windows-only, uses OmniRig for CAT | Use **fldigi** for PSK/RTTY on Linux |
-| **N7YG Digital Engine** | Windows-only, OmniRig/N3FJP | Use **fldigi** for PSK/RTTY on Linux |
-| **HRD Digital Master** | Windows-only, proprietary CAT | Use **fldigi** on Linux |
-| **N1MM Logger+** | Windows-only | Use contest loggers with Hamlib support |
-
-If you're running one of these apps on Windows alongside AetherSDR, you would need to use SmartSDR's own DAX and CAT on the Windows side — AetherSDR's DAX is for Linux/macOS apps.
+See also: [[DAX IQ Streaming]], [[CAT Control]], [[TCI Server]], [[WSJT-X Integration]].

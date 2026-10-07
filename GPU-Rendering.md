@@ -1,106 +1,76 @@
-# GPU-Accelerated Rendering
+# GPU Rendering
 
-AetherSDR v0.8.0 introduces GPU-accelerated spectrum and waterfall rendering via Qt6's QRhi abstraction layer. This reduces main thread CPU usage from ~97% to ~28% — a 71% reduction.
-
-## How It Works
-
-The rendering pipeline uses three GPU draw passes per frame:
-
-| Pass | What | Data Size |
-|------|------|-----------|
-| **Waterfall** | RGBA8 texture with ring buffer UV offset | ~6 KB/frame (1 row) |
-| **FFT Spectrum** | Vertex buffer with per-vertex colors | ~48 KB/frame |
-| **Overlay** | QPainter → cached texture (grid, scales, markers) | ~8 MB on state change only |
-
-### Waterfall
-
-The waterfall is a GPU texture. Each new row from the radio uploads ~6 KB (one scanline) to the texture at the ring buffer write position. The fragment shader applies `fract(uv.y + rowOffset)` to scroll the ring buffer — zero CPU memory copies.
-
-### FFT Spectrum
-
-The smoothed FFT bins are converted to vertex positions on CPU and uploaded as a dynamic vertex buffer. Two draw calls render the fill (TriangleStrip) and line (LineStrip). Colors are baked into vertex data — no uniform updates between draws.
-
-### Overlay
-
-All overlays (grid lines, dBm scale, frequency scale, band plan, filter passbands, slice markers, TNF markers, spots, time scale) are painted by QPainter into a cached QImage. This image is only repainted when the display state changes (retune, zoom, resize, mode switch). On steady-state frames, the cached texture is reused without any QPainter work.
-
-## Heat Map Mode
-
-The FFT spectrum supports two color modes, toggled in the Display overlay panel:
-
-### Heat Map (default)
-
-Signal intensity mapped to a 5-stop gradient:
-- **Blue** — noise floor / weak signals
-- **Cyan** — moderate signals
-- **Green** — medium signals
-- **Yellow** — strong signals
-- **Red** — very strong signals
-
-The fill gradient fades from full opacity at the bottom to transparent at the spectrum line, making strong signals visually prominent.
-
-### Solid Color
-
-Uses the color picker color with the fill slider controlling opacity. This matches the classic AetherSDR look from pre-GPU versions.
+AetherSDR draws the spectrum and waterfall on the graphics card through Qt's QRhi layer, using each platform's native graphics API. This keeps the display smooth at high frame rates while leaving the CPU free for audio and DSP. No setup is needed: the right backend is chosen at startup.
 
 ## Platform Backends
 
-QRhi automatically selects the correct GPU backend:
-
 | Platform | Backend | Notes |
 |----------|---------|-------|
-| Linux x86_64 | OpenGL | Mesa drivers |
-| Linux ARM (Pi 4/5) | OpenGL ES | V3D GPU |
-| macOS | Metal | Apple Silicon + Intel |
-| Windows | Direct3D 11 | Works in VMs via WARP |
+| Windows | Direct3D 11 | `AETHER_NO_GPU` switches to software OpenGL (below). |
+| macOS (Apple Silicon) | Metal | |
+| macOS (Intel) | — | The Intel DMG is deliberately built with the CPU renderer, because the GPU path misbehaves on older Metal/OpenGL hardware. |
+| Linux x86_64 | OpenGL | Mesa or vendor drivers. |
+| Linux aarch64 (Raspberry Pi and other ARM) | OpenGL | The aarch64 AppImage renders on the GPU and needs glibc 2.38 or newer (Raspberry Pi OS Trixie; Bookworm can't run it). The 3D view works on the Raspberry Pi 5. |
 
-No configuration needed — the backend is selected automatically at startup.
+**Help → About AetherSDR** shows which renderer is in use. If the "GPU" is really a software rasteriser (llvmpipe, WARP, SwiftShader and similar), the renderer line says `CPU QRhi (…)` instead of `GPU QRhi (…)`; the display is correct, just slower.
+
+## How It Works
+
+- **Waterfall** — a GPU texture used as a ring buffer. Each new row uploads one scanline; scrolling is done in the shader, with no memory copies.
+- **Spectrum trace** — drawn per pixel on the GPU from a single column texture of FFT data, so there is no per-frame vertex rebuild on the CPU. Trace width is the **FFT Line** setting (default 1.0 px).
+- **Overlays** — grid, scales, band plan, passbands, slice markers, notches and spots are painted once into a cached texture and only repainted when something changes (retune, zoom, resize, mode change).
+- Repaints are coalesced to at most one per 16 ms, so the display tops out at about **60 fps**. The spectrum rate itself is **Display → FFT FPS** (5–60, default 25).
+- The **3D Stacked Trace** view (see [[Panadapter Controls]]) also runs on the GPU.
+
+## Heat Map Mode
+
+**Display → Heat Map** (on by default) colours the spectrum trace and fill by signal strength, so strong signals stand out. Turn it off for a single solid colour chosen with the **FFT Fill** colour button, with the fill slider setting its opacity.
+
+## Choosing the GPU
+
+On computers with more than one graphics adapter, the panadapter **Display** panel has a **SYSTEM → GPU:** selector.
+
+- The choice takes effect on the next launch ("Restart to apply").
+- On Windows hybrid-graphics laptops the discrete GPU is used by default. The integrated GPU is listed but greyed out ("disabled (#1921)") because it crashes when a panadapter is popped out or docked.
+- Adapters whose selection path hasn't been tested on real hardware are marked "(experimental)".
+- Selecting the discrete GPU on a hybrid laptop also works under Wayland on Linux.
 
 ## Requirements
 
-GPU rendering requires **Qt 6.7 or later** (for QRhiWidget). On older Qt versions (e.g. Ubuntu 24.04's Qt 6.4), the build automatically falls back to the CPU-based QPainter renderer.
+- Every AetherSDR build requires **Qt 6.12**, which always includes GPU rendering support.
+- Whether a particular binary uses the GPU is decided **when it is built**: the `AETHER_GPU_SPECTRUM` build option (on by default) selects the GPU renderer or the CPU `QPainter` renderer. The CPU renderer is a build-time alternative, **not** an automatic fallback at runtime. Source builds also need Qt's private GUI headers; without them CMake turns the option off.
 
-### Build Dependencies
+For build dependencies see [[Building from Source]] and [docs/BUILDING.md](https://github.com/aethersdr/AetherSDR/blob/main/docs/BUILDING.md#gpu-spectrum-rendering).
 
-GPU rendering adds two build dependencies:
+## Escape Hatches
 
-| Package | Arch | Ubuntu | Purpose |
-|---------|------|--------|---------|
-| qt6-shadertools | `qt6-shadertools` | `qt6-shadertools-dev qt6-shader-baker` | Shader cross-compilation |
-| Qt6 private headers | (included in qt6-base) | `qt6-base-private-dev` | QRhi API access |
+### `AETHER_NO_GPU`
 
-These are included in the standard dependency install commands in the [README](https://github.com/ten9876/AetherSDR#dependencies).
+If your GPU or driver draws the spectrum wrongly, force software OpenGL without rebuilding:
 
-## Display Controls
+```bash
+AETHER_NO_GPU=1 ./AetherSDR-*.AppImage
+```
 
-The Display overlay panel (click "Display" in the left panel) provides these controls:
+This is worth trying first on a Raspberry Pi or another system whose Mesa driver is newer than its hardware. On Windows, `AETHER_NO_GPU=1` (or `QT_OPENGL=software`) switches every panadapter to software OpenGL instead of Direct3D 11.
 
-| Control | Effect |
-|---------|--------|
-| **Fill** slider | Controls FFT fill opacity (0–100%) |
-| **Fill** color button | Choose solid fill color (when heat map is off) |
-| **Heat Map** toggle | Switch between heat map and solid color mode |
-| **Gain** slider | Waterfall color gain |
-| **Black** level / Auto | Waterfall black level threshold |
+### Wayland and XWayland (Linux)
 
-## Performance
+On a Wayland session with a display connected, AetherSDR uses native Wayland when it can and XWayland otherwise. On a headless Wayland session (VNC or wayvnc with no monitor) it starts on XWayland automatically. To override:
 
-Measured on a desktop Linux system with an AMD GPU:
+```bash
+QT_QPA_PLATFORM=xcb ./AetherSDR-*.AppImage            # force XWayland
+QT_QPA_PLATFORM='wayland;xcb' ./AetherSDR-*.AppImage  # force native Wayland
+```
 
-| Rendering Mode | CPU Usage |
-|---------------|-----------|
-| QPainter (pre-0.8.0) | ~97% |
-| GPU waterfall + QPainter overlay | ~35% |
-| GPU waterfall + GPU FFT + cached overlay | **~28%** |
-
-The remaining ~28% is primarily the overlay texture upload (~8 MB/frame) and Qt event processing. Future optimizations may further reduce this by splitting the overlay into smaller upload regions.
+A value you set yourself always wins.
 
 ## Troubleshooting
 
-**Blank spectrum on macOS:** Fixed in v0.8.0. The `resizeEvent` must chain to `QRhiWidget::resizeEvent` for the Metal backend to sync the offscreen texture size.
+**"Spectrum renderer unavailable" card on a panadapter:** the GPU renderer failed. The card names the reason and suggests launching with `AETHER_NO_GPU=1` (on macOS, rebuilding with `-DAETHER_GPU_SPECTRUM=OFF`). The failure is also written to the log.
 
-**Blank spectrum on any platform:** Run with `QT_LOGGING_RULES="qt.rhi.*=true"` to see QRhi backend initialization messages. Look for "QRhi initialized, backend:" in the output.
+**Blank spectrum, controls and audio fine:** QRhi could not start on this system (no usable GL/Direct3D/Metal, as on some VMs or headless hosts). Try `AETHER_NO_GPU=1`. To see what Qt tried, run with `QT_LOGGING_RULES="qt.rhi.*=true"` and look for the QRhi initialisation lines.
 
-**Falls back to QPainter:** If Qt < 6.7, GPU rendering auto-disables. Check the CMake output for "GPU spectrum rendering disabled (requires Qt 6.7+)".
+**Black panadapter under remote desktop on Linux:** make sure the session is on XWayland (see above).
 
-**Shader compilation errors:** Shaders are compiled at build time by `qt_add_shaders()`. If the build fails with shader errors, ensure `qt6-shader-baker` (Ubuntu) or `qt6-shadertools` (Arch) is installed.
+See also [[Troubleshooting]] and [[Panadapter Controls]].

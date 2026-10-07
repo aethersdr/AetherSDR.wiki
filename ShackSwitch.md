@@ -1,74 +1,73 @@
 # ShackSwitch
 
-ShackSwitch is an open-source Arduino-based antenna / accessory
-switch built by Nigel Fenton.  AetherSDR speaks the same Antenna
-Genius UDP/TCP protocol over port 9007, so any ShackSwitch device
-on the LAN appears in Radio Setup → Peripherals and gets a
-dedicated applet for one-click port switching.
+ShackSwitch is an open-source antenna / accessory switch built by Nigel
+Fenton. It speaks the 4O3A Antenna Genius protocol on port 9007, so AetherSDR
+sets it up in [[Peripherals]] and gives it a dedicated **SS** applet for
+one-click antenna switching.
 
-Integrated in v0.9.4 (#2214 / #2227, nigelfenton).
+## Setup
 
-## Discovery + connect
+1. Open `Settings → Radio Setup…` → **Peripherals**.
+2. Click **Add → ShackSwitch** and enter the device's IP address. Control
+   always uses port 9007.
+3. Click **Connect**. The **SS** applet appears in the applet panel
+   (Antennas & Switching category).
 
-1.  Open **Settings → Radio Setup → Peripherals** tab.
-2.  AetherSDR auto-discovers ShackSwitch devices on the local
-    subnet by listening for the AG broadcast.  Discovered devices
-    appear in the table with their IP, hardware version, and
-    port count.
-3.  Click **Connect** beside the device, or click **Add Manual
-    IP…** if the device is on a different subnet.
-4.  The ShackSwitch applet appears in the right-side applet panel.
+**Connect automatically** is on by default, so AetherSDR reconnects the
+ShackSwitch at startup and after a drop. Turn it off to connect only when you
+click **Connect**. The **⚙ Web UI** button on the Peripherals page opens the
+device's own web interface.
 
-The connection state persists across radio sessions — when you
-reconnect to your radio, AetherSDR automatically reconnects to the
-previously-paired ShackSwitch.
+ShackSwitch shares the Antenna Genius connection and its credential slot, so
+one of the two is connected at a time. See [[Peripherals]] for access codes
+and removal.
 
 ## ShackSwitch applet
 
-A compact panel with up to **8 labelled antenna-port buttons**.  The
-labels come from the ShackSwitch device's own configuration (set
-through the device's web UI), so what shows up matches whatever
-you've labelled the ports — "80m Vertical", "Hex Beam", "Dummy",
-etc.
-
-| Visual | Meaning |
+| Area | What it shows |
 |---|---|
-| Cyan-ringed button | Currently selected port |
-| Click | Switch to that port |
-| Click currently active port again | Deselect (route to dummy / no antenna) |
+| Status line | Connection state ("Not connected" until connected) |
+| **INPUT A** | Band and antenna currently on input A |
+| **INPUT B** | Band and antenna on input B (two-input devices only) |
+| **ANTENNA** rows | One row per antenna, named from the device's own configuration (set in its web UI), with an **A** button and, on two-input devices, a **B** button |
+| **Dummy Load:** | Which antenna port is your dummy load (None by default) |
+| **Settings ⚙** | Opens the device's web interface |
 
-### SO2R / dual-radio mode
+Click **A** or **B** on a row to put that input on that antenna. The selected
+button is lit in that input's colour (cyan for A, orange for B).
 
-When the ShackSwitch is in SO2R configuration, the applet splits
-into two columns — **Input A** and **Input B** — each showing the
-full port list.  Conflict detection lights up if both inputs select
-the same port.
+### Two-input (SO2R) mode
 
-Single-radio mode (4-port R4 hardware) hides Input B automatically.
+On a two-input device the applet shows both input cards and both button
+columns. A single-input device hides input B.
 
-## Protocol details
+If both inputs land on the same antenna:
 
-- Antenna Genius UDP discovery on port 9007
-- TCP control on port 9007 once connected
-- Connection state and selected port persist in `AppSettings` keys
-  prefixed `ShackSwitch*`
+- With a **Dummy Load** set, AetherSDR moves input B to the dummy load and
+  blinks the B button on the antenna B wanted, until you move B yourself.
+- Without one, the B button blinks amber on the shared antenna as a warning.
+
+## Settings
+
+| Key | Description |
+|---|---|
+| `SS_ManualIp` | ShackSwitch address |
+| `SS_ControlPort` | Control port (9007) |
+| `SS_DummyLoadAnt` | Antenna chosen as the dummy load (−1 = none) |
+| `Peripherals.shackswitch.AutoConnect` | **Connect automatically** toggle |
 
 ## Troubleshooting
 
-**Device doesn't appear in Peripherals**
-- Confirm the device is on the same subnet (broadcasts don't
-  cross routers).  Use **Add Manual IP…** instead.
-- Check the device's web UI to confirm it's on the network and
-  reporting an IP.
+**The applet doesn't appear**
+- Check the ShackSwitch row in `Radio Setup → Peripherals`. `● OFFLINE` with
+  **Connect automatically** off means it waits for **Connect**.
+- Confirm the address in the device's web UI, and that this PC can reach port
+  9007 on it.
 
 **Buttons greyed out**
-- The applet only enables buttons after a successful connection.
-  Check the Peripherals tab status indicator.
+- The applet enables buttons only after a successful connection. Check the
+  Peripherals status word.
 
-**Conflict detection lighting up in SO2R mode**
-- ShackSwitch hardware physically blocks two inputs on the same
-  port.  The conflict warning is informational — the device
-  ignores the second selection until you switch one input off.
-
-See also: [[USB Cable Management]] for radio-side BCD/CAT cables
-that can drive ShackSwitch automatically based on band.
+See also: [[Green Heron Everyware]] for the Everyware switch,
+[[USB Cable Management]] for radio-side BCD/Bit cables that switch accessories
+by band.

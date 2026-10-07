@@ -1,85 +1,76 @@
 # Low Bandwidth Connections
 
-Reduce network traffic when connecting over metered, congested, or bandwidth-limited links such as LTE, satellite, or VPN tunnels (ZeroTier, WireGuard, Tailscale).
+Reduce network traffic and smooth out problems when connecting over metered, congested or bandwidth-limited links such as LTE, satellite, hotel Wi-Fi, SmartLink, or VPN tunnels (ZeroTier, WireGuard, Tailscale).
 
 ## The Problem
 
-A normal AetherSDR connection generates significant UDP traffic:
+A normal connection to a FlexRadio carries several UDP streams:
 
 | Stream | Format | Approx. Bandwidth |
 |--------|--------|--------------------|
-| RX Audio | float32 stereo, 24 kHz | ~1.5 Mbit/s |
-| FFT Spectrum | uint16 bins, ~15 FPS | ~0.5-1.0 Mbit/s |
-| Waterfall Tiles | uint16 bins | ~0.3-0.5 Mbit/s |
+| RX Audio | uncompressed stereo, 24 kHz | ~1.5 Mbit/s |
+| FFT Spectrum | uint16 bins | ~0.5–1.0 Mbit/s |
+| Waterfall Tiles | uint16 bins | ~0.3–0.5 Mbit/s |
 | Meters | uint16 pairs | negligible |
 
-On a home LAN this is fine, but over a cellular or VPN link the combined ~2-3 Mbit/s can cause dropouts, latency, and data charges.
+On a home LAN this is fine. Over a cellular or VPN link the combined 2–3 Mbit/s can cause dropouts, latency and data charges.
 
-AetherSDR provides two independent controls to reduce bandwidth. Use one or both depending on your link quality.
+AetherSDR has several independent controls. Use whichever your link needs.
 
 ## Option 1: Audio Compression (Opus)
 
-**Location:** Settings > Radio Setup > Audio > Audio Compression
+**Location:** Radio Setup → Audio → **Audio Compression (SmartLink)**
 
-| Setting | Behavior |
-|---------|----------|
-| **Auto** (default) | Opus on SmartLink, uncompressed on LAN |
-| **Uncompressed** | Force uncompressed on all connections |
-| **Opus** | Force Opus compression on all connections |
+| Setting | Behaviour |
+|---------|-----------|
+| **Uncompressed** (default) | Uncompressed on every connection |
+| **Auto** | Opus on SmartLink, uncompressed on LAN |
+| **Opus** | Opus on every connection |
 
-Selecting **Opus** reduces the audio stream from ~1.5 Mbit/s to ~64-128 kbit/s -- a 10-20x reduction. Audio quality is excellent for SSB/CW monitoring.
+Opus reduces the audio stream from about 1.5 Mbit/s to about 64–128 kbit/s. It applies to both receive audio and PC-microphone transmit audio. On a LAN connection the radio may ignore the request and send uncompressed audio anyway.
 
-This setting can be changed while connected -- it takes effect immediately by recreating the audio stream with the new compression parameter.
+**When to use:** choose **Auto** if you use SmartLink, or **Opus** on any metered or limited link.
 
-**When to use:** Always enable Opus when on a metered or limited link. There is minimal audio quality impact for voice modes.
+## Option 2: Low bandwidth mode
 
-## Option 2: Low Bandwidth Connect
+**Location:** connect panel → *Connection options for slower links* → **Use low bandwidth mode**
 
-**Location:** Connection Panel > "Low Bandwidth" checkbox (above the Connect button)
+The *Connection options for slower links* box appears when you choose **Remote with SmartLink** or **Connect by IP**. With the box ticked, AetherSDR asks the radio for a low-bandwidth session (`client low_bw_connect`) as it connects, and the radio reduces the FFT, waterfall and meter data it sends.
 
-When checked, AetherSDR sends `client low_bw_connect` to the radio before establishing the session. The radio acknowledges this and reduces the volume of FFT, waterfall, and meter data it sends.
+- It takes effect when you connect. To change it, disconnect and reconnect.
+- The choice is remembered for SmartLink and Connect-by-IP connections. Connecting to a FlexRadio found **On This Network** always uses full bandwidth.
+- On a [[Hermes-Lite 2]], the same option caps the panadapter span at 96 kHz (about 6 Mbit/s).
 
-This is a radio-side optimization -- the radio decides how to reduce data rates. Observed effects include reduced FFT bin counts and lower waterfall tile rates.
+AetherSDR exposes this as a manual choice because overlay networks such as ZeroTier, WireGuard and Tailscale can make a radio look local even when the real path is cellular or satellite.
 
-**Important:** This setting takes effect on connect. If you change it while connected, you must disconnect and reconnect for it to apply.
+## Option 3: Adaptive frame-rate throttle
 
-The checkbox state persists across restarts.
+**Location:** connect panel → **Enable adaptive frame-rate throttle** (off by default)
 
-### How this differs from SmartSDR
+When enabled, AetherSDR automatically lowers the FFT and waterfall frame rate when network quality degrades, reducing the chance of a disconnect on a congested link. It applies to every connection type.
 
-SmartSDR sends `client low_bw_connect` automatically and only for SmartLink (WAN) connections. There is no user-facing toggle. AetherSDR exposes it as a manual option because overlay networks like ZeroTier, WireGuard, and Tailscale place the radio and client on the same Layer 2 subnet -- the radio sees it as a "local" connection even though the actual link may be cellular or satellite.
+- Toggling it while connected takes effect at the next quality update. To lift a cap that has already been applied, reconnect.
+- The **Stream Rates** page of **Tools → Network Diagnostics…** charts the frame-rate cap — see [[Runtime Monitor]].
 
-## Recommended Settings by Connection Type
+## Option 4: Network MTU
 
-| Connection | Audio Compression | Low Bandwidth |
-|------------|-------------------|---------------|
-| Home LAN (Ethernet/WiFi) | Auto | Unchecked |
-| SmartLink (WAN) | Auto (Opus applied automatically) | N/A (automatic) |
-| VPN over broadband | Opus | Optional |
-| VPN over LTE/cellular | Opus | Checked |
-| VPN over satellite | Opus | Checked |
-| Manual IP over LAN | Auto | Unchecked |
-| Manual IP over WAN | Opus | Checked |
+**Location:** Radio Setup → Network → Advanced → **Network MTU**
 
-## Option 3: Network MTU
-
-**Location:** Settings > Radio Setup > Network > Advanced > Network MTU
-
-The radio's Network MTU setting controls the maximum size of VITA-49 UDP packets. The default in AetherSDR is **1450 bytes** (reduced from the radio default of 1500), which is compatible with most VPN and SD-WAN tunnels.
+Network MTU sets the largest VITA-49 UDP packet the radio sends. AetherSDR's default is **1450 bytes** (the radio default is 1500), which suits most VPN and SD-WAN tunnels. The range is 576–9000.
 
 ### Why this matters
 
-VITA-49 FFT and waterfall packets are ~1436 bytes at MTU 1500. Most VPN tunnels add encapsulation overhead that reduces the effective MTU:
+VITA-49 FFT and waterfall packets are about 1436 bytes at an MTU of 1500. Tunnels add overhead that reduces the effective MTU:
 
 | Tunnel Type | Typical Effective MTU |
 |-------------|----------------------|
 | WireGuard | 1420 bytes |
 | OpenVPN (UDP) | 1400 bytes |
-| Cisco SD-WAN | 1400-1450 bytes |
+| Cisco SD-WAN | 1400–1450 bytes |
 | ZeroTier | ~1400 bytes |
-| Tailscale | 1280-1420 bytes |
+| Tailscale | 1280–1420 bytes |
 
-When a 1436-byte packet exceeds the tunnel MTU, it is either fragmented (adding latency) or silently dropped (causing missing spectrum/waterfall). Audio packets are smaller (~1052 bytes) and usually pass through — this is why you might hear audio but see no spectrum over a VPN.
+A packet larger than the tunnel MTU is fragmented (adding latency) or silently dropped (losing spectrum and waterfall). Audio packets are smaller and usually get through — which is why you can hear audio but see no spectrum over a VPN.
 
 ### Recommended MTU Settings
 
@@ -87,15 +78,47 @@ When a 1436-byte packet exceeds the tunnel MTU, it is either fragmented (adding 
 |------------|-------------|
 | Home LAN | 1500 (or leave at 1450) |
 | VPN / SD-WAN | 1450 (default) |
-| Satellite / high-overhead tunnels | 1300-1400 |
+| Satellite / high-overhead tunnels | 1300–1400 |
 
-AetherSDR sends `client set enforce_network_mtu=1 network_mtu=<value>` to the radio on each connect. This is a per-session client-side setting — it does not permanently change the radio's configuration or affect other clients.
+AetherSDR sends `client set enforce_network_mtu=1 network_mtu=<value>` to the radio on each connect. It applies to this client's session only and does not permanently change the radio or affect other clients.
 
-## Additional Tips for Low Bandwidth
+## Option 5: VITA-49 RX buffer
 
-Beyond the two settings above, you can further reduce traffic client-side:
+**Location:** Radio Setup → Network → Advanced → **VITA-49 RX buffer**
 
-- **Reduce waterfall FPS** -- Display applet > FPS slider (try 5-10 instead of 15)
-- **Reduce panadapter bandwidth** -- Zoom in to show less spectrum (fewer FFT bins transmitted)
-- **Increase waterfall line duration** -- Display applet > slower waterfall scroll
-- **Disable waterfall entirely** -- If you only need the FFT spectrum trace, collapsing the waterfall to minimum height reduces tile traffic
+The operating-system receive buffer for the radio's data stream. The slider snaps to 256 KB, 512 KB, 1 MB, 2 MB or **4 MB (default)**. A larger buffer absorbs bursts of panadapter and waterfall data so they are not dropped — dropped bursts show up as dips in the network statistics and can trigger the adaptive throttle.
+
+The **granted** label shows what the operating system actually allowed. On Linux the size is capped by `net.core.rmem_max`; if the label says it was capped, raise that limit to use a larger buffer.
+
+## Audio smoothing
+
+Two audio settings in **Radio Setup → Audio** help on lossy links even when bandwidth is not the problem:
+
+- **Smooth packet loss** (on by default) fades over lost audio packets instead of producing a click.
+- **Audio Buffer** (default 100 ms, range 50–1000 ms) — increase it if audio stutters because of jitter.
+
+See [[Audio Settings]].
+
+## Recommended Settings by Connection Type
+
+| Connection | Audio Compression | Low bandwidth mode | Adaptive throttle |
+|------------|-------------------|--------------------|-------------------|
+| Home LAN (Ethernet/Wi-Fi) | Uncompressed | — | Off |
+| SmartLink over broadband | Auto | Optional | Optional |
+| SmartLink over LTE / hotel Wi-Fi | Auto | On | On |
+| VPN over broadband | Opus | Optional | Optional |
+| VPN over LTE/cellular | Opus | On | On |
+| VPN over satellite | Opus | On | On |
+
+## Additional Tips
+
+Beyond the settings above, you can reduce traffic further from the panadapter's **Display** panel (right-click the spectrum):
+
+- **Lower FFT FPS** — PANADAPTER section, **FFT FPS** (5–60, default 25). Try 5–10 on a slow link.
+- **Slow the waterfall** — WATERFALL section, **WtrFall Rate**.
+- **Zoom in** — a narrower span sends fewer FFT bins.
+- **Shrink the waterfall** — if you only need the spectrum trace, a minimal waterfall height reduces tile traffic.
+
+## Diagnosing a link
+
+**Tools → Network Diagnostics…** shows latency, jitter, packet loss by stream, stream rates and audio-buffer health over time, with symptom search. See [[Runtime Monitor]].

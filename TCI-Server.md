@@ -1,241 +1,224 @@
 # TCI Server
 
-AetherSDR includes a built-in [TCI (Transceiver Control Interface)](https://github.com/ExpertSDR3/TCI) server. TCI is an open protocol that carries CAT control, RX/TX audio, IQ data, CW keying, and spot injection over a single WebSocket connection — replacing the need to configure separate rigctld, DAX audio pipes, and virtual serial ports.
+AetherSDR includes a built-in [TCI (Transceiver Control Interface)](https://github.com/ExpertSDR3/TCI) server. TCI is an open protocol that carries CAT control, RX/TX audio, IQ data, CW keying and spots over a single WebSocket connection, so you don't have to set up separate CAT ports, virtual audio devices and serial ports.
 
-AetherSDR is the first FlexRadio client with built-in TCI support.
+TCI is also the simplest way to connect WSJT-X on **Windows**, where AetherSDR ships no DAX driver, and on radios that have no DAX at all, such as the Hermes-Lite 2.
 
 ## What is TCI?
 
-TCI was created by Expert Electronics for their ExpertSDR3 software and has become a de facto standard for SDR integration. It uses a WebSocket connection (text frames for commands, binary frames for audio/IQ) so any application on your machine or LAN can connect with zero audio routing configuration.
-
-**TCI vs traditional setup:**
+TCI was created by Expert Electronics for ExpertSDR3 and is now widely supported by SDR programs. It uses a WebSocket connection: text frames for commands and binary frames for audio and IQ. Any program on your computer or LAN can connect with no audio routing to configure.
 
 | Task | Traditional | TCI |
 |------|------------|-----|
 | CAT control | rigctld TCP or virtual serial port | Single WebSocket |
-| RX audio | DAX PulseAudio pipes | Same WebSocket |
-| TX audio | DAX TX pipe | Same WebSocket |
-| IQ data | DAX IQ pipes | Same WebSocket |
+| RX audio | DAX virtual devices | Same WebSocket |
+| TX audio | DAX TX device | Same WebSocket |
+| IQ data | DAX IQ devices | Same WebSocket |
 | Spots | Separate DX cluster connection | Same WebSocket |
 | CW keying | Serial DTR/RTS or rigctld | Same WebSocket |
 
 ## Enable
 
-### Quick Start
+- **Settings → Autostart TCI with AetherSDR** starts the server on every radio connect.
+- Or use the **Enabled** button in the **TCI Server** applet (applet-tray button **TCI**).
 
-1. **Settings menu → Autostart TCI with AetherSDR** — starts the server on every radio connect
-2. Or manually: open the **DIGI applet** → TCI Server section → click **Enable**
+### The TCI Server applet
 
-### Configuration
-
-| Setting | Default | Location |
-|---------|---------|----------|
-| Port | 50001 | DIGI applet → Port field |
-| Autostart | Off | Settings menu |
-
-The DIGI applet shows the server status and connected client count.
+| Control | Meaning |
+|---|---|
+| **RX1 … RX8** | One row per receive channel: the slice it carries and a combined level meter / gain slider. Rows above the radio's slice capacity are hidden. |
+| **TX** | Level meter and gain for transmit audio arriving from TCI clients. **Right-click** it to open **TX overflow handling** (below). |
+| **Port:** | TCP port the server listens on. Default **50001**. |
+| **Enabled / Disabled** | Starts or stops the server. |
 
 ### Connect from a TCI client
 
-Point your TCI-capable application to:
+Point your program at:
 
 ```
 ws://localhost:50001
 ```
 
-Or from another machine on your LAN:
+or, from another machine on your LAN, `ws://<computer-ip>:50001`.
 
-```
-ws://192.168.1.x:50001
-```
+## Supported applications
 
-## Supported Applications
+### WSJT-X
 
-### WSJT-X Improved (Recommended)
+Use a WSJT-X build with TCI support (WSJT-X Improved, or WSJT-X 3.x).
 
-[WSJT-X Improved](https://wsjt.sourceforge.io/) v3.0+ supports TCI for rig control.
+1. **File → Settings → Radio**
+2. **Rig:** `Expert Electronics (TCI)`
+3. **Network Server:** `localhost:50001`
+4. **PTT Method:** `CAT`
+5. Click **Test CAT**; it turns green.
 
-**Setup:**
-1. In WSJT-X, go to **File → Settings → Radio**
-2. Set **Rig** to `Expert Electronics (TCI)`
-3. Set **Network Server** to `localhost:50001`
-4. Click **Test CAT** — should show green
-
-WSJT-X uses TCI for CAT control (frequency, mode, PTT) and system audio devices for RX/TX audio. You can use DAX or PulseAudio routing for the audio side.
+WSJT-X takes CAT, PTT **and audio** over TCI, so there are no sound-card devices to set up. WSJT-X's **Pwr** slider attenuates the transmitted audio. See [[WSJT-X Integration]].
 
 ### MSHV
 
-MSHV supports TCI for both CAT control and audio.
-
-**Setup:**
-1. Go to **Settings → Interface**
-2. Select **TCI** as the interface type
-3. Enter `localhost` and port `50001`
-4. Enable audio streaming if desired
+**Settings → Interface**, select **TCI**, enter `localhost` and port `50001`, and enable audio streaming if wanted.
 
 ### Log4OM v2
 
-Log4OM v2 has full TCI support including CAT, audio, IQ, and spot display.
+**Settings → Radio**, choose **TCI** and enter `localhost:50001`. Log4OM receives spots, and clicking a spot in AetherSDR sends `clicked_on_spot` back to it.
 
-**Setup:**
-1. Go to **Settings → Radio**
-2. Select **TCI** as the radio connection type
-3. Enter `localhost:50001`
+### CW Skimmer and SDC
+
+Point SDC or CW Skimmer at AetherSDR's TCI port. IQ flows as DAX IQ at 24, 48, 96 or 192 kHz (SDC negotiates 96 kHz), and `dds:` follows the panadapter centre. Up to **four** IQ subscriptions can run at once, so several skimmers can share one server. Receivers on the same panadapter share its IQ stream, so four independent bands need four panadapters. IQ is not offered as int16 or over `wss`.
 
 ### JTDX
 
-JTDX has TCI support but is no longer maintained and may crash with some TCI servers. We recommend WSJT-X Improved instead.
+JTDX has TCI support but is no longer maintained and can crash with some TCI servers. WSJT-X is recommended instead.
 
-### Other TCI Clients
+### Other TCI clients
 
-Any software that implements the [TCI protocol](https://github.com/ExpertSDR3/TCI) can connect:
+Any program that implements the [TCI protocol](https://github.com/ExpertSDR3/TCI) can connect, for example:
 
 - **HamDeck** — Stream Deck automation via TCI
-- **TCI-Hamlib Adapter** (DL3NEY) — bridges TCI to Hamlib for apps that only support rigctld
-- **eesdr-tci** — Python TCI client library for scripting
+- **TCI-Hamlib Adapter** (DL3NEY) — bridges TCI to Hamlib for programs that only support rigctld
+- **eesdr-tci** — a Python TCI client library for scripting
+- **AH-4-style tuner interfaces** and band-pass switch controllers that watch `tune:` (for example HB9DUT's TCI_ICOM_Tuner_Interface)
+
+## Server identity
+
+The init burst announces `device:AetherSDR;` and `protocol:ExpertSDR3,1.5;`, followed by the full radio state and `ready;`.
+
+## Multiple clients and PTT routing
+
+Several TCI programs can be connected at once, and each keys the slice it asked for:
+
+- `trx` keys **the receiver the client named**. A plain `trx:0` resolves against the receiver the client declared in its `audio_start`, so a second WSJT-X instance does not take transmit from the first.
+- An externally selected TX slice only wins when split was requested, or when VFO B set up a route for that exact receiver, so satellite and cross-band split still work.
+- A receiver that cannot be resolved is **declined**, never keyed on slice A instead.
+- **Every refused PTT is answered with `trx:<n>,false;`**, including a second client trying to key while another holds TCI PTT. WSJT-X shows this as "TCI failed to set ptt".
+- **Receiver numbers are stable.** If a slice closes mid-session, the other slices keep their receiver numbers, and the freed number goes to the next new slice.
+- A VFO B request from one client does not retune another client's slice.
+
+**Diagnosing routing:** start AetherSDR with `QT_LOGGING_RULES="aether.cat.info=true"` to log one line per PTT decision (requested receiver, mapped slice, chosen slice, the slice holding TX, any cached route). Include it when reporting TCI keying the wrong slice.
+
+## Tune notifications
+
+`tune:<trx>,true|false;` is broadcast to **every** client on every tune edge, whether the tune came from the TX applet, any TCI client or the radio, and it follows the matching `trx:`. A `tune:` SET always gets an answer, and the init burst includes the current `tune:` state. A tune that a TCI client started stops when that client disconnects or the server stops. `tune:-1,true` keys nothing (#6200).
 
 ## Testing with wscat
 
-You can test the TCI server interactively using `wscat`:
-
 ```bash
-# Install
 npm install -g wscat
-
-# Connect
 wscat -c ws://localhost:50001
 ```
 
-You'll see the init burst with full radio state. Try these commands:
+You'll see the init burst with the full radio state. Then try:
 
 ```
-# Get current frequency
-vfo:0;
-
-# Get current mode
-modulation:0;
-
-# Tune to 14.074 MHz (FT8)
-vfo:0,0,14074000;
-
-# Switch to DIGU
-modulation:0,digu;
-
-# Get drive level
-drive;
-
-# Set drive to 25 watts
-drive:25;
-
-# Key PTT
-trx:0,true;
-
-# Unkey PTT
-trx:0,false;
-
-# Start audio streaming
-audio_start:0;
-
-# Stop audio streaming
-audio_stop:0;
+vfo:0,0;                 # read the frequency
+modulation:0;            # read the mode
+vfo:0,0,14074000;        # tune to 14.074 MHz
+modulation:0,digu;       # switch to DIGU
+drive;                   # read the drive level
+drive:25;                # set drive
+trx:0,true;              # key PTT
+trx:0,false;             # unkey PTT
+audio_start:0;           # start RX audio for receiver 0
+audio_stop:0;            # stop it
 ```
 
-## Protocol Coverage
+## Protocol coverage
 
-AetherSDR implements the full TCI v2.0 protocol specification (72 command handlers):
+AetherSDR implements the TCI 2.0 command set, including:
 
 | Category | Commands |
 |----------|----------|
-| VFO/Mode | `vfo`, `modulation`, `rx_filter_band`, `dds`, `if`, `vfo_limits`, `if_limits`, `vfo_lock` |
-| TX | `trx`, `tx_enable`, `tune`, `drive`, `tune_drive`, `tx_frequency` |
-| RIT/XIT | `rit_enable/offset`, `xit_enable/offset`, `split_enable` |
-| Audio | `volume`, `mute`, `rx_volume`, `rx_mute`, `rx_balance`, `mon_enable`, `mon_volume` |
-| AGC/SQL | `agc_mode`, `agc_gain`, `sql_enable`, `sql_level`, `lock` |
+| VFO / mode | `vfo`, `modulation`, `rx_filter_band`, `dds`, `if`, `vfo_limits`, `if_limits`, `vfo_lock` |
+| TX | `trx`, `tx_enable`, `tune`, `drive`, `tune_drive`, `tx_frequency`, `tx_gain` |
+| RIT / XIT | `rit_enable/offset`, `xit_enable/offset`, `split_enable` |
+| Audio | `volume`, `mute`, `rx_volume`, `rx_mute`, `rx_balance`, `mon_enable`, `mon_volume`, `mic_level` |
+| AGC / SQL | `agc_mode`, `agc_gain`, `sql_enable`, `sql_level`, `lock` |
 | DSP | `rx_nb_enable/param`, `rx_nr_enable`, `rx_anf_enable`, `rx_apf_enable`, `rx_bin_enable`, `rx_anc_enable`, `rx_dse_enable`, `rx_nf_enable` |
 | CW | `cw_macros_speed`, `cw_keyer_speed`, `cw_macros_delay`, `cw_msg`, `cw_macros`, `cw_macros_stop`, `cw_terminal`, `keyer` |
-| Audio Streaming | `audio_start/stop`, `audio_samplerate`, `audio_stream_sample_type`, `audio_stream_channels`, `audio_stream_samples` |
+| Audio streaming | `audio_start/stop`, `audio_samplerate`, `audio_stream_sample_type`, `audio_stream_channels`, `audio_stream_samples` |
 | IQ | `iq_start/stop`, `iq_samplerate` |
 | Spots | `spot`, `spot_delete`, `spot_clear`, `clicked_on_spot` |
 | Sensors | `rx_sensors_enable`, `tx_sensors_enable`, `rx_channel_sensors`, `tx_sensors` |
 | Digital | `digl_offset`, `digu_offset` |
 
-## Audio Streaming
+Notes:
 
-TCI audio streaming sends RX audio and accepts TX audio over the same WebSocket connection as binary frames.
+- `volume` is in dB, as the spec defines it; the older percent form is still accepted. `mic_level` is a global 0–100 %.
+- The server also broadcasts which slice has focus in the GUI, plus DSP, squelch, RIT/XIT and TX power when they change.
+- Malformed arguments (for example to `volume:` or `modulation:`) are rejected, never applied to slice 0.
+- A `vfo:` confirmation reports the frequency the radio actually reached.
+- **Panadapter spectrum forwarding:** subscribed clients receive the panadapter's FFT rows.
 
-### Sample Rate
+## Audio streaming
 
-The native radio sample rate is 24 kHz. TCI clients can request a different rate:
+TCI audio is sent and received as binary frames on the same WebSocket.
 
-```
-audio_samplerate:48000;
-```
+- **Audio doesn't flow until the client asks for it** with `audio_start:<receiver>;`.
+- **PC Audio does not need to be on.** On a FlexRadio, TCI receive audio comes from DAX channels that the TCI server claims for itself; your speaker volume and mute don't affect it. On other radios it comes straight from the slice.
+- If a client reconnects more than 10 seconds later, its receive audio is re-bound to the right DAX channels automatically.
+- TX audio from a client is resampled from the rate the client declares, so 8, 12 and 24 kHz programs are not mis-pitched.
 
-Supported rates: 8000, 12000, 24000 (native), 48000 Hz. Resampling is handled by AetherSDR's r8brain polyphase resampler — per client, so each connected application can use its preferred rate.
+### Sample rate and format
 
-### Format
-
-Default is float32 stereo. Clients can negotiate:
-
-```
-audio_stream_sample_type:0;   # int16
-audio_stream_channels:1;      # mono
-```
-
-### Start/Stop
-
-Audio doesn't flow until the client requests it:
+The default is **48 kHz**. A client can request 8000, 12000, 24000 or 48000 Hz:
 
 ```
-audio_start:0;    # start RX audio for receiver 0
-audio_stop:0;     # stop
+audio_samplerate:24000;
 ```
 
-## Sensor Telemetry
+Any other rate (44.1 kHz, for example) is refused and the previous rate is echoed back. Each client has its own rate and converter.
 
-TCI clients can subscribe to meter data:
+Audio is float32 stereo by default. A client can ask for int16 and/or mono:
 
 ```
-rx_sensors_enable:true;    # receive S-meter updates
-tx_sensors_enable:true;    # receive TX power/SWR/mic during transmit
+audio_stream_sample_type:int16;
+audio_stream_channels:1;
 ```
 
-**RX sensors** broadcast per-slice S-meter readings in dBm at 200ms intervals:
+### TX overflow handling
+
+Right-click the **TX** meter in the TCI Server applet to choose how transmit samples beyond ±1.0 are treated:
+
+| Mode | Behaviour |
+|---|---|
+| **Clip (saturating ±1.0)** | Default. Hard-clamps overshoots to ±1.0. |
+| **NaN guard (zero NaN/Inf only)** | Passes samples through bit-exact, only zeroing NaN/Inf. Best for digital-mode tone fidelity. |
+| **Measure only (true bypass)** | Never changes samples; counts overshoots for telemetry. |
+
+FT8/WSJT-X users who want exact tones can choose NaN guard or Measure only.
+
+## Sensor telemetry
+
+```
+rx_sensors_enable:true;    # S-meter updates
+tx_sensors_enable:true;    # power, SWR, mic and ALC while transmitting
+```
+
+RX sensors broadcast each receiver's S-meter in dBm:
+
 ```
 rx_channel_sensors:0,0,-97.3;
 ```
 
-**TX sensors** broadcast during transmit:
-```
-tx_sensors:0,-27.2,47.4,47.4,1.3;
-#         trx, mic_dBm, fwd_W, peak_W, SWR
-```
+TX sensors broadcast during transmit, including ALC.
 
-## CW Keying
-
-TCI supports both CW macros (text-based) and straight key (paddle/key input):
+## CW keying
 
 ```
-# Send CW text
-cw_macros:CQ CQ CQ DE KK7GWY;
-
-# Stop CW
-cw_macros_stop;
-
-# Set speed
-cw_keyer_speed:25;
-
-# Straight key (for remote keying)
-keyer:0,true;     # key down
-keyer:0,false;    # key up
+cw_macros:0,CQ CQ CQ DE N0CALL;   # send text
+cw_macros_stop;                   # stop
+cw_keyer_speed:25;                # speed
+keyer:0,true;                     # key down
+keyer:0,false;                    # key up
 ```
 
 ## Troubleshooting
 
-**Port conflict:** If port 50001 is in use, change it in the DIGI applet Port field.
+- **Port conflict:** if port 50001 is in use, change the **Port:** field in the TCI Server applet.
+- **No audio:** the client must send `audio_start`. With WSJT-X this happens automatically.
+- **TCI keys the wrong slice:** capture the `aether.cat.info` log described above. The **TCI / CAT / rigctld** category in **Help → Support & Diagnostics…** covers the TCI server.
+- **JTDX crashes:** a known JTDX bug. Use WSJT-X instead.
+- **Firewall:** for connections from another machine, open the TCI port (TCP).
 
-**No audio:** Make sure the client sends `audio_start:0;` after connecting. Audio doesn't flow by default.
-
-**JTDX crashes:** This is a known JTDX bug (unmaintained Qt5 code). Use WSJT-X Improved instead.
-
-**Firewall:** If connecting from another machine, ensure port 50001 (TCP) is open.
+See also: [[WSJT-X Integration]], [[DAX Virtual Audio]], [[DAX IQ Streaming]], [[CAT Control]], [[SpotHub]].

@@ -1,87 +1,55 @@
 # DAX IQ Streaming
 
-DAX IQ provides raw I/Q (In-phase/Quadrature) sample data from the radio's DDC (Digital Down Converter) to external SDR applications. Unlike regular DAX which carries demodulated audio, DAX IQ provides the unprocessed complex signal before any mode, filter, or AGC processing.
+DAX IQ delivers raw I/Q samples from the radio's digital down-converter to other SDR programs. Regular [[DAX Virtual Audio]] carries demodulated audio from a slice; DAX IQ carries the unprocessed complex signal of a **panadapter**, before any mode, filter or AGC. AetherSDR offers **four IQ channels** at 24, 48, 96 or 192 kHz. DAX IQ is a FlexRadio feature.
 
-## Use Cases
+## Use cases
 
-- **SDR software**: Run SDR#, GQRX, or SDR Console alongside AetherSDR for independent demodulation
-- **IQ recording**: Record raw IQ for later playback and analysis
-- **Signal analysis**: Feed GNU Radio or custom DSP pipelines
-- **Wide-band monitoring**: Capture up to 192 kHz of spectrum
+- **Second-opinion SDR software:** run SDR#, GQRX, SDR Console or similar alongside AetherSDR.
+- **Skimmers:** CW Skimmer and SDC take IQ through the [[TCI Server]], up to four streams at once.
+- **Recording and analysis:** record raw IQ, or feed GNU Radio or your own DSP.
+- **Satellite data:** the built-in WFM demodulator (below).
 
-## How It Works
+## The DAX IQ applet
 
-Each DAX IQ channel creates a PulseAudio virtual capture device:
+DAX IQ has its own **DAX IQ** applet (applet-tray button **IQ**, closed by default). It has one row per channel, **IQ 1** to **IQ 4**:
 
-| Device | Format | Description |
-|--------|--------|-------------|
-| **AetherSDR IQ 1** | float32 stereo | I=left, Q=right |
-| **AetherSDR IQ 2** | float32 stereo | I=left, Q=right |
-| **AetherSDR IQ 3** | float32 stereo | I=left, Q=right |
-| **AetherSDR IQ 4** | float32 stereo | I=left, Q=right |
+| Control | What it does |
+|---|---|
+| Rate | 24k, 48k, 96k or 192k |
+| **Off / On** | Creates or removes the IQ stream for that channel |
+| Level meter | Signal level in dBFS over a −70 to −10 dBFS window. Normal signals sit low; a full bar means you are near overload. |
 
-Data flow: Radio DDC → VITA-49 UDP → AetherSDR → PulseAudio pipe → SDR app
+The rate and on/off state of each channel are saved and restored at startup.
 
-## Sample Rates
+Higher rates use more of the radio's resources and more network bandwidth.
 
-Each IQ channel supports four sample rates:
+## Choosing which panadapter feeds a channel
 
-| Rate | Bandwidth | Typical Use |
-|------|-----------|-------------|
-| 24 kHz | ~24 kHz | Narrow signal monitoring |
-| 48 kHz | ~48 kHz | Standard amateur bandwidth |
-| 96 kHz | ~96 kHz | Wide-band digital modes |
-| 192 kHz | ~192 kHz | Full band capture |
+IQ channels belong to panadapters, not slices. In the panadapter overlay, open the **DAX** flyout and pick the channel in **IQ Ch** (None, 1–4). The stream itself is switched on in the DAX IQ applet.
 
-Higher sample rates consume more radio DDC resources and network bandwidth (~1.5 MB/s per channel at 192 kHz).
+## Getting IQ into other programs
 
-## Enabling DAX IQ
+On **Linux**, each running channel appears as a virtual capture device named **AetherSDR DAX IQ n** (PulseAudio/PipeWire source `aethersdr-iq-n`): float32 stereo, I on the left channel and Q on the right, at the rate you chose.
 
-### From the DIGI Applet
+- **SDR#:** pick the audio IQ input, choose **AetherSDR DAX IQ 1**, and set the same sample rate.
+- **GQRX:** use a PulseAudio I/Q input on **AetherSDR DAX IQ 1** at the matching rate.
+- **GNU Radio:** an Audio Source on `aethersdr-iq-1` at the matching rate gives interleaved I/Q.
 
-The DIGI applet (toggle with the DIGI button in the applet panel) has a **DAX IQ** section at the bottom:
+On other platforms, take IQ through the [[TCI Server]] instead, which is how CW Skimmer and SDC connect.
 
-1. Select a sample rate from the dropdown (24k / 48k / 96k / 192k)
-2. Click **Off** to toggle it to **On** — this creates the IQ stream
-3. The level meter shows I/Q signal activity
-4. The virtual capture device appears in PulseAudio/PipeWire
+## WFM demodulator (satellite data)
 
-### From the Spectrum Overlay
+AetherSDR can FM-demodulate a panadapter's DAX IQ stream on the computer, for G3RUH 9600-baud satellite data. The chain applies phase-continuous Doppler correction, resamples to exactly 48 kHz and uses a flat discriminator, then sends the audio to a virtual audio cable for a program such as HS-SoundModem.
 
-The overlay DAX panel has an **IQ Ch** dropdown that controls which panadapter feeds which IQ channel. This is a routing control — the stream must be enabled from the DIGI applet.
+1. In the panadapter overlay **DAX** flyout, set **IQ Ch** first.
+2. Press **WFM**, directly below it. It works in any slice mode, on the flyout's slice.
+3. The first time, a **Select WFM Audio Output Device** dialog asks for the output. Choose a virtual cable (for example Hi-Fi Cable, BlackHole or a PipeWire null sink) and optionally remember the choice.
 
-## Connecting SDR Applications
+WFM needs a radio with DAX IQ; on other radios it is refused with a notice.
 
-### SDR# (SDRsharp)
+## Notes
 
-1. Select **Audio** as the input source
-2. Set input device to **AetherSDR IQ 1**
-3. Set sample rate to match (e.g., 48000)
-4. Enable **I/Q** mode in SDR# settings
+- The radio reports how many IQ channels it can supply; four is the maximum.
+- Receivers on the same panadapter share that panadapter's IQ stream, so four independent band views need four panadapters.
 
-### GQRX
-
-1. Set I/Q input to **PulseAudio**
-2. Select **AetherSDR IQ 1** as the capture device
-3. Set sample rate to match
-
-### GNU Radio
-
-1. Use an **Audio Source** block
-2. Set device to `aethersdr-iq-1`
-3. Set sample rate to match
-4. Output is complex float (I/Q interleaved)
-
-## Architecture Notes
-
-- IQ channels are associated with **panadapters** (not slices) — they capture the raw DDC output before demodulation
-- All byte-swap and pipe I/O runs on a dedicated worker thread to avoid blocking the main UI at high sample rates
-- The radio has a fixed number of IQ channels (`daxiq_capacity` reported in radio status). FLEX-8600 supports up to 4.
-
-## Platform Support
-
-| Platform | Status |
-|----------|--------|
-| Linux | Full support via PulseAudio/PipeWire pipe sources |
-| macOS | Planned via CoreAudio HAL plugin |
-| Windows | Not yet available — tracked in #87 |
+See also: [[DAX Virtual Audio]], [[TCI Server]].

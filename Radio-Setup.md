@@ -1,89 +1,68 @@
 # Radio Setup
 
-Access via **Settings → Radio Setup...**
+Radio Setup holds the radio's configuration and most of AetherSDR's own preferences in one window.
 
-The Radio Setup dialog has 9 tabs matching SmartSDR's configuration interface.
+- **Windows and Linux:** **Settings → Radio Setup…**
+- **macOS:** **AetherSDR → Preferences…**
 
-## Radio Tab
+## Finding a setting
 
-- **Radio Information** — Serial number, HW version, region, options, FlexControl/multiFLEX toggles
-- **Radio Identification** — Model, nickname (editable), callsign (editable)
-- **Firmware Update** — Check for updates, download, stage, and upload .ssdr firmware files (experimental)
+Radio Setup is a searchable browser: a categorised tree of pages on the left and the selected page on the right.
 
-## Network Tab
+- **Search settings** (Ctrl+F, ⌘F on macOS) filters the tree as you type. It matches page names and also common symptom words — try *latency*, *ptt*, *calibration* or *certificate*. Press Enter to jump to the first match.
+- Pages for hardware the connected radio does not have are hidden. Individual controls a radio cannot use stay visible but dimmed, with the reason in the tooltip.
 
-- **Network** — IP address, subnet mask, MAC address
-- **Advanced** — Enforce Private IP Connections toggle
-- **IP Configuration** — DHCP/Static toggle with IP/mask/gateway fields
+## Pages
 
-## GPS Tab
+### RADIO
 
-- GPS installed/not installed status
-- Latitude, longitude, grid square, altitude
-- Tracked/visible satellites, speed, frequency error
-- Status (Fine Lock, Coarse Lock, etc.), UTC time
+| Page | What it covers |
+|------|----------------|
+| **Radio** | Radio information (serial, hardware version, region, options), identification (model, nickname, callsign), license info and [[Firmware Update]] |
+| **Network** | The radio's IP address, mask, MAC and gateway; DHCP/static IP configuration; **Advanced**: Enforce Private IP Connections, **Agent Automation (MCP)** (see [[Automation Bridge and MCP]]), Network MTU and the VITA-49 RX buffer (see [[Low Bandwidth Connections]]) |
+| **GPS** | Whether a GPS is installed, position, grid, altitude, satellites and lock status. The full dashboard is **Tools → GPS Dashboard…** — see [[AetherClock and GPS]]. Hidden on radios without GPS hardware. |
+| **Calibration** | Host-side frequency calibration in ppb, for radios that cannot calibrate themselves ([[Hermes-Lite 2]]). Hidden on FlexRadio, which calibrates on the Receive page. |
+| **RTL Receiver** | ppm correction, IQ DC suppression and serial for an [[RTL-SDR]] dongle. Only when one is connected. |
+| **HL2 Hardware** | Board variant, dither, companion filter board, CL1 external 10 MHz reference and tuner for the [[Hermes-Lite 2]]. Only when an HL2 is connected. |
+| **Droop Correction** | Panadapter edge-droop correction for the [[ANAN-G2]]. Only when one is connected. |
 
-## Audio Tab
+### RECEIVE & TRANSMIT
 
-- **Radio Audio Outputs** — Line Out gain/mute, Headphone gain/mute, Front Speaker mute
-- **PC Audio Devices** — Input/Output device selection with live switching
+| Page | What it covers |
+|------|----------------|
+| **Audio** | The radio's Line Out, Headphone and Front Speaker outputs; SmartLink audio compression; packet-loss smoothing; PC audio devices, Audio Boost and Audio Buffer; recording. See [[Audio Settings]]. |
+| **Transmit** | TX timings (ACC TX, TX delay, timeout), TX REQ interlock polarity (RCA, Accessory), Max Power, Show TX in Waterfall, Slice/TX Follow, and **TX Band Settings** (per-band RF/tune power, PTT inhibit and interlocks). See [[TX Controls]]. |
+| **Phone & CW** | Microphone bias and +20 dB boost; CW iambic mode, paddle swap, sideband and CWX sync, and CW decoder RX/TX decode; Digital (RTTY mark default). See [[CW Decoder]] and [[CWX Panel]]. |
+| **Receive** | Frequency offset (GPSDO detection, manual calibration) and the 10 MHz reference source |
+| **Filters** | Voice, CW and Digital filter sharpness (Low Latency ↔ Sharp Filters) with Auto buttons, and **Use Low Latency Filters for Digital Modes** |
 
-## TX Tab
+### CONTROLLERS & HARDWARE
 
-- Timing delays (ACC TX, TX Delay, Timeout)
-- TX Profile dropdown
-- Interlock polarity (RCA/ACC TX Req)
-- Max power, tune mode, show TX in waterfall
-- **TX Band Settings** button — per-band RF/Tune power, PTT inhibit, RCA/ACC interlock grid
+| Page | What it covers |
+|------|----------------|
+| **Antennas** | Local display names for antenna ports, and the **KiwiSDR RX Antennas** list — see [[KiwiSDR and Web-888]] |
+| **Transverters** | One tab per transverter plus **+** to add one — see [[XVTR (Transverters)]] |
+| **APD** | Adaptive predistortion external sampler per TX antenna. Only on radios that report APD support (FLEX-8000 series). |
+| **USB Cables** | The radio's USB cables, each with a Cable Type of CAT, Bit, BCD, LDPA or Passthrough — see [[USB Cable Management]] |
+| **Peripherals** | Station devices AetherSDR talks to directly: tuners, amplifiers, antenna switches and wattmeters — see [[Peripherals]] |
+| **Serial & Controllers** | USB control surfaces (Ulanzi Dial, Stream Deck+ and HID encoders), serial port and pin assignment for PTT/CW keying, the FlexControl knob, and TMate 2. See [[FlexControl Tuning Knob]], [[USB Control Surfaces]] and [[Ulanzi Dial]]. Present only in builds with serial-port support. |
 
-## Phone/CW Tab
+### ONLINE & APPEARANCE
 
-- **Microphone** — BIAS, +20dB boost, level meter during receive
-- **PC Audio Input** — device selector
-- **CW** — Iambic A/B mode, paddle swap, CWU/CWL sideband, CWX sync
-- **Digital** — RTTY Mark Default
+| Page | What it covers |
+|------|----------------|
+| **Appearance & Behavior** | Slice Letter Display (see [[Multi-Flex]]), slice colours (see [[Slice Colors]]), Single-click delay and mouse-wheel behaviour. Themes are under **View → Theme** — see [[Themes and Theme Editor]]. |
+| **SmartLink** | Pinned SmartLink certificates — see [[SmartLink Setup]] |
+| **QRZ & Callsigns** | QRZ.com account and lookup cache — see [[Callsign Lookup]] |
 
-## RX Tab
+## Shortcuts into Radio Setup
 
-- Frequency offset (GPSDO detection, manual ppb calibration)
-- 10 MHz reference source (Auto/TCXO/GPSDO/External)
-- Oscillator lock status
-- Binaural audio, mute local when remote
+Several menu items open Radio Setup straight at the right page:
 
-## Filters Tab
+- **Settings → FlexControl Knob & Buttons…** → Serial & Controllers
+- **Settings → USB Cables…** → USB Cables
+- **Tools → Configure KiwiSDR…** → Antennas
 
-- Voice/CW/Digital filter sharpness sliders (Low Latency ↔ Sharp)
-- Auto buttons for each
-- Low latency digital modes checkbox
+## Connecting to a radio
 
-## XVTR Tab
-
-- Sub-tabs per configured transverter + "+" to create new
-- All fields editable: name, RF/IF freq, LO error, RX gain, max power, RX only
-- LO freq auto-calculated from RF - IF
-- Remove button with immediate UI update
-
-The XVTR band-stack key sent to the radio (e.g. `band=X0`,
-`band=X1`) uses the radio's status-object index, not the 1-based
-"setup order" field — fixed in v0.9.8 (#2342) for FLEX-8000-series
-firmware 4.2.x where the two values diverge by 1.
-
-## Peripherals Tab
-
-Added in v0.9.4 for ShackSwitch antenna-switch integration.
-
-- Auto-discovery of ShackSwitch devices on the local subnet via
-  the Antenna Genius UDP broadcast on port 9007
-- Manual IP entry for devices on different subnets
-- Connect / Disconnect per device
-- Status indicators (connected, hardware version, port count)
-
-Once a device is connected, the [[ShackSwitch]] applet appears in
-the right-side applet panel.
-
-## Connection dialog options
-
-The Connect-to-Radio dialog (Settings → Connect to Radio…) gained
-a **"Connect to last radio on startup"** opt-out checkbox in v0.9.4.
-Uncheck it if you want the dialog to appear at every launch
-instead of auto-connecting silently.
+Radio connection is not part of Radio Setup. Use **File → Connect to Radio…** (or the **+** button on the title bar's radio tabs). The connect panel's **Connect to last radio on start up** checkbox controls whether AetherSDR connects automatically at launch. See [[First Connection]] and [[Manual Connection]].

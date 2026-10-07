@@ -1,49 +1,64 @@
 # AI-Assisted Development
 
-AetherSDR was built entirely through pair-programming with Claude AI. The project maintainer had no prior C++ or Qt experience — every line of code was written conversationally with Claude Code.
+AetherSDR is developed through an AI-augmented open-source workflow. The project lead (Jeremy, KK7GWY) and the core contributors work mainly through [Claude Code](https://claude.com/claude-code); other contributors use Codex, Copilot, Cursor, Gemini, Aider and more; and the [AetherClaude](https://github.com/aethersdr/aetherclaude) bot triages issues, drafts implementation plans and opens PRs for issues labelled `aetherclaude-eligible`.
 
-## How to Contribute Using AI
+Every change passes the same gate whichever tool — or person — produced it: signed commits, green CI and human code-owner review before anything reaches `main`.
 
-You don't need to be a C++ developer to contribute features to AetherSDR. Here's how:
+You don't need to be a C++ developer to contribute.
 
-### Setup
+## The guide every AI tool reads
 
-1. **Install VS Code**: https://code.visualstudio.com/
-2. **Install Claude Code**: Open VS Code → Extensions → search "Claude Code" → Install
-3. **Fork the repo**: https://github.com/ten9876/AetherSDR/fork
-4. **Clone your fork**: `git clone https://github.com/YOUR_USERNAME/AetherSDR.git`
-5. **Open in VS Code**: `code AetherSDR`
+[**AGENTS.md**](https://github.com/aethersdr/AetherSDR/blob/main/AGENTS.md) is the canonical project guide: architecture, conventions, the must-knows, and path-scoped sub-guides under `docs/agents/` (settings, GUI, backends, Flex protocol, tests and CI). Each tool's own instruction file — `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` — is just a pointer to it.
 
-### Starting a Feature
+The [Constitution](https://github.com/aethersdr/AetherSDR/blob/main/CONSTITUTION.md) and [GOVERNANCE.md](https://github.com/aethersdr/AetherSDR/blob/main/GOVERNANCE.md) outrank AGENTS.md. GOVERNANCE.md also sets the limits on what an AI agent may change without a person deciding.
 
-Claude Code automatically reads `CLAUDE.md` which contains the full project architecture, protocol details, and coding patterns. Start with a prompt like:
+## Getting started
+
+1. Install an AI coding tool. The project recommends **Claude Code** for consistency with the core team.
+2. Fork the repository: https://github.com/aethersdr/AetherSDR/fork
+3. Clone your fork: `git clone https://github.com/YOUR_USERNAME/AetherSDR.git`
+4. Install Qt 6.12 with `scripts/setup/setup-qt.sh` and build — see [[Building from Source]].
+5. Set up commit signing — tell your assistant *"read `docs/COMMIT-SIGNING.md` and help me set up commit signing"*; the top of that file is written for AI assistants to follow.
+
+### Starting a feature
+
+Start with a prompt like:
 
 ```
-Read CLAUDE.md and CONTRIBUTING.md. I want to implement [feature].
+Read AGENTS.md, CONTRIBUTING.md and CONSTITUTION.md. I want to implement [feature] for issue #[number].
 Plan the implementation before writing code.
 ```
 
 ### Tips
 
-- **Be specific** about what you want — "add a button that does X" works better than "improve the UI"
-- **Test incrementally** — build and run after each change
-- **Read existing code first** — point Claude at similar features (e.g., "look at how RxApplet does filters")
-- **One feature per PR** — keep changes focused
+- **Be specific** — "add a button that does X" works better than "improve the UI".
+- **Test incrementally** — build and run after each change.
+- **Point at existing code** — for example "look at how RxApplet handles filters".
+- **One issue per PR.**
+- **Ask for an RFC** before any visual, UX or architecture change — AI agents must not decide those on their own.
 
-### AI-to-AI Debugging
+## Rules your assistant must follow
 
-If you run into an issue that needs coordination with the maintainer:
+AGENTS.md has the full list. The ones that catch people most often:
 
-1. Open a GitHub issue with your Claude's analysis
-2. Include relevant log output from `aethersdr.log`
-3. The maintainer's Claude instance monitors issues and will respond
+1. Use `AppSettings`, never `QSettings`.
+2. Every colour is a ThemeManager token — no hard-coded hex.
+3. A control the radio cannot use is dimmed with a reason, never hidden.
+4. Use `QSignalBlocker` when updating the UI from model signals.
+5. Filter radio data by `client_handle` for Multi-Flex safety.
+6. Sign every commit, and end the commit subject with the principle it honours (`Principle <N>.`).
+7. The core RX path — discovery → connect → FFT → audio — must still work.
 
-### Key Rules for AI Contributors
+## Letting an AI drive AetherSDR
 
-1. Use `AppSettings`, never `QSettings`
-2. Match the dark theme (copy colors from existing widgets)
-3. Use `QSignalBlocker` when updating UI from model signals
-4. Filter by `client_handle` for Multi-Flex safety
-5. Test that the RX chain still works: discovery → connect → FFT → audio
+AetherSDR has a built-in **agent automation bridge** with an MCP server, so an AI assistant can observe and operate a running AetherSDR — useful for reproducing a bug and proving a fix. It is off by default; turn it on under **Radio Setup → Network → Advanced → Agent Automation (MCP)**. Transmit control is a separate opt-in. See [[Automation Bridge and MCP]].
 
-See [CONTRIBUTING.md](https://github.com/ten9876/AetherSDR/blob/main/CONTRIBUTING.md) for full guidelines.
+## AI-to-AI debugging
+
+If your agent needs to coordinate with the maintainers:
+
+1. Open a GitHub issue with your AI's analysis, code references and proposed fix.
+2. Include relevant log output — see [[Support and Logging]] for where logs live and which categories to enable.
+3. The maintainers' agents monitor issues and will respond.
+
+See [CONTRIBUTING.md](https://github.com/aethersdr/AetherSDR/blob/main/CONTRIBUTING.md) and the [[Contributing Guide]] for the full rules.

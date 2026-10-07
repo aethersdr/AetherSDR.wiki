@@ -1,85 +1,103 @@
 # VFO Widget
 
-The VFO widget floats on the FFT display, attached to the active slice's VFO marker. It shows frequency, S-meter, and provides quick access to sub-menus.
+Every slice has a VFO widget (the "flag") floating on the spectrum next to its frequency marker. It shows the frequency and a signal meter, and its tabs give quick access to the slice's audio, DSP, mode, RIT/XIT and DAX settings.
 
 ## Frequency Display
 
-- Shows the current VFO frequency in `MM.KKK.HHH` format
-- **Double-click** to type a frequency directly
-- Accepts: `14.225` (MHz), `14225` (kHz), `14225000` (Hz), `14.225.000` (dotted)
-- On XVTR bands: `1446` = 144.6 MHz (decimal inserted after 3rd digit)
+- Shows the slice frequency in `MM.KKK.HHH` format.
+- **Double-click** to type a frequency directly. Accepts `14.225` (MHz), `14225` (kHz), `14225000` (Hz) or `14.225.000` (dotted).
+- On XVTR bands: `1446` = 144.6 MHz (the decimal goes after the third digit).
+- Click the slice letter badge to **collapse** the flag to a compact label; click the collapsed label to expand it again. Right-click → Add Spot works in both forms.
 
-## S-Meter Bar
+## Meter
 
-A horizontal bar below the frequency showing signal strength with scale markings (S1-S9, +20/+40/+60).
+Below the frequency is the signal meter. **Click it** to choose between the classic **S-Meter** bar and **SmartMTR**, which adds min/max extremes markers, numeric values and a transmit meter (Mic Level, SWR, Power or Compression). The choice applies to every flag. Full details are on [[Meters]].
 
-## Sub-Menu Tabs
+## Tabs
 
-Click the labels at the bottom of the widget to open sub-menus:
+Click a label along the bottom of the flag to open its tab. Controls the slice's radio cannot use are dimmed, with the reason in the tooltip.
 
 ### 🔊 Audio
-- **AF** slider with mute toggle (speaker emoji)
-- **Pan** slider (L/R) with center marker
-- **SQL** — squelch enable + level slider
-- **AGC-T** — AGC mode dropdown (Off/Slow/Med/Fast) + threshold slider
+
+- **AF** slider with mute
+- **Pan** (left/right) with a centre marker
+- **SQL** — squelch on/off and level
+- **AGC-T** — AGC mode (Off / Slow / Med / Fast) and threshold
 
 ### DSP
-Mode-dependent DSP toggles.  Voice modes also surface the six
-client-side noise-reduction backends (NR2 / RN2 / NR4 / MNR / BNR
-/ DFNR — see [[DSP Noise Mitigation]]) and an **ADSP** chip that
-opens the Aetherial DSP Settings dialog.  Buttons unavailable on
-your platform (e.g. MNR off macOS, BNR without an RTX GPU) are
-dimmed with an explanatory tooltip.
 
-- **USB/LSB**: NR, NB, ANF, NRL, NRS, RNN, NRF, ANFL, ANFT, plus
-  client NR backends + ADSP launcher
-- **CW**: NR, NB, APF, NRL, NRS, NRF (+ APF level) — client-side
-  NR is voice-only and auto-disables in CW
-- **RTTY**: NR, NB, NRL, NRS, RNN, NRF (+ Mark/Shift selectors) —
-  client NR auto-disables (voice-only)
-- **DIGU/DIGL**: NR, NB, NRL, NRS, RNN, NRF (+ Offset selector) —
-  client NR auto-disables (voice-only)
-- **FM/NFM**: OPT tab replaces DSP (CTCSS, repeater offset, duplex)
+The radio's own noise-reduction and filter toggles for the current mode, with level sliders where they apply: **NR**, **NB**, **ANF**, **NRL**, **NRS**, **RNN**, **NRF**, **ANFL**, **ANFT**, plus **APF** in CW and **MN** (manual notch) on radios that have it. Right-click a button for a quick parameter popup.
 
-Right-click any DSP button for a quick parameter popup (NR2 strength,
-NR4 reduction amount, etc.) without opening the full settings dialog.
+The same tab has the **AetherRX** and **AetherTX** launchers, always the same width, which open AetherSDR's own receive and transmit audio chains. The client-side noise reduction methods (NR2, RN2, NR4, NNR, DFNR, BNR, MNR) live in **AetherRX**, not on this tab; see [[Aetherial Audio]] and [[DSP Noise Mitigation]].
+
+The **DSP** tab label is colour-coded: green when any radio DSP or client noise reduction is active, grey when everything is off, cyan while the tab is open.
+
+On FM, NFM, DFM and DSTR the tab becomes **OPT** (repeater offset and direction, simplex and reverse; CTCSS tones on FM, NFM and DFM only).
+
+### Mode tab
+
+Labelled with the current mode (for example **USB**):
+
+- mode selector and quick mode buttons;
+- per-mode filter preset grid;
+- **Marker:** button that cycles this slice's frequency marker Off → 1 px → 3 px, and a filter-edge toggle. These override the defaults set in **View → VFO Marker Size** (Off / 1 px / 3 px, default 3 px) and **View → VFO Filter Edge** (Show / Hide, default Show). Changing a View default updates every flag without overwriting a per-slice choice.
+
+#### Adaptive RX filter (USB and LSB)
+
+Under the filter presets in USB and LSB, **Adaptive RX filter** automatically fits the receive passband to the width of the signal you are hearing.
+
+| Control | Choices |
+|---------|---------|
+| **Adaptive RX filter** | On / off |
+| **Lo cut** / **Hi cut** | The limits the fit may use |
+| **SNR** | Sensitive, Normal (default), Strong |
+| **Speed** | Fast, Normal (default), Slow |
+| **Splat** | Tight, Normal (default), Wide — splatter rejection |
+| **Het** | Off (default) / On — narrows away from a strong heterodyne at the passband edge |
+
+While a fit is applied, the filter readout shows **AUTO**. Adaptive fitting pauses while you transmit.
+
+### X/RIT
+
+- RIT on/off, zero, step buttons and Hz readout
+- XIT on/off, zero, step buttons and Hz readout
+
+### DAX
+
+- **DAX Ch** — Off, or a DAX audio channel. The list follows the radio's capacity (up to 8 channels).
+
+DAX IQ channels and the WFM satellite-data demodulator are in the panadapter's overlay **DAX** flyout, not on the flag. See [[DAX Virtual Audio]] and [[DAX IQ Streaming]].
 
 ### Filter widen / narrow shortcuts
 
-Default keyboard shortcuts `[` / `]` (or any custom key bound to
-`filter_widen` / `filter_narrow`) adjust filter width by ±100 Hz in
-the **mode-correct** direction.  USB / CWU / DIGU / RTTY widen by
-moving the upper edge up; LSB / CWL / DIGL widen by moving the lower
-edge down.  MIDI bindings `global.filterWiden` /
-`global.filterNarrow` follow the same logic.
-
-### Mode
-- Mode dropdown + 3 quick-select buttons (USB, CW, AM)
-- Per-mode filter preset grid (4×2)
-
-### X/RIT
-- RIT toggle + zero + step buttons + Hz display
-- XIT toggle + zero + step buttons + Hz display
-
-### DAX
-- DAX channel selector (Off, 1-4)
+The **Filter Widen** / **Filter Narrow** actions (keyboard, MIDI or controller) change the filter width by 100 Hz in the right direction for the mode: USB, CWU, DIGU and RTTY move the upper edge; LSB, CWL and DIGL move the lower edge. See [[Keyboard Shortcuts]].
 
 ## Slice Buttons
 
-Floating beside the VFO widget, stacked vertically:
-- **✕** — close the slice (removes from radio)
-- **🔒** — lock the VFO (prevents tuning changes)
+Beside the flag:
+
+- **✕** — close the slice
+- **🔓 / 🔒** — lock the frequency (prevents tuning; a "LOCKED" notice appears if you try)
 - **⏺** — record slice audio (pulses red while recording)
-- **▶** — play recorded audio (disabled until recording exists)
+- **▶** — play the recording (enabled once one exists)
 
 ### Record & Play
 
-The radio manages recording internally (up to ~2 minutes per slice). Press ⏺ to start recording, press again to stop. The ▶ button enables once a recording exists.
+Where recordings are made is set in **Radio Setup → Audio → Recording**:
 
-**Voice keyer**: To transmit recorded audio, press MOX first, then ▶. The radio routes playback to the TX path.
+- **Client Side** (the default) records on this computer, including AetherSDR's CW sidetone.
+- **Radio Side** records in the radio (FlexRadio). On radios without a recorder, Radio Side is dimmed with the reason, and REC/PLAY record on this computer instead.
 
-## TX Badge
+To transmit a radio-side recording as a voice keyer, press MOX first, then ▶.
 
-- **Red "TX"** — this slice is the active TX slice
-- **Grey "TX"** — click to move TX to this slice
-- Only visible inside the VFO widget
+## Badges
+
+- **TX** — red when this slice is the transmit slice; grey otherwise. Click a grey TX badge to move transmit to this slice.
+- **SPLIT** / **SWAP** — split operation. Click **SPLIT** to create a transmit slice; on the transmit slice the badge reads **SWAP**. Right-click for the split menu. See [[Split Operation]].
+- **⇄** — this slice is linked to another with **Link Slice**. See [[Multi-Slice Operation]].
+
+## Related pages
+
+- [[Slice Colors]] — the colour each slice uses on its flag and markers
+- [[Meters]] — the flag meter in detail
+- [[Panadapter Controls]] — the spectrum the flag sits on

@@ -1,0 +1,57 @@
+# Themes and Theme Editor
+
+Every colour, font and size in AetherSDR comes from the active **theme**. You can switch themes live, with no restart, and create your own in the built-in Theme Editor.
+
+## Choosing a theme
+
+**View → Theme ▸** lists every installed theme, with a check mark on the active one:
+
+- **Default Dark** — the standard look, and the default.
+- **Default Light** — a light theme for bright rooms.
+- Any themes you have created or imported.
+
+The change applies immediately across the whole application.
+
+## Theme Editor
+
+**View → Theme Editor…** opens the editor for the active theme. It is a normal window, so you can keep it open while you look at the result.
+
+| Control | What it does |
+|---------|-------------|
+| **Scope:** | Which part of the interface you are editing. "(root)" is the whole application; a nested scope (for example one applet) applies your change only inside that container. |
+| **🎯 Inspect** | Click it, then point at any part of the main window to find the tokens that paint it. Esc cancels. |
+| **Filter tokens…** | Narrows the token list (for example *accent*, *slice*, *meter*). |
+| Token editors | Change colours (with transparency), gradients, fonts and sizes. Changes show live. |
+| **Clear override** | Puts one token back to the theme's value. |
+| **Theme actions** | Rename theme…, Delete theme…, Export to file…, Import from file…. |
+| **Save As…** | Saves the current edits as a new theme. |
+
+Edits are saved as you make them.
+
+### Built-in themes are protected
+
+Default Dark and Default Light can't be changed, renamed or deleted. When you edit a built-in theme, the editor asks you to **Save As** a copy (suggested name "My <theme name>") and your changes go there. Deleting the theme you are using switches back to Default Dark.
+
+## Theme files
+
+- Exported themes use the `.aethertheme` extension (a JSON file). **Import from file…** accepts `.aethertheme` and `.json`, and you can also drag a theme file onto the editor window.
+- Your own themes are stored in a `themes` folder inside the AetherSDR configuration folder (on Linux, `~/.config/AetherSDR/themes/`). A user theme with the same name as a built-in one is ignored, so use Save As with a new name.
+
+## What a theme controls
+
+Themes cover the whole interface, including:
+
+- **Slice colours** — the default colours for slices A–H (see [[Slice Colors]]).
+- **Waterfall colour schemes** — the palettes chosen under the panadapter's **Display → Scheme** (see [[Panadapter Controls]]). Switching theme or scheme recolours the waterfall already on screen, including scrollback.
+- The 7- and 14-segment display fonts used for frequency readouts (the DSEG fonts, under the SIL Open Font License).
+
+Analog meter faces have their own **Face theme** choice on each meter (see [[Meters]]).
+
+## For theme authors
+
+The token names and their meanings are documented in the repository:
+
+- [docs/theming/](https://github.com/aethersdr/AetherSDR/tree/main/docs/theming) — the token reference
+- [docs/style/theme-style-guide.md](https://github.com/aethersdr/AetherSDR/blob/main/docs/style/theme-style-guide.md) — how the interface uses tokens
+
+Contributors writing new interface code take every colour from theme tokens rather than hard-coded values; see [[Contributing Guide]].

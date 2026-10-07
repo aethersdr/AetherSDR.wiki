@@ -1,84 +1,121 @@
 # FlexControl Tuning Knob
 
-The FlexRadio FlexControl is a USB tuning knob with a weighted rotary encoder and three buttons. AetherSDR detects it automatically and uses it for smooth VFO tuning with acceleration.
+The FlexRadio FlexControl is a USB tuning knob with a weighted encoder, three Aux buttons and a push on the knob. AetherSDR detects it automatically and uses it for smooth tuning with acceleration. The buttons can also switch the knob to other jobs — RIT, XIT, volume, AGC-T, APF, CW speed, RF power — or run actions such as MOX, split or CWX macros.
+
+The FlexControl is a host device: it plugs into your computer, so its settings stay available whichever radio you connect. Actions a radio cannot perform are refused with a notice.
+
+**AetherControl** is an on-screen copy of the FlexControl that works with or without the physical knob (see [AetherControl](#aethercontrol-virtual-flexcontrol) below).
 
 ## Requirements
 
 - FlexControl USB tuning knob (FlexRadio accessory)
-- AetherSDR built with Qt6::SerialPort support
+- AetherSDR built with Qt serial-port support
 
-The FlexControl is a USB serial device (VID `0x2192`, PID `0x0010`) that communicates at 9600 baud 8N1. No special drivers are needed — it works as a standard serial port on Linux.
+The FlexControl is a USB serial device (VID `0x2192`, PID `0x0010`) running at 9600 baud 8N1. No special driver is needed.
 
 ## Setup
 
-### Automatic Detection
+Open **Radio Setup → Serial & Controllers** and find the **FlexControl Tuning Knob** group. Shortcuts straight to it: **Settings → FlexControl Knob & Buttons…**, or the **Settings…** button in the AetherControl window.
 
-By default, AetherSDR auto-detects the FlexControl on startup. When found, it opens the serial port automatically. No configuration needed — just plug it in and tune.
+| Control | What it does |
+|---------|--------------|
+| **Status** | "Not detected", or the port it is connected on |
+| **Detect** / **Close** | Look for the knob now and open it / release it |
+| **Button 1–3**, **Knob Button** — **Tap** and **Double** | The action for a single and a double press of each button |
+| **Auto-detect on startup** | Find and open the knob at launch (on by default) |
+| **Invert tuning direction** | Reverse the knob |
 
-The auto-detect checkbox can be toggled in **Radio Setup → Serial → FlexControl Tuning Knob**.
-
-### Manual Connection
-
-If auto-detect doesn't find the knob (e.g., if it was plugged in after launch):
-
-1. Open **Radio Setup → Serial**
-2. In the **FlexControl Tuning Knob** section, click **Detect**
-3. If found, the status shows "Connected (ttyUSB0)" in green
-4. Click **Close** to disconnect
+If you plug the knob in after launch, click **Detect**.
 
 ## Tuning
 
-The rotary encoder sends tune commands with built-in acceleration:
+The encoder reports its own acceleration (1–6 steps per detent depending on how fast you turn). Each step is the current tuning step from the RX applet (10 Hz, 100 Hz, 1 kHz, …), so change the step size to change the tuning resolution.
 
-| Rotation Speed | Steps per Click | Effect |
-|---------------|----------------|--------|
-| Slow | 1 | Tune by one step size |
-| Medium | 2–3 | Tune by 2–3 steps |
-| Fast | 4–6 | Tune by 4–6 steps |
+## Buttons and wheel modes
 
-The step size is the same as the current tuning step shown in the RX applet (10 Hz, 100 Hz, 1 kHz, etc.). Change the step size to control the tuning resolution.
+### Defaults
 
-## Button Actions
+| Button | Tap | Double |
+|--------|-----|--------|
+| Button 1 | StepUp | StepDown |
+| Button 2 | ToggleMox | ToggleTune |
+| Button 3 | ToggleMute | ToggleLock |
+| Knob Button | StepUp | StepDown |
 
-The FlexControl has three buttons, each supporting tap and double-tap actions. Configure them in **Radio Setup → Serial → FlexControl Tuning Knob**.
+### Wheel modes
 
-### Default Button Mapping
+Actions whose name starts with **Wheel** do not fire once — they change what the knob does. Tap a button bound to, say, `WheelRit`, and turning the knob now adjusts RIT; the button's LED shows which mode is active. Press the knob, or tap a button bound to an ordinary action, to return the knob to tuning.
 
-| Button | Tap | Double-tap |
-|--------|-----|------------|
-| Button 1 | Step Size Up | Step Size Down |
-| Button 2 | Toggle MOX | Toggle TUNE |
-| Button 3 | Toggle Mute | Toggle Lock |
+### Action list
 
-### Available Actions
+Radio Setup lists actions by their internal names:
 
-| Action | Description |
-|--------|-------------|
-| None | No action |
-| StepUp | Cycle to next larger step size |
-| StepDown | Cycle to next smaller step size |
-| ToggleMox | Toggle transmit (MOX on/off) |
-| ToggleTune | Toggle tune mode |
-| ToggleMute | Toggle audio mute |
-| ToggleLock | Toggle tune lock |
+| Action | What it does |
+|--------|--------------|
+| None | Nothing |
+| StepUp / StepDown | Next larger / smaller tuning step |
+| ToggleMox | MOX on/off |
+| ToggleTune | TUNE on/off |
+| ToggleMute | Mute on/off |
+| ToggleLock | Tune lock on/off |
+| BandZoom / SegmentZoom | Band zoom / segment zoom |
+| NextSlice / PrevSlice | Change the active slice |
+| SplitActiveSlice | Split the active slice |
+| SplitMonitorTx | Monitor the TX frequency |
+| ToggleAgc | Cycle AGC mode |
+| ToggleApf | APF on/off |
+| VolumeUp / VolumeDown | Slice audio up / down |
+| ClearRit / ClearXit | Zero the RIT / XIT offset |
+| CwxF1 … CwxF12 | CWX macro 1–12; follows the active slice's mode, so in voice modes it fires the matching DVK slot |
+| WheelFrequency | Knob tunes the slice |
+| WheelVolume | Knob sets **Master Volume** |
+| WheelSliceAudio | Knob sets the active slice's audio volume |
+| WheelHeadphoneVolume | Knob sets headphone volume |
+| WheelRit / WheelXit | Knob adjusts RIT / XIT |
+| WheelAgcT | Knob adjusts AGC threshold |
+| WheelApf | Knob adjusts APF level |
+| WheelCwSpeed | Knob adjusts keyer speed |
+| WheelPower | Knob adjusts RF power |
+
+> **Upgrading from an older version:** the FlexControl volume action drives **Master Volume**, not the active slice's volume. The older `WheelMasterAf` action has been merged into it, and saved bindings that use it keep working as Master Volume. Use `WheelSliceAudio` for per-slice volume (#2925, #2986).
+
+## AetherControl (virtual FlexControl)
+
+**Settings → AetherControl…** opens **AetherControl**, a "Virtual Tuning Controller" window laid out like the FlexControl. It shares its button assignments with the physical knob and mirrors it when one is connected.
+
+- **Wheel:** double-click the knob to capture the mouse for circular tuning; double-click again to release (Esc also releases). A single fast mouse jump moves the wheel by at most 15°, and the wheel only coasts after a real flick.
+- **Aux1–Aux3** and **PUSH**, each with a **Single Tap** and **Double Tap** action, from the action list above.
+- **Wheel Tightness** (Tight ↔ Loose, default 45) and **Mouse Sensitivity** (Less ↔ More, default 50).
+- **Auto Spin** animates the wheel when the slice frequency changes from elsewhere. **Reverse** reverses the tuning direction of both the virtual and the physical knob.
+- **Compact** hides the configuration controls for a smaller window, which also suits short displays. The window is kept within the screen.
+- **Settings…** opens the FlexControl Tuning Knob group in Radio Setup.
 
 ## Troubleshooting
 
 ### FlexControl not detected
 
-1. Check that it's plugged in: `ls /dev/ttyUSB*` should show a device
-2. Check permissions: your user must be in the `uucp` group (Arch) or `dialout` group (Debian/Ubuntu):
+1. Check that it is plugged in: on Linux, `ls /dev/ttyUSB*` should show a device and `lsusb | grep 2192` should list the FlexControl.
+2. On Linux your user must be in the serial-port group:
    ```bash
-   sudo usermod -aG uucp $USER  # Arch
+   sudo usermod -aG uucp $USER     # Arch
    sudo usermod -aG dialout $USER  # Debian/Ubuntu
    ```
-   Log out and back in for the group change to take effect.
-3. Verify the VID/PID: `lsusb | grep 2192` should show the FlexControl
+   Log out and back in for the change to take effect.
+3. Click **Detect** in **Radio Setup → Serial & Controllers**.
+
+### The knob stopped after a USB glitch
+
+AetherSDR notices when the knob's serial port drops and re-detects it about every 2 seconds, so it comes back on its own — on Windows possibly on a different COM port. Turn on the **Ext Devices** log category (see [[Support and Logging]]) to see the serial error.
 
 ### Tuning is too fast or too slow
 
-Change the step size in the RX applet. The FlexControl multiplies the step size by its acceleration factor (1–6x depending on rotation speed).
+Change the step size in the RX applet. The knob multiplies the step by its acceleration (1–6×).
 
 ### Buttons don't work
 
-Check that the button actions are configured in Radio Setup → Serial → FlexControl section. The default actions may have been changed to "None".
+Check the button actions in **Radio Setup → Serial & Controllers → FlexControl Tuning Knob**; they may have been set to **None**. If the knob adjusts RIT or volume instead of tuning, it is in a wheel mode — press the knob to return it to tuning.
+
+## See also
+
+- [[USB Control Surfaces]] — RC-28, PowerMate, Contour Shuttle, Stream Deck+ and serial keying
+- [[Ulanzi Dial]] · [[MIDI Controller Mapping]] · [[Keyboard Shortcuts]]

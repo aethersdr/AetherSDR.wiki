@@ -1,52 +1,40 @@
 # Slice Colors
 
-Per-slice colour-coding for VFOs, panadapter overlays, and meter
-strips.  A picked colour follows its slice everywhere AetherSDR
-draws slice-specific UI — the VFO widget tint, the slice flag on
-the spectrum, the per-slice meter borders, and the floating window
-chrome (when popped out).
+Each slice (A–H) has its own colour, used for its frequency marker, filter passband and badges on the panadapter, so you can tell slices apart at a glance. You can keep the theme's colours or choose your own.
 
-Introduced in v0.9.3 (#2155, chibondking).
+## Default colours
 
-## Picking a colour
+By default the slice colours come from the active theme (see [[Themes and Theme Editor]]). In **Default Dark**:
 
-Open the slice's VFO widget context menu (right-click the VFO
-frequency display) → **Slice Color…**  A QColorDialog opens with
-the slice's current colour.  Pick any RGB value; Apply updates
-every UI surface live.
+| Slice | Colour |
+|-------|--------|
+| **A** | Cyan |
+| **B** | Magenta |
+| **C** | Green |
+| **D** | Yellow |
+| **E** | Orange |
+| **F** | Teal |
+| **G** | Pink |
+| **H** | Purple |
 
-The default palette assigns:
-- **Slice A** — cyan
-- **Slice B** — magenta
-- **Slice C** — yellow
-- **Slice D** — green
+**Default Light** uses darker shades of the same set so they stay readable on a light background. Each colour also has a dimmed variant for inactive slices.
 
-Override any of them per-slice; the radio remembers your choices
-across sessions via `AppSettings`.
+## Choosing your own colours
+
+Open **Settings → Radio Setup... → Appearance & Behavior** and find the **Slice Colors** group:
+
+1. Choose **Custom colors** (instead of **Use Aether defaults**).
+2. Click a slice button (**A**–**H**) to open a colour picker, and choose a colour.
+3. The change applies immediately everywhere that slice is drawn.
+
+The dimmed version of a custom colour is worked out automatically (about 40 % of its brightness). **Reset All to Defaults** puts every slot back to the theme's colours. Switching back to **Use Aether defaults** keeps your custom choices stored, so you can switch between the two.
+
+Custom colours are saved in the settings database (`AetherSDR.db`) under `SliceColorsUseCustom` and `SliceColor0`–`SliceColor7`. See [[Settings and Backups]].
 
 ## Where the colour shows up
 
-| Surface | How |
-|---|---|
-| VFO widget | Frequency text and slice-letter badge tinted to the slice colour |
-| Panadapter slice flag | Vertical line + flag triangle at the slice's RF |
-| Slice filter band | The shaded passband region drawn over the spectrum |
-| S-meter strip | Border + needle tint when that slice is selected |
-| Floating slice windows | Title bar accent when a slice is popped out |
-| TX badge | Slice letter inside the TX badge (when this slice owns TX) |
+The slice colour is used for the slice marker and filter band on the spectrum, the slice's VFO flag and badges, and the slice indicators in the RX applet.
 
-## Settings
+## Theme authors
 
-Per-slice colours are persisted in `AppSettings` under keys like
-`SliceColor_A`, `SliceColor_B`, etc., as `#RRGGBB` strings.  Reset
-any slice to its default colour by deleting the key (or by
-right-clicking the colour swatch in the picker dialog and choosing
-"Reset to default").
-
-## Implementation
-
-A singleton `SliceColorManager` owns the mapping from slice ID to
-colour and emits a `colorChanged(sliceId, color)` signal that every
-slice-aware widget connects to.  This means a colour change on one
-surface ripples to every other surface in the same frame — there's
-no "refresh the panadapter to pick up the new colour".
+The defaults are the theme tokens `color.slice.a` … `color.slice.h` and `color.slice.dim.a` … `color.slice.dim.h`, so a custom theme can supply its own palette. Custom colours chosen in Radio Setup override the theme.

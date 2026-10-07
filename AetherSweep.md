@@ -1,81 +1,108 @@
 # AetherSweep
 
-AetherSweep is AetherSDR's in-panadapter SWR sweep analyzer.  It walks
-the current TX band, transmits a low-power tune carrier in 20 kHz
-increments, samples SWR and forward-power meter data per step, and
-overlays the resulting curve directly on the panadapter spectrum —
-right under the active slice flag.
-
-Introduced in v0.9.4 (#2202 / #2220 / #2230, jensenpat) and polished
-in v0.9.6 Phase 2 (#2320, jensenpat).
+AetherSweep is AetherSDR's in-panadapter SWR sweep. It steps a 1 W tune
+carrier across the current TX band, reads SWR at each step, and draws the
+curve directly on the panadapter, with the resonance point and the usable
+bandwidth marked.
 
 ## Quick start
 
-1.  Set the active slice to the band and frequency you want to sweep.
-2.  Open the slice's **ANT** sub-menu (left-side spectrum overlay).
-3.  Click **Start Sweep**.
-4.  Wait — AetherSweep walks the band edges, plotting SWR on the
-    spectrum as it goes.  The cyan caret marks the lowest measured
-    SWR (resonance).
-5.  Click **Clear Sweep** to remove the overlay.
+1. Make the slice on the band you want to sweep the **TX slice**, with its
+   panadapter visible.
+2. Open the panadapter overlay's **ANT** panel.
+3. Optionally tick **Limit range** and set **From** / **To** (see below).
+4. Click **Start Sweep**. The panadapter widens to show the whole band and the
+   curve is drawn as the sweep runs. Press **Esc** to stop early.
+5. When it finishes, the slice frequency, tune power and panadapter range are
+   put back as they were.
+6. **Save CSV** exports the result; **Clear Sweep** removes the overlay.
 
-A 1–10 W **sweep-power slider** sits next to the buttons; default
-1 W.  Adjust to your antenna's SWR response — too low and the
-reading is noisy, too high and you waste an extra 9 W of heat into a
-mismatched load.
+The sweep can also be started from `Tools → Start SWR Scan…`, which sweeps the
+whole band on the TX slice.
+
+### Licence confirmation
+
+Before a sweep transmits, a modal "Antenna SWR Sweep — License Confirmation"
+explains that it sends a 1 W tune carrier at several frequencies across the
+band, and that you are responsible for checking the band is clear and for
+complying with your licence. Tick **Remember my answer** to skip it next time
+from the ANT panel. `Tools → Start SWR Scan…` always shows it.
+
+## What gets swept
+
+- The current band, narrowed to the active regional band plan, minus a 5 kHz
+  guard at each edge.
+- Fixed **20 kHz** steps, up to 260 points.
+- **Limit range** (off by default) confines the sweep to **From** / **To**.
+  The fields start at the band edges, and the range can only narrow the sweep,
+  never extend it past the band plan.
 
 ## Reading the overlay
 
 | Visual | Meaning |
 |---|---|
-| Curve color | Logarithmic SWR scale; band-shaded green (1.0–1.5), amber (1.5–2.0), red (>2.0) |
-| Cyan caret + dot | Resonance — the lowest SWR point measured |
-| Notch markers | Sweep start / end frequencies |
-| Bracket spans | Interpolated bandwidth at SWR ≤ 1.5 and ≤ 2.0 (corner readout shows BW values) |
-| Corner readout | Best SWR + resonance frequency in kHz |
+| Background shading | Green for SWR 1.0–1.5, amber for 1.5–2.0, red above 2.0, with grid lines at 1.5, 2, 3, 5 and 10 |
+| Amber curve and dots | Measured SWR at each step |
+| Notches at each end | Sweep start and end |
+| Dashed vertical line | The frequency being measured right now |
+| Green caret and circle | Resonance — the lowest SWR measured |
+| Bracket spans along the bottom | Bandwidth where SWR ≤ 1.5 (green) and ≤ 2.0 (amber), drawn once the sweep is complete |
 
-## Safety
+The corner readout shows:
 
-AetherSweep refuses to start when:
-- The radio is currently transmitting
-- Split is active on the slice
-- The band is wider than the radio's max pan width
-- A **Power Genius XL (PGXL)** amplifier is in OPERATE mode (force
-  STANDBY first — AetherSweep handles this for PGXL automatically
-  via its API; you'll see a confirmation prompt)
+- `SWR 1.23:1` — the best SWR (with `RUN` while sweeping)
+- `Res 14.185 MHz` — the resonant frequency, followed by the meter source
+  (`TGXL BYPASS` or `RADIO`) when a TGXL is present
+- `BW 1.5 180 kHz  2.0 320 kHz` — the bandwidth at SWR ≤ 1.5 and ≤ 2.0, after
+  the sweep completes
 
-⚠️  **Third-party amplifiers are not auto-detected.**  AetherSweep
-only knows how to put a PGXL into standby.  If you have an ACOM,
-SPE, Elecraft KPA, OM Power, or any other linear amplifier
-connected, **put it into bypass / standby manually before sweeping**
-— low-VSWR sweeps into a hot amp can cause amplifier faults or
-component damage.
+## Save CSV
+
+**Save CSV** in the ANT panel exports the most recent completed sweep with
+the header `Frequency (Hz),SWR`. The suggested file is
+`swr_sweep_<band>_<YYYYMMDD>_<HHMMSS>.csv` in your Documents folder. It is
+refused while a sweep is running, and when there is no sweep to save.
+
+## When a sweep refuses to start
+
+A message explains the reason. AetherSweep will not start when:
+
+- No radio is connected, or split is active.
+- The slice is not the TX slice, the TX slice is locked, or it has no visible
+  panadapter.
+- The radio is already transmitting or tuning.
+- A **Power Genius XL** is in OPERATE. Put it in STANDBY first.
+- The frequency is outside a supported amateur band, or on **60 m**, which is
+  channelized.
+- The band is wider than the radio can show in one panadapter, needs more
+  than 260 points, or the limited range is too narrow to measure.
+
+> **Other amplifiers are not checked.** AetherSweep only knows about the
+> PGXL. If you have an ACOM, SPE, VK3AMP, KPA1500 or any other amplifier in
+> line, put it in standby or bypass yourself before sweeping. See
+> [[Amplifiers]].
 
 ## TGXL bypass
 
-If a 4o3a Tuner Genius XL is in line, the **TGXL Bypass** option
-in the sweep menu pulls the tuner out of the path during the sweep
-so you measure the antenna and feedline only — not the antenna
-plus the tuner's match.  Restored to its previous state after the
-sweep finishes.
+If a 4O3A Tuner Genius XL is present and in OPERATE, AetherSweep puts it into
+**BYPASS** automatically before applying RF, waits for the relays to settle,
+and reads SWR from the radio — so you measure the antenna and feedline, not
+the tuner's match. The tuner is returned to its previous state after the
+sweep. If the tuner does not confirm bypass, the sweep stops before
+transmitting.
 
 ## Settings
 
-| Key | Default | Description |
-|---|---|---|
-| `SwrSweepPowerWatts` | `1` | Tune-carrier power (1–10 W) |
-| `SwrSweepBandRefusal60m` | `True` | Refuse to sweep on the channelized 60 m band |
-| `SwrSweepMaxPoints` | `260` | Hard cap on samples per sweep |
+| Key | Description |
+|---|---|
+| `SwrSweepLicenseConfirmed` | Set when you accept the licence confirmation with **Remember my answer** |
 
 ## Limitations
 
-- Walks in 20 kHz steps with edge guards — fine resolution near
-  band edges, coarser at band centre.  For finer resolution,
-  reduce the sweep range by tuning narrower before starting.
-- Doesn't talk to non-PGXL amplifiers; you must put them into
-  bypass yourself.
-- The sweep is per-slice — a multi-slice setup needs to sweep one
-  slice at a time.
+- The sweep power is fixed at 1 W.
+- Resolution is the 20 kHz step. Use **Limit range** to concentrate on part
+  of the band.
+- One slice at a time: the sweep runs on the TX slice.
 
-See also: [[Panadapter Controls]] for the spectrum overlay context;
-[[TGXL Tuner Control]] for tuner bypass behaviour.
+See also: [[Panadapter Controls]] for the overlay panels;
+[[TGXL Tuner Control]] for the tuner.

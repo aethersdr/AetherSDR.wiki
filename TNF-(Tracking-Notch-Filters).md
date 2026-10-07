@@ -1,28 +1,45 @@
 # TNF (Tracking Notch Filters)
 
-Tracking Notch Filters remove persistent interfering signals from the audio passband.
+Tracking Notch Filters remove persistent interfering carriers from the audio
+passband. A notch stays on its frequency as you tune, so it keeps removing the
+same interferer.
 
 ## Creating a TNF
 
 - Right-click on the spectrum or waterfall → **Add TNF at XX.XXX MHz**
-- Or click **+TNF** in the left sidebar (creates TNF at filter center)
-- TNF appears as a yellow shaded region on the spectrum and waterfall
+- Or click **+TNF** in the panadapter's overlay menu (creates a TNF at the
+  current frequency)
+- The TNF appears as a shaded region on the spectrum and waterfall
+
+The **Add TNF** entry is absent on a radio with no notch engine, and once the
+radio has as many notches as it supports.
 
 ## Managing TNFs
 
-### Move
-- Click and drag the TNF marker to reposition
+Hover a TNF marker for a tooltip with its depth and whether it is permanent.
+Right-click it for a menu headed by its frequency and width.
 
-### Adjust Width/Depth
-- Right-click the TNF marker → adjust **Width** (Hz) and **Depth** (1-3)
+### Move and resize
+- Drag the marker horizontally to move it
+- Drag vertically to change its width
+
+### Width and Depth
+- Right-click → **Width**: 50, 100, 200 or 500 Hz (only the widths the radio
+  can actually produce are listed)
+- Right-click → **Depth**: Normal, Deep or Very Deep (FlexRadio)
+
+### Extended TNF
+- Right-click → **Extended TNF** extends every notch's band down through the
+  waterfall, the way Extended Passband does for the slice filter. It is a
+  display preference that applies to all notches.
 
 ### Make Permanent
-- Right-click → **Make Permanent** — TNF persists across radio power cycles
+- Right-click → **Make Permanent** — the radio keeps the TNF across power
+  cycles. **Make Temporary** reverses it.
 - Permanent TNFs display in **green**; temporary TNFs in **yellow**
 
 ### Remove
 - Right-click → **Remove TNF**
-- TNFs are removed optimistically (no radio status confirmation)
 
 ## Permanent vs Temporary
 
@@ -31,7 +48,17 @@ Tracking Notch Filters remove persistent interfering signals from the audio pass
 | Temporary | Yellow | No | Yes |
 | Permanent | Green | Yes | No |
 
-## Known Issues
+## Hermes-Lite 2
 
-- Sending `tnf set` immediately after `tnf remove` can crash the radio (issue #69, fixed with race guard)
-- TNF removal and permanent status changes are optimistic updates — the radio doesn't send status confirmation for these commands
+The Hermes-Lite 2 supports the same notch gestures: right-click to add, drag
+to move and resize, right-click to remove. Its notches run on the computer
+rather than in the radio and keep tracking as you tune. Because the HL2 has no
+place to store them and its notches are full nulls, the **Depth** and **Make
+Permanent** entries are not offered. A notch (or a very narrow CW filter)
+lengthens the receive filter slightly, which adds a little audio delay. See
+[[Hermes-Lite 2]].
+
+## Notes
+
+- TNF removal and permanent-state changes are applied straight away in the
+  display; the radio does not send a status confirmation for these commands.

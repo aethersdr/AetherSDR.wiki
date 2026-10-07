@@ -1,63 +1,74 @@
 # CWX Panel
 
-The CWX (CW Transmit) panel provides keyboard-to-CW keying for sending Morse code directly from AetherSDR.
+The CWX (CW Transmit) panel sends Morse code typed on your keyboard or stored in macros, keyed by the radio's own CW text keyer. On a FlexRadio it uses the radio's CWX keyer; on a supported [[Networked Icom]] radio the same panel drives the radio's CI-V text keyer and is labelled **CWK**.
 
 ## Opening CWX
 
-Click the **CWX** indicator in the status bar at the bottom of the screen. The CWX panel appears as a 250 px sidebar to the left of the panadapter.
+Click the **CWX** indicator in the status bar at the bottom of the screen (or use **Tools → CW Keyer**). The panel opens beside the panadapter.
 
-**Mode restriction:** CWX is only available when the active slice is in **CW** or **CWL** mode. The indicator is greyed out and non-clickable in other modes. Switching away from CW mode auto-closes the panel.
+- **Mode:** CWX keys the **transmit slice**, so it is available when the TX slice is in **CW** or **CWL**. The indicator is greyed out otherwise, and switching the TX slice out of CW closes the panel.
+- **Mutual exclusion:** the CWX panel and the [[DVK Panel]] share the same space — opening one closes the other.
+- **Radio support:** the indicator is **hidden** on radios without a radio-side CW text keyer (for example the [[Hermes-Lite 2]]), and the panel closes with it.
+- **On Icom (CWK):** supported on the IC-705 and IC-7300MK2. The speed range follows the radio, and the **Live** and **Setup** views are hidden because the CI-V keyer has no live keying or stored macros.
 
-**Mutual exclusion:** CWX and DVK panels cannot be open simultaneously — opening one closes the other.
+## Views
 
-## Features
+The panel has three views, chosen with the buttons at its top:
 
-- Keyboard text entry for CW transmission
-- 12 CW macro slots with editable text and double-click send
-- WPM, sidetone level, sidetone pitch, and break-in delay controls
-  (since 0.9.8 the four numeric fields next to those labels are
-  editable — click and type a value, validated and clamped to range)
-- Real-time CW keying via the radio's built-in keyer over a netcw
-  UDP stream (firmware 4.x — `cw key immediate` is unsupported, so
-  every keystroke is encoded into a netcw packet)
+| View | What it does |
+|---|---|
+| **Send** | Type text and send it. Sent text appears as history bubbles above the entry line. |
+| **Live** | Characters are keyed as you type them. |
+| **Setup** | Delay, QSK, speed step and the twelve F1–F12 macros. |
 
-## Status Bar Indicator
+**Speed** sets the keyer speed in WPM (5–100 on FlexRadio).
 
-The CWX label in the status bar has three visual states:
-- **Bright cyan** — panel is open
-- **Dim white** — available (CW/CWL mode), click to open
-- **Dark grey** — unavailable (not in CW mode)
+### Setup
 
-## Keyboard + MIDI keying (Local Iambic Keyer)
+| Setting | What it does |
+|---|---|
+| **Delay** | Break-in delay, 0–2000 ms |
+| **QSK** | Full break-in on or off |
+| **Step** | How many WPM each `+` or `-` speed prefix changes the speed (1–20) |
+| **F1–F12** | Twelve macro texts |
 
-Beyond text entry, AetherSDR ships a local iambic / straight-key
-implementation that respects the radio's break-in / QSK setting.
-Three shared actions are available for both keyboard shortcuts and
-MIDI mappings:
+The legend under the macros lists the special characters:
 
-| Action | Default keyboard | MIDI ID |
-|---|---|---|
-| **Trigger straight key** | unbound | `cw.straight` |
-| **Trigger CW left paddle** (dits) | unbound | `cw.paddle.left` |
-| **Trigger CW right paddle** (dahs) | unbound | `cw.paddle.right` |
+- **Prosigns:** `=` (BT), `+` (AR), `(` (KN), `&` (BK), `$` (SK)
+- **Speed changes:** `+word` sends that word faster, `-word` slower; `++` / `--` change by twice the step. A `+` or `-` only counts as a speed prefix at the start of a word — a standalone `+` is still AR.
 
-Bind from **Settings → Keyboard Shortcuts…** or via MIDI Learn in
-[[MIDI Controller Mapping]].  When **CW Break-In** is enabled on the
-radio, pressing a paddle / straight-key shortcut keys the radio
-directly — no MOX required.  When break-in is off, MOX must be on
-for transmission to actually go out.
+### History bubbles
 
-The local keyer generates the side-tone matching the radio's CW
-sidetone settings (pitch + level), and uses an adaptive WPM-locked
-envelope so successive dits / dahs stay in time even when you
-change WPM mid-transmission.
+Right-click a sent bubble for **Resend** (sent again exactly as typed, per-word speed changes included) or **Clear History**.
 
-## Stuck-TX recovery (#2450)
+## Macros and shortcuts
 
-On `sync_cwx=1` radios the radio waits for an explicit `xmit 0` from
-the client when the CWX buffer drains.  AetherSDR now sends that
-release as soon as the radio reports `cwx queue=` empty, so the
-relay clicks back to RX immediately after the last character —
-fixed in 0.9.8.
+| Key | Action |
+|---|---|
+| **F1–F12** | Send the matching macro. Works app-wide while the TX slice is in CW/CWL, even with the panel closed. |
+| **Escape** | Abort the CW being sent |
 
-See also: [[CW Decoder]] for real-time receive Morse decode.
+F1–F12 follow the transmit slice's mode: in CW they fire CWX macros, in voice modes they play DVK recordings (see [[DVK Panel]]), and only one of the two responds. CWX macros 1–12 can also be assigned to FlexControl, MIDI and other controller buttons.
+
+When the CWX queue empties, AetherSDR releases the transmitter straight away, so the radio returns to receive right after the last character.
+
+## Keyboard and MIDI keying (local iambic keyer)
+
+Beyond text entry, AetherSDR has a local iambic / straight-key keyer that respects the radio's break-in setting. Three actions can be bound to keys or MIDI controls:
+
+| Action | Default key |
+|---|---|
+| **Trigger straight key** | unbound |
+| **Trigger CW Left Paddle** (dits) | unbound |
+| **Trigger CW Right Paddle** (dahs) | unbound |
+
+Bind keys under **Settings → Configure Shortcuts...** and turn on **Settings → Keyboard Shortcuts** (off by default), or map a MIDI control in [[MIDI Controller Mapping]]. Further CW actions include speed up/down, sidetone, iambic on/off, iambic mode A/B, swap paddles and break-in.
+
+- With **break-in** on, a paddle or straight-key press keys the radio directly. With break-in off, MOX must be on for the CW to go out.
+- Element timing is scheduled against an exact clock with a sample-accurate sidetone, and iambic Mode B behaves correctly when both paddles are released together.
+- The break-in delay holds when you change speed.
+- CW keying and **TUNE** lock each other out: you cannot key CW while TUNE is on, or start TUNE while a key is down.
+
+The sidetone plays on your selected audio output and follows the radio's sidetone pitch and level.
+
+See also: [[CW Decoder]] for receive decoding — turn on its **TX** decode to watch your own sending.

@@ -1,142 +1,147 @@
 # Support & Logging
 
-When something isn't working, AetherSDR has two purpose-built
-surfaces for getting help: a **Support & Diagnostics** dialog
-(Help → Support…) for log capture and bug-reporting, and an
-**AI-Assisted Issue Reporter** (Help → Submit your idea… 💡) for
-turning a plain-English description into a structured GitHub
-issue.
+When something isn't working, AetherSDR has several built-in tools for capturing what happened and turning it into a useful report:
 
-This page covers both, plus the underlying log-file layout and
-category toggles you can drive directly from a settings file or
-the command line.
+- **Help → Support & Diagnostics…** — log categories and a live log viewer
+- **Help → File an Issue…** — builds a support bundle and opens a pre-filled GitHub bug report
+- **Help → Submit your Idea… 💡** — an AI-assisted reporter for feature requests and conceptual bugs
+- **Help → Slice Troubleshooting…** — a guided check for slice problems
+- **Tools → Runtime Monitor…**, **Tools → Network Diagnostics…** and **Tools → Radio Health…** — see [[Runtime Monitor]]
+
+The Help menu also has **Getting Started…**, **AetherSDR Help…**, **What's New…**, three how-to guides (**Understanding Noise Cancellation…**, **Configuring AetherSDR Controls…**, **Configuring Data Modes…**), **AetherSDR Website**, **Donate to AetherSDR**, **Contributing to AetherSDR…**, **Check for Updates…** and **About AetherSDR**. On Windows and Linux the menus are behind the **☰** button at the left of the title bar; on macOS they are in the system menu bar.
 
 ---
 
-## Help → Support… (Support & Diagnostics)
-
-Opens a dialog with three sections stacked vertically:
+## Help → Support & Diagnostics…
 
 ### 1. Diagnostic Logging
 
-A grid of checkboxes for every log category — flip on the ones
-relevant to your problem before reproducing the bug, then read
-the live log viewer below.
+A grid of checkboxes, one per log category. Hover a box for what it covers. Turn on the categories relevant to your problem, then reproduce it. The dialog advises restarting AetherSDR after changing categories so the new settings are in effect from startup.
 
 | Label | Category | Covers |
 |---|---|---|
 | **Discovery** | `aether.discovery` | UDP radio discovery broadcasts |
-| **Connection / Commands** | `aether.connection` | Raw TCP command channel: TX commands, RX responses, socket state |
-| **Protocol / Status** | `aether.protocol` | Parsed SmartSDR protocol handling, model status updates |
+| **Connection / Commands** | `aether.connection` | Raw TCP command channel: commands sent, responses, socket state |
+| **Protocol / Status** | `aether.protocol` | Parsed SmartSDR protocol handling and status updates |
 | **Audio** | `aether.audio` | RX/TX audio, device negotiation, volume |
+| **Audio Summary** | `aether.audio.summary` | Audio routing and device summaries for support logs |
 | **VITA-49** | `aether.vita49` | UDP packet routing: FFT, waterfall, meters, DAX |
-| **DSP** | `aether.dsp` | NR2 / NR4 / DFNR / RN2 / BNR / MNR processing, CW decoder |
-| **RADE** | `aether.rade` | FreeDV Radio Autoencoder digital voice |
-| **SmartLink** | `aether.smartlink` | Auth0 login, TLS tunnel, WAN streaming |
-| **CAT / rigctld** | `aether.cat` | rigctld TCP servers, PTY virtual serial ports |
+| **DSP** | `aether.dsp` | Client noise reduction and CW decoder processing |
+| **RADE** | `aether.rade` | FreeDV RADE digital voice |
+| **SmartLink** | `aether.smartlink` | SmartLink sign-in, TLS tunnel, WAN streaming |
+| **TCI / CAT / rigctld** | `aether.cat` | TCI server (slice and DAX arming, TX audio summary), rigctld TCP servers, PTY virtual serial ports |
 | **DAX** | `aether.dax` | Virtual audio bridge (PipeWire / CoreAudio) |
 | **Meters** | `aether.meters` | Meter definitions and value conversion |
 | **Transmit** | `aether.transmit` | TX state, ATU, profiles, power control |
 | **Firmware** | `aether.firmware` | Firmware download, staging, upload |
-| **Tuner / AGM** | `aether.tuner` | TGXL tuner, Antenna Genius state |
-| **GUI** | `aether.gui` | Window, applets, dialogs |
+| **Tuner/AGM** | `aether.tuner` | TGXL tuner, Antenna Genius state |
+| **Peripheral Authorization** | `aether.peripheral.auth` | Peripheral access-code storage (code values are never logged) |
+| **GUI** | `aether.gui` | Windows, applets, dialogs |
 | **DX Cluster** | `aether.dxcluster` | Cluster telnet connection and spot parsing |
-| **MQTT** | `aether.mqtt` | MQTT telemetry client |
+| **MQTT** | `aether.mqtt` | MQTT client connection and messages |
 | **RBN** | `aether.rbn` | Reverse Beacon Network connection and spots |
-| **Ext Devices** | `aether.devices` | Serial port, FlexControl, MIDI, HID encoder |
+| **Ext Devices** | `aether.devices` | Serial ports, FlexControl, MIDI, HID encoders |
 | **Performance** | `aether.perf` | Render timing and CPU profiling |
+| **Render** | `aether.render` | GPU/QRhi path selection and fallback, paint stalls |
 | **Propagation** | `aether.propforecast` | Solar and propagation forecast updates |
-| **CW / netCW** | `aether.cw` | CW keying, MIDI paddle, iambic, netCW timing |
-| **S History** | `aether.shistory` | Signal History detection internals |
+| **CW / netCW** | `aether.cw` | CW keying, MIDI paddle, iambic and netCW timing |
+| **S History** | `aether.shistory` | Signal History voice detection |
+| **AetherModem** / **AX.25 Link** | `aether.ax25`, `aether.ax25.link` | Packet modem, and connected-mode link timing and retransmits |
+| **Waveform** | `aether.waveform` | Waveform install upload and the local waveform helper (D-STAR) |
+| **KiwiSDR** / **KiwiSDR Audio/DSP** | `aether.kiwisdr`, `aether.kiwisdr.audio` | KiwiSDR receivers; the audio category is high-rate |
+| **Automation Bridge** | `aether.automation` | The agent automation bridge |
+| **QRZ Lookup** | `aether.qrz` | QRZ.com lookups and cache |
+| **AetherClock** | `aether.clock` | WWV/WWVB time-signal decoder |
+| **Hermes-Lite 2** / **Hermes-Lite 2 TX** | `aether.hl2`, `aether.hl2.tx` | HL2 backend; the TX category is high-rate transmit telemetry |
+| **ANAN Protocol 2** | `aether.anan.p2` | ANAN-G2 Protocol 2 session |
+| **Icom Session / Streams / CI-V / Scope / Link / Credentials** | `aether.icom.*` | Networked Icom backend; **Icom CI-V** logs every frame and is high-rate |
+| **System Info** | `aether.sysinfo` | Startup hardware inventory: OS, CPU and SIMD features, RAM, GPU |
 
-**Defaults:** *Discovery*, *Connection / Commands*, and *Protocol /
-Status* are on out of the box — enough to reproduce most connection
-and protocol-level bugs without flooding the log.  The rest are
-off until you flip them on.
+**On by default:** Discovery, Connection / Commands, Protocol / Status, Audio Summary, KiwiSDR and System Info. Everything else is off until you turn it on. A category that is off still records its warnings and errors.
 
-The **Enable All** / **Disable All** buttons under the grid toggle
-every category at once — useful for "give me everything" debugging
-sessions when filing a complex bug.
+**Enable All** / **Disable All** toggle every category at once.
 
-### 2. Log file viewer
+### 2. Log viewer
 
-A live tail of `aethersdr.log` showing the most recent ~2000 lines.
-Refreshes automatically as new entries arrive while the dialog is
-open.  The path to the file is displayed above the viewer.
-
-**Log file locations**
-
-| Platform | Path |
-|---|---|
-| **Linux** | `~/.config/AetherSDR/AetherSDR/aethersdr.log` |
-| **macOS** | `~/Library/Preferences/AetherSDR/AetherSDR/aethersdr.log` |
-| **Windows** | `%APPDATA%/AetherSDR/AetherSDR/aethersdr.log` |
-
-The log writer redacts known token patterns (`id_token=`, `token=`,
-etc.) and the radio's serial number to `****-****-****-XXXX` before
-writing — but always skim a log before sending it to anyone.
-
-### 3. Action buttons
-
-| Button | What |
-|---|---|
-| **Refresh** | Re-read the log file from disk |
-| **Clear Log** | Truncate the log file (you'll usually do this *before* reproducing the bug, then run it once and capture clean output) |
-| **Open Log Folder** | Open the log directory in your file manager |
-| **Reset Settings** | Delete AetherSDR's local settings + NR2 wisdom cache.  Radio settings stay on the radio.  Useful as a "factory reset" for client-side state. |
-| **File an Issue** | Builds a support bundle, generates an AI prompt with system info, copies the prompt to your clipboard, and opens GitHub's bug-report form |
-
-### File an Issue workflow
-
-Clicking **File an Issue** does four things in sequence:
-
-1.  **Builds a support bundle** — a timestamped zip in your downloads
-    directory containing system info (Aether version, Qt version, OS,
-    kernel, CPU arch, build date), radio info (model, redacted
-    serial, firmware, protocol version, callsign, IP, connected
-    state), the redacted settings XML, and the current `aethersdr.log`.
-2.  **Generates an AI prompt** with all of the above pre-filled,
-    plus a directive that the AI read CLAUDE.md from the repo for
-    architectural context before writing the report.
-3.  **Copies the prompt to your clipboard** so you can paste it
-    directly into Claude / ChatGPT / etc.
-4.  **Opens GitHub's bug-report form** in your browser ready for
-    the AI's output.
-
-A typical loop: paste the prompt into your AI of choice → describe
-the bug in plain English in the bracketed section → take the AI's
-output → paste it into the GitHub form → attach the support bundle
-zip → submit.
+Below the grid, the dialog shows the path of the current log file, its size, and the last part of the log. **Refresh** re-reads it, **Clear Log** empties it (handy just before reproducing a bug), and **Open Log Folder** opens the log directory in your file manager.
 
 ---
 
-## Help → Submit your idea… 💡 (AI-Assisted Issue Reporter)
+## Log files
 
-Same general idea as the **File an Issue** path above, but
-purpose-built for **feature requests and conceptual bug reports**
-rather than runtime diagnostics — no support bundle is generated;
-the prompt is structured for either feature requests OR bug
-reports.
+| Platform | Log folder |
+|---|---|
+| **Linux** | `~/.config/AetherSDR/logs/` |
+| **macOS** | `~/Library/Preferences/AetherSDR/logs/` |
+| **Windows** | `%LOCALAPPDATA%\AetherSDR\logs\` |
 
-The dialog opens with five AI provider buttons (Claude, ChatGPT,
-Gemini, Grok, Perplexity).  Click any one and AetherSDR:
+- Every launch starts a new file named `aethersdr-<date>-<time>.log`. `aethersdr.log` in the same folder points at the newest one.
+- A log that grows past 100 MB is rotated to a new file.
+- Old logs are pruned at startup after 7 days or once they total more than 500 MB; the two most recent are always kept.
+- Logging is buffered and written in the background, so it does not slow the app down.
 
-1.  Copies a structured prompt to your clipboard
-2.  Opens that AI's web interface in your browser
+### What is redacted
 
-Paste the prompt into the AI, replace the `[bracketed]` section
-with your idea or bug description, and the AI generates a complete
-GitHub issue body in AetherSDR's preferred format (What / Why /
-How Other Clients Do It / Suggested Behavior / Protocol Hints /
-Acceptance Criteria for features; What happened / What I expected
-/ Steps to reproduce / Environment / Suggested fix for bugs).
+Every line is scrubbed before it is written: IP addresses (all but the last part), MAC addresses, radio serial numbers (all but the last group), your home-directory path, email addresses, tokens and passwords, personal names, GPS coordinates and grid squares. Your **callsign**, radio model, firmware version, frequencies and modes are deliberately kept, because they are what makes a log useful. Skim a log before sharing it anyway.
 
-When the AI's done, click **Submit Your Idea** (feature request)
-or **Report a Bug** in the AetherSDR dialog — both open the
-appropriate GitHub issue template ready for paste.
+### Driving categories from the command line
 
-You also see this entry-point as the **lightbulb 💡 button** in
-AetherSDR's title bar.
+The categories are Qt logging categories, so `QT_LOGGING_RULES` can raise one before the GUI opens. For example, to log one line for every TCI transmit-routing decision (useful when TCI keys the wrong slice):
+
+```bash
+QT_LOGGING_RULES="aether.cat.info=true" ./AetherSDR-*.AppImage
+```
+
+For anything else, prefer the checkboxes in **Help → Support & Diagnostics…**.
+
+---
+
+## Help → File an Issue…
+
+1. **Builds a support bundle** — a timestamped zip, `support-bundle-<date>-<time>.zip`, in the `logs/support/` folder.
+2. **Copies an AI prompt** to your clipboard, pre-filled with your AetherSDR version, Qt version, OS and radio, and opens a dialog with buttons for **Claude**, **ChatGPT**, **Gemini**, **Grok** and **Perplexity**. Paste the prompt into the AI, describe what went wrong, and it writes a structured bug report.
+3. **Submit Bug Report** opens GitHub's bug-report form, pre-filled with your system and radio details and a redacted tail of the recent log. If the log tail is too long for the link, it is put on your clipboard instead.
+4. Drag the support bundle into the GitHub form.
+
+### What the support bundle contains
+
+| File | Contents |
+|---|---|
+| `aethersdr.log` (plus up to two older logs) | Recent logs, re-scrubbed on the way out |
+| `system-info.json` | AetherSDR version, Qt version, OS, kernel, CPU model with SIMD features, architecture, RAM, GPU, build date |
+| `radio-info.json` | Radio model, firmware, protocol version and callsign, with serial and IP redacted |
+| `settings.txt` | A sanitized dump of your AetherSDR settings with every password and token removed, plus any settings-store notice — see [[Settings and Backups]] |
+| `enabled-categories.txt` | Which log categories were on |
+
+### Reporting a crash
+
+For a crash, also attach the crash report your operating system kept — `coredumpctl info` on Linux, the `.ips` file on macOS, or a minidump on Windows. Every release has matching debug-symbol archives, so this is enough for a developer to see exactly where it crashed. Step-by-step instructions are in [[Troubleshooting]] and [docs/debugging-crashes.md](https://github.com/aethersdr/AetherSDR/blob/main/docs/debugging-crashes.md).
+
+---
+
+## Help → Submit your Idea… 💡 (AI-Assisted Issue Reporter)
+
+For **feature requests and conceptual bug reports** rather than runtime diagnostics. No support bundle is built.
+
+1. If a newer release exists, AetherSDR first says so and suggests updating, since your issue may already be fixed.
+2. The **AI-Assisted Issue Reporter** offers Claude, ChatGPT, Gemini, Grok and Perplexity. Click one: a structured prompt is copied and that AI opens in your browser.
+3. Paste the prompt and replace the bracketed section with your idea or bug. The prompt tells the AI to check the open issue list for duplicates first, then write a complete issue in the project's format.
+4. Click **Submit Your Idea** (feature request) or **Report a Bug** to open the matching GitHub issue template, and paste the AI's output.
+
+---
+
+## Help → About AetherSDR
+
+The About window shows the version and commit, and a build-details card (Qt version, build date and the active renderer) whose text you can select and copy into a bug report. **Contributor Logbook ↗** opens [contributors.aethersdr.com](https://contributors.aethersdr.com/#all-time). Esc or Ctrl/Cmd+W closes it.
+
+---
+
+## Settings and resets
+
+- **Settings → Reset Settings…** writes a backup, removes AetherSDR's local settings (and the NR2 wisdom cache), then quits. Settings on the radio are untouched.
+- **Settings → Settings Browser…** lets you inspect individual settings.
+
+Both are described in [[Settings and Backups]].
 
 ---
 
@@ -144,46 +149,19 @@ AetherSDR's title bar.
 
 | Situation | Use |
 |---|---|
-| App crashes or behaves wrongly while you're operating | **Help → Support…** → reproduce → File an Issue |
-| Audio glitch / spectrum freeze / DAX problem | **Help → Support…** with the relevant categories enabled |
-| You want a feature added | **Help → Submit your idea… 💡** (or the title-bar lightbulb) |
-| Conceptual bug report ("the X dialog should do Y") | **Help → Submit your idea… 💡** |
-| Protocol / firmware-level bug | **Help → Support…** with *Protocol / Status* + *Connection / Commands* enabled |
-| Connection / discovery problems | **Help → Support…** with *Discovery* + *Connection / Commands* enabled |
-| SmartLink WAN issue | **Help → Support…** with *SmartLink* + *Audio* + *VITA-49* enabled |
-
----
-
-## Driving log categories from outside the app
-
-The log categories are also Qt logging categories
-(`aether.connection`, `aether.protocol`, `aether.audio`, …) so you
-can override them from the environment without opening the dialog:
-
-```bash
-QT_LOGGING_RULES="aether.protocol=true;aether.audio=true" ./build/AetherSDR
-```
-
-The `QT_LOGGING_RULES` syntax is `<category>=<true|false>`, multiple
-rules separated by `;`.  Useful when the bug prevents the GUI from
-opening at all.
+| Crash or wrong behaviour while operating | Enable the relevant categories → reproduce → **Help → File an Issue…** |
+| Audio glitch, spectrum freeze, DAX problem | **Support & Diagnostics…** with *Audio*, *VITA-49* or *DAX*; **Tools → Network Diagnostics…** |
+| App feels slow or freezes | **Tools → Runtime Monitor…**; *Performance* and *Render* categories |
+| Connection or discovery problem | *Discovery* + *Connection / Commands* |
+| SmartLink problem | *SmartLink* + *Audio* + *VITA-49* |
+| WSJT-X / TCI / CAT keying the wrong slice | *TCI / CAT / rigctld* |
+| Feature request or design idea | **Help → Submit your Idea… 💡** |
 
 ---
 
 ## Privacy notes
 
-- **Never post your radio's serial number** in public issues — the
-  AsyncLogWriter redacts serials in log lines, but a fresh support
-  bundle's `radio-info.json` includes it.  Strip or redact before
-  attaching to a public issue.
-- **Never post your IP address** in public issues — same reason.
-  The support bundle includes radio IP; LAN IPs are usually
-  RFC1918 and harmless, but WAN IPs (SmartLink) can be
-  fingerprinting fodder.
-- **Auth0 tokens, refresh tokens, and any `id_token=` strings** are
-  redacted in the log writer and should never appear in a bundle —
-  but skim before sending.
-- **MQTT broker passwords** (if you've configured one) are
-  currently stored plaintext in the settings XML; the bundle's
-  `settings.xml` strips known sensitive keys but if you're
-  paranoid, delete the bundle and send only the redacted log.
+- Logs, the GitHub log tail and the support bundle are redacted as described above, but **skim before you post publicly**.
+- `radio-info.json` carries your callsign in clear and the radio's serial and IP only in redacted form.
+- Passwords and tokens (SmartLink, MQTT, automation token, Copy Assist API key and others) are kept in the OS keychain, never in the settings, so they cannot appear in `settings.txt`.
+- On Linux, never attach a core file — attach the `coredumpctl info` text instead.
