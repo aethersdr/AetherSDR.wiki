@@ -32,21 +32,21 @@ While a Hermes-Lite 2, an ANAN-G2 or an Icom other than the IC-7300MK2 is connec
 
 ## What Works Where
 
-This table lists only what has been confirmed for each family. A blank cell means it is not documented here, not that it is known to work or fail.
+This table lists only what has been confirmed for each family. A **?** means not yet confirmed for that family, not that it is known to work or fail.
 
 | | FlexRadio | Hermes-Lite 2 | Networked Icom | ANAN-G2 | RTL-SDR | Demo |
 |---|---|---|---|---|---|---|
 | **Transmit** | Yes | Yes (SSB voice, CW, data) | Yes on recognised models; none on an unrecognised model | No | No | No |
 | **Receivers / slices** | As reported by the radio | Up to 4 (A–D) | Per model | 1 | 1 | 1 |
-| **Panadapters** | As reported by the radio | One per receiver | 1 | 1 | 1 | |
+| **Panadapters** | As reported by the radio | One per receiver | 1 | 1 | 1 | ? |
 | **DAX virtual audio and IQ** | Yes | No | No | No | No | No |
-| **TCI server** | Yes | Yes | Yes (receive audio, FT8, WSPR) | | | |
-| **CAT (rigctld)** | Yes | Yes | | | | |
+| **TCI server** | Yes | Yes | Yes (receive audio, FT8, WSPR) | ? | ? | ? |
+| **CAT (rigctld)** | Yes | Yes | ? | ? | ? | ? |
 | **SmartLink** | Yes | No | No | No | No | No |
 | **Multi-Flex (several clients)** | Yes | No | No | No | No | No |
 | **Firmware update from AetherSDR** | Yes | No | No | No | No | No |
 | **Memory channels** | On the radio | On this computer | On this computer, with import from the radio | On this computer | On this computer | On this computer |
-| **Radio Health dialog** | Yes | Yes | Yes | Yes | Yes | |
+| **Radio Health dialog** | Yes | Yes | Yes | Yes | Yes | ? |
 
 Notes:
 - **Receivers on the HL2:** up to four receivers at spans up to 192 kHz, three at 384 kHz. The span is one value for the whole board.

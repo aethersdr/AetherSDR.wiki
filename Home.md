@@ -10,7 +10,9 @@ RTL-SDR dongles are also supported at an earlier stage, each labelled with its
 status. No radio? [[Demo Mode]] runs the full interface against a built-in
 simulator.
 
-This wiki describes the current release (v26.10.1). Release notes for every
+This wiki tracks `main`: the v26.10.1 release plus what has landed since for
+the next release, including the unified 52 px title bar with radio tabs, the
+new About window and the KPA1500 amplifier applet. Release notes for every
 version are in the
 [CHANGELOG](https://github.com/aethersdr/AetherSDR/blob/main/CHANGELOG.md).
 
