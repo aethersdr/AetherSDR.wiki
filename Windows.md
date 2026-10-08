@@ -57,7 +57,7 @@ There is no built-in DAX audio driver on Windows. The DAX applet says so: "No bu
 | Settings database (`AetherSDR.db`), backups, quarantine | `%LOCALAPPDATA%\AetherSDR\` |
 | Application logs and support bundles | `%LOCALAPPDATA%\AetherSDR\logs\` (newest log also linked as an `aethersdr.log` shortcut) |
 | NR2 FFTW wisdom | `%APPDATA%\AetherSDR\aethersdr_fftw_wisdom` |
-| BNR NVIDIA runtime | `%LOCALAPPDATA%\AetherSDR\nvidia-afx\current\` |
+| BNR NVIDIA runtime | `%LOCALAPPDATA%\AetherSDR\AetherSDR\nvidia-afx\current\` |
 | Crash dumps (once enabled, below) | `%LOCALAPPDATA%\CrashDumps\` |
 | SmartSDR firmware files, after installing SmartSDR | `C:\ProgramData\FlexRadio Systems\SmartSDR\Updates\` (see [[Firmware Update]]) |
 
@@ -76,7 +76,7 @@ Set these in **System Properties → Environment Variables**, or in a Command Pr
 
 - On Windows 10 with **Frameless Window** on, click-to-tune, the panadapter right-click menu and the **☰** menu flash and close at once; turning off **View → Frameless Window** (Ctrl+Shift+F) avoids it ([#6272](https://github.com/aethersdr/AetherSDR/issues/6272)).
 - On Windows 10 a thin white outline shows along the left, right and bottom window edges ([#6266](https://github.com/aethersdr/AetherSDR/issues/6266)).
-- The BNR runtime download can land in a nested `AetherSDR\AetherSDR\nvidia-afx` folder and leave BNR unavailable ([#4132](https://github.com/aethersdr/AetherSDR/issues/4132)).
+- The BNR runtime download can stall with an empty `.staging` folder under `nvidia-afx` and leave BNR unavailable ([#4132](https://github.com/aethersdr/AetherSDR/issues/4132)).
 - The RC-28 encoder can take several seconds to change frequency; unticking **Use a Ulanzi Dial when detected** has cured it for some users ([#6225](https://github.com/aethersdr/AetherSDR/issues/6225)).
 - A Ulanzi D100H paired over Bluetooth can stay "Disconnected" in the mapper ([#3485](https://github.com/aethersdr/AetherSDR/issues/3485)).
 - Popping out a panadapter has crashed AetherSDR with an older AMD Radeon HD 7000 series graphics card ([#5990](https://github.com/aethersdr/AetherSDR/issues/5990)).

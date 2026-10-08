@@ -95,7 +95,7 @@ This is worth trying first on a Raspberry Pi whose Mesa driver is newer than its
 | User themes | `~/.config/AetherSDR/themes/` |
 | NR2 FFTW wisdom | `~/.config/AetherSDR/aethersdr_fftw_wisdom` |
 | Copy Assist models | `~/.local/share/AetherSDR/models/` |
-| BNR NVIDIA runtime | `~/.local/share/AetherSDR/nvidia-afx/current/` |
+| BNR NVIDIA runtime | `~/.local/share/AetherSDR/AetherSDR/nvidia-afx/current/` |
 | CAT virtual serial ports | `$XDG_RUNTIME_DIR/aethersdr/cat-A` … `cat-H` |
 
 `AetherSDR --config path` prints the exact database path. The `AETHER_SETTINGS_DIR` environment variable points AetherSDR at a different configuration folder. See [[Settings and Backups]] and [[Support and Logging]].
