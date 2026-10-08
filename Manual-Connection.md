@@ -5,7 +5,7 @@ Connect to a radio by its IP address when automatic discovery cannot reach it, s
 ## When to Use
 
 - Radio on a different VLAN or subnet
-- Radio behind a VPN
+- Radio behind a VPN, including a FLEX-8000/Aurora on your tailnet (see [[Tailscale Remote Access]])
 - Remote access via a public IP with port forwarding (without SmartLink)
 - A networked Icom, which is always reached this way (see [[Networked Icom]])
 

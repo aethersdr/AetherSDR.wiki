@@ -91,6 +91,7 @@ version are in the
 ## Remote Operation
 
 - [[SmartLink Setup]] — Operate your radio over the internet
+- [[Tailscale Remote Access]] — Remote operation behind CGNAT through a container in the radio (FLEX-8000/Aurora), on Tailscale's free plan
 - [[Manual Connection]] — Connect by IP across routed networks, VPN source path, diagnostics
 - [[Low Bandwidth Connections]] — Reduce traffic for VPN, LTE and metered links
 - [[Multi-Flex]] — Operating alongside SmartSDR or Maestro

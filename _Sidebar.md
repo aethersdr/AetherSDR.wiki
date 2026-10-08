@@ -65,6 +65,7 @@
 
 ### Remote Operation
 - [[SmartLink Setup]]
+- [[Tailscale Remote Access]]
 - [[Manual Connection]]
 - [[Low Bandwidth Connections]]
 - [[Multi-Flex]]
