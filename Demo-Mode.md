@@ -2,7 +2,14 @@
 
 Demo mode runs the full AetherSDR interface against a built-in simulator, so you can explore the app with no radio attached. It generates its own receive audio and a matching panadapter. **It cannot transmit.**
 
-## Starting the Demo
+## Where to go next
+
+- [[Your First Session]]: a guided tour you can follow on the demo.
+- [[DSP Noise Mitigation]]: practise noise reduction on the Demo Noise scenes.
+- [[Panadapter Controls]]: the spectrum and waterfall display.
+- [[Memory Channels]]: stored on this computer.
+
+## Setup
 
 1. Open the **Connect to Radio** window (**File → Connect to Radio...**).
 2. On **On This Network**, the list includes **AetherSDR Demo**, labelled **"Simulator (not on the air)"**.
@@ -14,20 +21,28 @@ To hide it, untick **Show the AetherSDR demo simulator** in the Connect to Radio
 
 The demo's name is its "not on the air" safety label, so it cannot be renamed.
 
-## What You Get
+## Using the Demo
 
 - One slice on one panadapter, with synthetic receive audio and spectrum.
 - The panadapter title bar, adaptive RX filter, auto-squelch, centre lock and band recall work as they do on a radio.
 - Simulated CW is proper Morse at 18 WPM and 700 Hz.
 - Memory channels are stored on this computer, in the bank shared with other radios that have no memory slots of their own.
 
-## Demo Noise Applet
+### Demo Noise applet
 
 While connected to the demo, the **Demo Noise** applet lets you build a noisy band and practise with the noise-reduction tools ([[DSP Noise Mitigation]]).
 
 **Presets** set up a whole scene at once: `quiet-20m`, `night-40m`, `storm`, `noisy-qth`, `birdie-hell` and `cw-in-noise`.
 
-**Sources** each have a toggle and a level slider, and some have a second control:
+**Sources** each have a toggle and a level slider, and some have a second control. Hover any source for a tooltip that explains the real-world cause and what to do about it. The CW tone slider glides its pitch without clicks.
+
+### Fault injection
+
+The **Fault Injection** row lets you see how AetherSDR handles trouble without risking a real radio. The buttons are listed under [Reference](#reference).
+
+## Reference
+
+### Demo Noise sources
 
 | Source | Extra control | What it imitates |
 |--------|---------------|------------------|
@@ -42,11 +57,7 @@ While connected to the demo, the **Demo Noise** applet lets you build a noisy ba
 | SMPS hash | Pulse rate | Switch-mode power supply hash |
 | Woodpecker | Pulse rate | Over-the-horizon radar |
 
-Hover any source for a tooltip that explains the real-world cause and what to do about it. The CW tone slider glides its pitch without clicks.
-
-## Fault Injection
-
-The **Fault Injection** row lets you see how AetherSDR handles trouble without risking a real radio:
+### Fault Injection buttons
 
 | Button | Effect |
 |--------|--------|
@@ -57,4 +68,18 @@ The **Fault Injection** row lets you see how AetherSDR handles trouble without r
 | **Malformed** | Injects a malformed message |
 | **Clear** | Clears injected faults |
 
-See also [[Supported Radios]] and [[First Connection]].
+## Troubleshooting
+
+### AetherSDR Demo is not in the radio list
+
+**Show the AetherSDR demo simulator** is unticked, and the choice is remembered.
+
+1. Open **File → Connect to Radio...**.
+2. Tick **Show the AetherSDR demo simulator**.
+
+## See also
+
+- [[Supported Radios]]
+- [[First Connection]]
+- [[Your First Session]]
+- [[DSP Noise Mitigation]]

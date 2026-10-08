@@ -13,9 +13,9 @@ computer, independent of the radio's own DSP, and comes as two windows:
 The two chains keep completely separate settings, so you can shape your
 microphone for transmit and the band for listening without one disturbing the
 other. A docked **Aetherial Audio** applet in the applet panel gives you a
-compact view of both chains (see [The docked applet](#the-docked-applet)).
+compact view of both chains (see [Using the docked applet](#using-the-docked-applet)).
 
-> **Upgrading from an older version**
+> **Upgrading from an older version:**
 > - The old *Aetherial Audio Channel Strip* window is gone. Its transmit half
 >   is now AetherTX and its receive half is AetherRX.
 > - Channel-strip presets are retired. The first time you open the new
@@ -26,27 +26,10 @@ compact view of both chains (see [The docked applet](#the-docked-applet)).
 > - **BYPASS** is remembered across restarts.
 > - The compressor's **Drive** and **Phase** are saved in AetherTX profiles.
 
-## The windows
+## Requirements
 
-AetherTX and AetherRX share one layout:
-
-- **The tab column on the left is the chain.** Each stage has a row with an
-  enable checkbox and a drag grip. Tick the box to switch the stage on, and
-  drag a row to change the order the audio meets the stages. The order is
-  saved.
-- Click a row to show that stage. Every stage page has the same shape:
-  switches along the top, the display under them, and every knob in one row
-  at the foot.
-- Knobs accept typed values as well as dragging.
-- The foot of the tab column holds the live controls: a **REC / PLAY** pair,
-  **BYPASS**, and a **Settings** gear for the profile library.
-
-Right-clicking a DSP button elsewhere in the app (for example on the VFO flag)
-still opens a quick parameter popup without opening either window.
-
-## AetherTX
-
-### Before you start: AetherTX needs a computer microphone
+AetherTX needs a computer microphone. AetherRX has no requirements: it
+processes the receive audio the radio already sends you.
 
 AetherTX processes a microphone connected to **this computer**. A mic plugged
 into the radio bypasses it. The window shows a notice that names the fix
@@ -64,6 +47,26 @@ to open. Receive views stay available. Fixing the path restores the controls.
 DAX/TCI transmit audio (WSJT-X, fldigi and other digital-mode programs) and
 RADE digital voice never pass through AetherTX, so their tones reach the radio
 unshaped.
+
+## Using the AetherTX and AetherRX windows
+
+AetherTX and AetherRX share one layout:
+
+- **The tab column on the left is the chain.** Each stage has a row with an
+  enable checkbox and a drag grip. Tick the box to switch the stage on, and
+  drag a row to change the order the audio meets the stages. The order is
+  saved.
+- Click a row to show that stage. Every stage page has the same shape:
+  switches along the top, the display under them, and every knob in one row
+  at the foot.
+- Knobs accept typed values as well as dragging.
+- The foot of the tab column holds the live controls: a **REC / PLAY** pair,
+  **BYPASS**, and a **Settings** gear for the profile library.
+
+Right-clicking a DSP button elsewhere in the app (for example on the VFO flag)
+still opens a quick parameter popup without opening either window.
+
+## Using AetherTX
 
 ### Signal path
 
@@ -123,7 +126,7 @@ At the foot of the tab column, **MIC** lights when the PC microphone is
 selected and DAX is off, which means the chain really is in the transmit
 path. **TX** lights while you are transmitting on your own slice.
 
-## AetherRX
+## Using AetherRX
 
 AetherRX processes the audio the radio is already sending you, so there is no
 routing to set up. The radio's own AGC, noise blanker and noise reduction run
@@ -151,7 +154,7 @@ the same path as the record and play buttons on the VFO flag.
 
 Right-click **PLAY** for **TX Playback**, which transmits the last client-side
 recording on the active slice. Select it again to stop. Playback is capped at
-the idle timeout set in the recording settings (Radio Setup → Audio), and the
+the idle timeout set in the recording settings (**Settings → Radio Setup... → Audio**), and the
 transmitter is released if anything refuses or the radio disconnects.
 
 ### BYPASS
@@ -176,7 +179,7 @@ What to avoid: heavy compression lifts weak signals and noise along with
 strong ones, which is the radio's AGC job; and high tube drive just adds
 harmonic mud to a noisy band.
 
-## Profiles
+## Using profiles
 
 The **Settings** gear at the foot of each window opens its profile library
 (**AetherTX Settings** or **AetherRX Settings**). A profile is the whole chain:
@@ -196,7 +199,7 @@ Loading a TX profile leaves the receive side alone, and the other way round.
 Individual settings live in AetherSDR's settings database; you can inspect
 them with **Settings → Settings Browser...** (see [[Settings and Backups]]).
 
-## The docked applet
+## Using the docked applet
 
 The **Aetherial Audio** applet in the applet panel (button **TXDSP**) is the
 compact companion to the two windows:
@@ -205,12 +208,12 @@ compact companion to the two windows:
 - The chain strip shows each stage as a box. Single-click a box to switch the
   stage on or off, double-click it to open that stage's editor, and drag it to
   reorder. The delay used to tell a single click from a double click is
-  **Radio Setup → Appearance & Behavior → Single-click delay**.
+  **Settings → Radio Setup... → Appearance & Behavior → Single-click delay**.
 - On the TX side, ⏺ / ▶ drive the same transmit monitor as AetherTX's
   REC / PLAY.
 - Compact tiles for individual stages sit below the strip.
 
-## Stage reference
+## Reference
 
 The ranges below are the knob ranges in the current windows.
 
@@ -423,12 +426,12 @@ Output **Trim** (−12 to +12 dB), **MUTE** and **BOOST**, with a level meter
 and a waveform scope, so you can match the processed receive path against the
 dry one.
 
-## Starting points by mic and voice
+### Starting points by mic and voice
 
 Tune from here; don't just load and transmit. Record yourself with REC/PLAY
 after every change.
 
-### Dynamic broadcast mic (e.g. SM7B), male voice
+#### Dynamic broadcast mic (e.g. SM7B), male voice
 
 | Stage | Setting |
 |---|---|
@@ -440,7 +443,7 @@ after every change.
 | Exciter | Even, low Mix 20 %, high Air 6, high Mix 20 % |
 | Reverb | Off, or Size 30 %, Decay 0.7 s, Damp 70 %, PreDly 15 ms, Mix 6 % |
 
-### Condenser mic, female voice
+#### Condenser mic, female voice
 
 | Stage | Setting |
 |---|---|
@@ -452,7 +455,7 @@ after every change.
 | Exciter | Even, low Mix 15 %, high Mix 10 % |
 | Reverb | Off |
 
-### Contest / DX punch
+#### Contest / DX punch
 
 | Stage | Setting |
 |---|---|
@@ -464,37 +467,71 @@ after every change.
 | Exciter | Odd, high Air 12, high Mix 40 % |
 | Reverb | Off |
 
+## Known issues
+
+- With the default AetherTX chain, transmit output can be well below the radio's rated power, and reaching full PEP needs a high **Trim** ([#2876](https://github.com/aethersdr/AetherSDR/issues/2876)).
+- Turning on **RN2** in AetherTX can sharply reduce your transmit audio level and RF output ([#4859](https://github.com/aethersdr/AetherSDR/issues/4859)).
+- With **Mic source** set to **PC**, transmit audio can be silent after startup until you switch the source to **BAL** and back to **PC** ([#5442](https://github.com/aethersdr/AetherSDR/issues/5442)).
+
 ## Troubleshooting
 
-**"I changed a knob and nothing happened."**
-Check that the stage's checkbox is ticked in the tab column and that BYPASS is
-not lit. On AetherTX, check that **MIC** is lit; if it is not, the chain is not
-in the transmit path (see [Before you start](#before-you-start-aethertx-needs-a-computer-microphone)).
+### You changed a knob and nothing happened
 
-**"AetherTX won't open."**
-The audio path is wrong. The message names the fix: set Microphone source to
-PC on a Flex, or turn on PC Audio on a network-audio radio.
+The stage is switched off, the chain is bypassed, or (on AetherTX) the chain
+is not in the transmit path.
 
-**"The monitor plays silence."**
-REC only captures when the PC microphone is selected and DAX is off.
+1. Check that the stage's checkbox is ticked in the tab column.
+2. Check that **BYPASS** is not lit.
+3. On AetherTX, check that **MIC** is lit. If it is not, fix the audio path as
+   described in [Requirements](#requirements).
 
-**"My audio sounds worse, not better."**
-Press BYPASS and listen. If the dry signal is fine, you are over-processing.
-Start with EQ and gentle compression and add stages one at a time.
+### AetherTX won't open
 
-**"Reordering the chain did nothing audible."**
+The audio path is wrong. The message names the fix.
+
+1. On a FlexRadio, set **Microphone source** to **PC** in the **P/CW** applet.
+2. On a radio that takes its transmit audio over the network, turn on
+   **PC Audio** in the title bar.
+
+### The monitor plays silence
+
+**REC** only captures when the PC microphone is selected and DAX is off.
+
+1. Set **Microphone source** to **PC**.
+2. Switch DAX off.
+3. Check that **MIC** is lit, then press **REC** again.
+
+### Your audio sounds worse, not better
+
+You are probably over-processing.
+
+1. Press **BYPASS** and listen to the dry signal.
+2. If the dry signal is fine, switch stages off.
+3. Start again with EQ and gentle compression, and add stages one at a time,
+   recording with **REC / PLAY** after each change.
+
+### Reordering the chain did nothing audible
+
 Order matters most between dynamics stages. Gate before EQ and gate after EQ
-put the noise floor in different places; compressor before tube compresses the
-dry signal, compressor after tube compresses the saturation harmonics.
+put the noise floor in different places; compressor before tube compresses
+the dry signal, compressor after tube compresses the saturation harmonics.
 
-**"BYPASS didn't restore my previous state."**
+1. Move the gate, compressor or tube relative to each other.
+2. Record with **REC / PLAY** before and after the change, and compare.
+
+### BYPASS didn't restore your previous state
+
 BYPASS restores the stages that were on when you pressed it. A stage you
 switched by hand while bypassed counts as a manual change.
 
-## Further reading
+1. Release **BYPASS**.
+2. Switch the stages you want back on by hand.
+
+## See also
 
 - [[TX Controls]] — the TX, Phone and P/CW applets around the chain.
 - [[RX Controls]] — receive controls, squelch and AGC.
 - [[DSP Noise Mitigation]] — the noise-reduction methods on AetherRX's
   AetherNR tab.
 - [[Audio Settings]] — PC audio devices and recording.
+- [[Settings and Backups]] — where profiles and settings are stored.

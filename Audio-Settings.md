@@ -1,8 +1,64 @@
 # Audio Settings
 
-Audio settings live on the **Audio** page of Radio Setup (**Settings → Radio Setup… → RECEIVE & TRANSMIT → Audio**; on macOS **AetherSDR → Preferences…**). See [[Radio Setup]].
+Audio settings control the radio's own audio outputs, the computer's speaker and microphone (PC Audio), SmartLink audio compression and QSO recording.
 
-## Radio Audio Outputs
+## Setup
+
+Audio settings live on the **Audio** page of Radio Setup:
+
+- **Windows and Linux:** **Settings → Radio Setup... → RECEIVE & TRANSMIT → Audio**
+- **macOS:** **AetherSDR → Preferences...**, then **Audio**
+
+See [[Radio Setup]].
+
+## Choosing PC audio devices
+
+### Input and Output
+
+Choose the computer's microphone (**Input**) and speaker (**Output**) devices. The selection is saved and restored at startup, and you can switch devices while connected.
+
+AetherSDR handles sample-rate conversion itself. The microphone is captured at whatever rate the device offers, processed at 48 kHz, and converted once to the radio's transport rate. The PC microphone is used for transmit when the radio's mic source is **PC** (see [Choosing the mic source](#choosing-the-mic-source)).
+
+### When a device is plugged in or removed
+
+When the operating system adds or removes an audio device, an **Audio Device Detected** dialog offers to switch PC audio to the new device or keep the current one, with a **Don't ask me again** option. It does not appear while your selected device is still available. Turn it on or off with **Prompt on Audio Device Changes** (on by default).
+
+### Audio Boost
+
+**Audio Boost** (Enabled / Disabled, off by default) applies a fixed software gain boost to PC speaker audio, for setups where AGC-controlled audio is quieter than you would like.
+
+### Audio Buffer
+
+**Audio Buffer** sets how much received audio AetherSDR holds before playing it. The default is **100 ms**, adjustable from 50 to 1000 ms. Increase it if audio stutters over a VPN or SmartLink link with a lot of jitter; lower values reduce latency on a clean LAN. The **Audio Health** page in **Tools → Network Diagnostics...** shows the buffer level live. See [[Runtime Monitor]].
+
+## Volume and mute
+
+- **AF slider** (VFO flag or RX applet): the slice's audio level, 0–100.
+- **Mute button:** single-click mutes or unmutes this slice; double-click mutes or unmutes all of your slices. **Radio Setup → Appearance & Behavior → Single-click delay** sets how long AetherSDR waits to tell a single click from a double click (0 makes single clicks instant and turns off the double-click action).
+- Slice mute belongs to the radio, so it is not restored by AetherSDR on reconnect.
+- **Title-bar speaker icon and master slider** always show the path you are actually hearing. With **PC Audio** on, they show and control the computer's mute and level. With PC Audio off, they show the radio's Line Out mute and level, including changes made by another Multi-Flex client.
+- The title-bar headphone controls follow the radio's headphone output, and are dimmed on radios that have none.
+
+## Recording QSOs
+
+The **Recording** group controls QSO recording from the record and play buttons on the VFO flag and in AetherRX/AetherTX.
+
+- Client-side recordings include the CW you send, so a QSO that switches between voice and CW stays in one file.
+- Each recording is a 24 kHz or 48 kHz WAV, depending on the source, and never overwrites an existing file.
+- Client-side recording needs PC Audio. With PC Audio off, AetherSDR refuses with "PC Audio Required for Client-Side Recording" rather than writing an empty file.
+- On radios without a radio-side recorder, **Radio Side** is dimmed with the reason, and the record buttons record on this computer instead.
+
+The settings are listed under [Recording settings](#recording-settings).
+
+## Choosing the mic source
+
+On a FlexRadio the microphone source is chosen in the P/CW applet. The sources are listed under [Mic sources](#mic-sources).
+
+AetherTX (the client-side transmit processing chain) works only on audio from the computer, so it needs **PC** selected. If another source is selected, the Aetherial Audio applet says so and shows how to fix it. See [[Aetherial Audio]].
+
+## Reference
+
+### Radio audio outputs
 
 These control the physical audio outputs on the radio itself, for speakers or headphones plugged into the radio.
 
@@ -14,7 +70,7 @@ These control the physical audio outputs on the radio itself, for speakers or he
 
 On radios without one of these outputs, the matching controls are dimmed with the reason in the tooltip.
 
-## Audio Compression (SmartLink)
+### Audio Compression (SmartLink)
 
 Over SmartLink the radio's audio can be Opus-compressed to save bandwidth.
 
@@ -29,37 +85,15 @@ Over SmartLink the radio's audio can be Opus-compressed to save bandwidth.
 - On a LAN connection the radio may ignore an Opus request and send uncompressed audio anyway.
 - See [[Low Bandwidth Connections]] for when to use it.
 
-## Smooth packet loss
+### Smooth packet loss
 
 **Smooth packet loss (conceal dropped audio packets)** is **on by default**. When a UDP audio packet from the radio is lost, AetherSDR fades the gap to silence (uncompressed audio) or uses Opus's own concealment (Opus audio) instead of splicing the next packet straight in. This removes the high-pitched click you otherwise hear on lossy Wi-Fi, VPN or SmartLink links. Concealment covers up to about 80 ms; a longer gap drops to clean silence.
 
-## Prevent system sleep
+### Prevent system sleep
 
 **Prevent system sleep while connected** (off by default) stops the computer idling into sleep while a radio is connected, so long sessions keep their network and audio streams alive.
 
-## PC Audio Devices
-
-### Input and Output
-
-Choose the computer's microphone (**Input**) and speaker (**Output**) devices. The selection is saved and restored at startup, and you can switch devices while connected.
-
-AetherSDR handles sample-rate conversion itself. The microphone is captured at whatever rate the device offers, processed at 48 kHz, and converted once to the radio's transport rate. The PC microphone is used for transmit when the radio's mic source is **PC** (see [Mic Source Selection](#mic-source-selection)).
-
-### When a device is plugged in or removed
-
-When the operating system adds or removes an audio device, an **Audio Device Detected** dialog offers to switch PC audio to the new device or keep the current one, with a **Don't ask me again** option. It does not appear while your selected device is still available. Turn it on or off with **Prompt on Audio Device Changes** (on by default).
-
-### Audio Boost
-
-**Audio Boost** (Enabled / Disabled, off by default) applies a fixed software gain boost to PC speaker audio, for setups where AGC-controlled audio is quieter than you would like.
-
-### Audio Buffer
-
-**Audio Buffer** sets how much received audio AetherSDR holds before playing it. The default is **100 ms**, adjustable from 50 to 1000 ms. Increase it if audio stutters over a VPN or SmartLink link with a lot of jitter; lower values reduce latency on a clean LAN. The **Audio Health** page in **Tools → Network Diagnostics…** shows the buffer level live — see [[Runtime Monitor]].
-
-## Recording
-
-The **Recording** group controls QSO recording from the record and play buttons on the VFO flag and in AetherRX/AetherTX.
+### Recording settings
 
 | Setting | Meaning |
 |---------|---------|
@@ -68,14 +102,7 @@ The **Recording** group controls QSO recording from the record and play buttons 
 | **Auto-record on TX** | Start recording automatically when you transmit |
 | **Idle timeout** | Stop recording after this many seconds of inactivity (10–3600 s, default 120 s) |
 
-- Client-side recordings include the CW you send, so a QSO that switches between voice and CW stays in one file.
-- Each recording is a 24 kHz or 48 kHz WAV, depending on the source, and never overwrites an existing file.
-- Client-side recording needs PC Audio. With PC Audio off, AetherSDR refuses with "PC Audio Required for Client-Side Recording" rather than writing an empty file.
-- On radios without a radio-side recorder, **Radio Side** is dimmed with the reason, and the record buttons record on this computer instead.
-
-## Mic Source Selection
-
-On a FlexRadio the microphone source is chosen in the P/CW applet:
+### Mic sources
 
 | Source | Description |
 |--------|-------------|
@@ -85,18 +112,52 @@ On a FlexRadio the microphone source is chosen in the P/CW applet:
 | **ACC** | Accessory connector |
 | **PC** | The computer microphone selected above, streamed to the radio |
 
-AetherTX (the client-side transmit processing chain) works only on audio from the computer, so it needs **PC** selected. If another source is selected, the Aetherial Audio applet says so and shows how to fix it — see [[Aetherial Audio]].
+## Known issues
 
-## Volume and mute
+- A saved PC audio device that is missing when AetherSDR starts, such as Bluetooth headphones that connect later, is forgotten at the next device change, so you have to select it again ([#6040](https://github.com/aethersdr/AetherSDR/issues/6040)).
+- On remote links that deliver packets out of order, received audio has short dropouts because late packets are treated as lost ([#6051](https://github.com/aethersdr/AetherSDR/issues/6051)).
+- Client-side recordings can sound noisier than the audio you hear when client-side noise reduction is on ([#6246](https://github.com/aethersdr/AetherSDR/issues/6246)).
 
-- **AF slider** (VFO flag or RX applet) — the slice's audio level, 0–100.
-- **Mute button** — single-click mutes or unmutes this slice; double-click mutes or unmutes all of your slices. **Radio Setup → Appearance & Behavior → Single-click delay** sets how long AetherSDR waits to tell a single click from a double click (0 makes single clicks instant and turns off the double-click action).
-- Slice mute belongs to the radio, so it is not restored by AetherSDR on reconnect.
-- **Title-bar speaker icon and master slider** always show the path you are actually hearing: with **PC Audio** on they show and control the computer's mute and level; with PC Audio off they show the radio's Line Out mute and level, including changes made by another Multi-Flex client.
-- The title-bar headphone controls follow the radio's headphone output, and are dimmed on radios that have none.
+## Troubleshooting
+
+### No audio from the speaker
+
+The panadapter and waterfall run but nothing comes out of the computer's speakers. PC Audio is off, the wrong output device is selected, or something is muted.
+
+1. Check that **PC Audio** is on in the title bar.
+2. Check the **Output** device on the **Audio** page.
+3. Check that the slice is not muted, and that the title-bar speaker and master slider are not muted or at zero.
+4. Turn on the **Audio** log category in **Help → Support & Diagnostics...** and look for device-open errors. See [[Support and Logging]].
+
+More causes are listed in [[Troubleshooting]].
+
+### "PC Audio Required for Client-Side Recording"
+
+**Record Mode** is **Client Side**, which records the computer's audio, but PC Audio is off.
+
+1. Turn **PC Audio** on in the title bar, or
+2. Set **Record Mode** to **Radio Side** on radios that have a radio-side recorder.
+
+### The Aetherial Audio applet says the mic source is not PC
+
+AetherTX processes only audio from the computer, and the radio's mic source is set to MIC, BAL, LINE or ACC.
+
+1. Select **PC** as the mic source in the P/CW applet.
+2. Check that the **Input** device on the **Audio** page is your microphone.
+
+### Audio stutters or clicks on a remote link
+
+The link has jitter or packet loss, and the audio buffer runs dry or packets go missing.
+
+1. Raise **Audio Buffer** a little at a time from its 100 ms default.
+2. Leave **Smooth packet loss** on.
+3. Use Opus compression. See [[Low Bandwidth Connections]].
+4. Watch **Tools → Network Diagnostics... → Audio Health** to see whether the buffer still empties.
 
 ## See also
 
-- [[DAX Virtual Audio]] — audio to and from digital-mode programs
-- [[Aetherial Audio]] — AetherRX and AetherTX processing chains
-- [[Troubleshooting]] — no audio, empty device lists
+- [[Radio Setup]]
+- [[DAX Virtual Audio]]: audio to and from digital-mode programs
+- [[Aetherial Audio]]: AetherRX and AetherTX processing chains
+- [[Low Bandwidth Connections]]
+- [[Troubleshooting]]

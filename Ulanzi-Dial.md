@@ -4,15 +4,17 @@ The Ulanzi Dial is a small desktop controller with a rotary knob, a push on the 
 
 No extra software is needed. The dial does not use the Ulanzi Studio app.
 
-## Turning it on
+## Setup
 
-Open **Radio Setup → Serial & Controllers** and look at the **USB Control Surfaces** group.
+Open **Settings → Radio Setup... → Serial & Controllers** and look at the **USB Control Surfaces** group.
 
 | Setting | Default | What it does |
 |---------|---------|--------------|
 | **Use a Ulanzi Dial when detected** | On | AetherSDR claims a connected dial and uses it. Turn it off to leave the dial's media keys to the operating system. |
 
 The dial is detected before it is claimed, so nothing happens (and no permission prompt appears) until a dial is actually plugged in.
+
+> **Upgrading from an older version:** an install with no saved Ulanzi setting now claims a connected dial automatically. The built-in **MOX** and **TUNE** defaults on the two media-key pills were removed. If you used them, bind them again in the mapper ([#5964](https://github.com/aethersdr/AetherSDR/issues/5964)).
 
 ### macOS: Input Monitoring
 
@@ -28,15 +30,33 @@ If `pkexec` is missing, install polkit, or add your user to the group that owns 
 
 Windows cannot take exclusive control of the dial, so each key press also still reaches the operating system (for example as a media key) as well as AetherSDR.
 
-## Mapping the dial
+## Using the mapper
 
-Open **Settings → Ulanzi Dial Mapping…** ("Ulanzi Dial — Control Mapping"). The dialog shows a picture of the dial with a drop-down "pill" on each physical control, plus:
+Open **Settings → Ulanzi Dial Mapping...** ("Ulanzi Dial — Control Mapping"). The dialog shows a picture of the dial with a drop-down "pill" on each physical control, plus:
 
 - a status line (**Connected — …**, **Disconnected**, or **Turned off in Radio Setup → Serial & Controllers**);
 - a **Last event** readout that names the last key or rotation the dial sent and the action it ran;
 - **Reset to Defaults**.
 
-### Knob rotation — "Tuning:"
+Mappings are saved with your settings and survive a restart; a mapping you clear stays cleared.
+
+### Keys and knob press
+
+Each key pill, and the knob press (**Single tap:**), offers:
+
+- **(unassigned)**;
+- every keyboard-shortcut action, listed as `[Category] Name`: the same list as **Settings → Configure Shortcuts...** (see [[Keyboard Shortcuts]]);
+- MIDI button actions (toggles, triggers and press-and-hold "gate" actions), listed as `[MIDI Category] Name`, in builds with MIDI support.
+
+No default keys the transmitter. MOX, TUNE, PTT and CW keying are only ever bound by you.
+
+### Press-and-hold transmit and CW keying
+
+Keys bound to **PTT (Hold)**, the straight key, either paddle, or a held MIDI action work press-and-hold: press to key, release to un-key. Releases are honoured even when two keys are held together or arrive out of order, and if the dial is unplugged while it is holding the transmitter, everything it was holding is released immediately ([#4611](https://github.com/aethersdr/AetherSDR/issues/4611)).
+
+## Reference
+
+### Knob rotation ("Tuning:")
 
 | Option | What the knob does |
 |--------|--------------------|
@@ -58,13 +78,7 @@ Open **Settings → Ulanzi Dial Mapping…** ("Ulanzi Dial — Control Mapping")
 
 Zoom and other actions the connected radio cannot perform are refused rather than sent.
 
-### Keys and knob press
-
-Each key pill, and the knob press (**Single tap:**), offers:
-
-- **(unassigned)**;
-- every keyboard-shortcut action, listed as `[Category] Name` — the same list as **Settings → Configure Shortcuts…** (see [[Keyboard Shortcuts]]);
-- MIDI button actions (toggles, triggers and press-and-hold "gate" actions), listed as `[MIDI Category] Name`, in builds with MIDI support.
+### Default key actions
 
 | Control | Default action |
 |---------|----------------|
@@ -76,27 +90,45 @@ Each key pill, and the knob press (**Single tap:**), offers:
 | Right Bottom | (unassigned) |
 | Dial Press | Mute Toggle |
 
-No default keys the transmitter. MOX, TUNE, PTT and CW keying are only ever bound by you.
+## Known issues
 
-Mappings are saved with your settings and survive a restart; a mapping you clear stays cleared.
-
-### Press-and-hold transmit and CW keying
-
-Keys bound to **PTT (Hold)**, the straight key, either paddle, or a held MIDI action work press-and-hold: press to key, release to un-key. Releases are honoured even when two keys are held together or arrive out of order, and if the dial is unplugged while it is holding the transmitter, everything it was holding is released immediately (#4611).
-
-> **Upgrading from an older version:** an install with no saved Ulanzi setting now claims a connected dial automatically. The built-in **MOX** and **TUNE** defaults on the two media-key pills were removed — if you used them, bind them again in the mapper (#5964).
+- On macOS, a dial without the Input Monitoring permission shows only **Disconnected**, with no hint that permission is missing ([#5247](https://github.com/aethersdr/AetherSDR/issues/5247)).
+- A Bluetooth-paired Ulanzi D100H stays **Disconnected** on Windows ([#3485](https://github.com/aethersdr/AetherSDR/issues/3485)).
 
 ## Troubleshooting
 
-- **The dial does nothing.** Check that **Use a Ulanzi Dial when detected** is ticked, then open the mapper and turn the knob: the **Last event** line should change.
-- **Linux: "needs permission".** Use **Grant access** (above).
-- **macOS: no response.** Confirm AetherSDR is allowed under **Input Monitoring**.
-- **My trackpad or keyboard misbehaves on macOS.** AetherSDR only claims the dial itself; update to a current release if an older one grabbed other input devices (#5147).
-- Turn on the **Ext Devices** log category (see [[Support and Logging]]) to see dial detection and connection events.
+### The dial does nothing
+
+The dial is turned off in Radio Setup, or AetherSDR has not claimed it.
+
+1. Check that **Use a Ulanzi Dial when detected** is ticked in **Settings → Radio Setup... → Serial & Controllers**.
+2. Open **Settings → Ulanzi Dial Mapping...** and turn the knob: the **Last event** line should change.
+3. Turn on the **Ext Devices** log category (see [[Support and Logging]]) to see dial detection and connection events.
+
+### Linux: the mapper says "needs permission"
+
+Your user cannot open the dial's input device.
+
+1. Click **Grant access** in the mapper.
+2. Approve the administrator prompt.
+3. If `pkexec` is missing, install polkit, or add your user to the group that owns the input device.
+
+### macOS: the dial does not respond
+
+AetherSDR does not have the Input Monitoring permission. macOS applies a new grant only after AetherSDR quits.
+
+1. Open **System Settings → Privacy & Security → Input Monitoring** and allow AetherSDR.
+2. Quit and reopen AetherSDR.
+
+### macOS: the trackpad or keyboard misbehaves
+
+An older release grabbed other input devices as well as the dial ([#5147](https://github.com/aethersdr/AetherSDR/issues/5147)). Current releases claim only the dial.
+
+1. Update to a current release.
 
 ## See also
 
-- [[USB Control Surfaces]] — RC-28, PowerMate, Contour Shuttle, Stream Deck+ and serial keying interfaces
+- [[USB Control Surfaces]]: RC-28, PowerMate, Contour Shuttle, Stream Deck+ and serial keying interfaces
 - [[FlexControl Tuning Knob]]
 - [[MIDI Controller Mapping]]
 - [[Keyboard Shortcuts]]

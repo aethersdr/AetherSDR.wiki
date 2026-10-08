@@ -1,28 +1,30 @@
 # Workspace Canvas
 
-The workspace canvas is an **experimental** alternative to the standard ("Classic") layout. With it on, panadapters and applets become freely placed, resizable, layered items on a canvas, and the canvas can span several windows. Named workspaces remember which applets are open as well as where they sit, and a workspace can follow a radio profile.
+> **Status:** Experimental · **Applies to:** All radios
 
-The canvas is **off by default**. If you never turn it on, the Classic layout is unchanged and no canvas settings are written.
+The workspace canvas is an alternative to the standard ("Classic") layout. With it on, panadapters and applets become freely placed, resizable, layered items on a canvas, and the canvas can span several windows. Named workspaces remember which applets are open as well as where they sit, and a workspace can follow a radio profile.
 
-> **Experimental.** Work remaining before the label comes off: dragging items live between canvas windows, and more on-air time compared with the Classic layout.
+The canvas is **off by default**. If you never turn it on, the Classic layout is unchanged and no canvas settings are written. Work remaining before the experimental label comes off: dragging items live between canvas windows, and more on-air time compared with the Classic layout.
 
-## Turning it on
+## Setup
 
 **View → Workspace Canvas ▸**
 
 | Item | What it does |
 |------|-------------|
-| **Enabled** | Turns the canvas on or off. The choice is remembered. If the canvas can't start, the status bar shows "Workspace canvas unavailable: <reason>". |
+| **Enabled** | Turns the canvas on or off. The choice is remembered. If the canvas can't start, the status bar shows "Workspace canvas unavailable: `<reason>`". |
 | **Edit Layout** | Switches between the two postures (below). Only available while the canvas is on, and not remembered across restarts. |
 | **Workspaces ▸** | The workspace switcher and workspace actions. |
 | **Canvas Windows ▸** | Extra canvas windows. |
 
-## Locked and edit postures
+## Using the canvas
+
+### Locked and edit postures
 
 - **Locked** (the default) is for operating. Items stay put and every control works normally.
 - **Edit** is for arranging. Turn it on with **View → Workspace Canvas → Edit Layout**, or **Edit layout** at the top of the canvas right-click menu.
 
-## Placing items
+### Placing items
 
 In edit posture:
 
@@ -32,23 +34,7 @@ In edit posture:
 
 Positions are stored as fractions of the canvas, so a layout made on a 3840 × 1600 screen comes back in proportion on 1920 × 1080.
 
-## The canvas right-click menu
-
-Right-click an empty part of the canvas:
-
-| Item | When | What it does |
-|------|------|-------------|
-| **Edit layout** | Always | Toggles edit posture. |
-| **Workspace ▸** | More than one workspace | Switch workspace. |
-| **Add widget ▸** | Always | Every applet, grouped by category. Applets already on the canvas are shown checked. Applets for hardware that isn't detected (tuner, amplifiers, Antenna Genius, ShackSwitch, Demo Noise) are greyed rather than hidden. |
-| **Snap to grid** | Edit | Turns the 96 × 54 grid on or off. |
-| **Undo last placement** | Edit | Undoes the most recent placement. |
-| **Tidy layout** | Edit | Tidies up the current arrangement. |
-| **Reset layout to Classic** | Edit | Puts the canvas back to the Classic arrangement. |
-
-Right-click an item in edit posture for **Move to ▸** (another canvas window), **Return to panel**, **Bring to front**, **Send to back** (panadapters only offer Send to back) and **Hide band stack**.
-
-## Named workspaces
+### Named workspaces
 
 **View → Workspace Canvas → Workspaces ▸** lists your workspaces with a check mark on the active one. Switching restores both which applets are open and where everything sits.
 
@@ -64,9 +50,7 @@ Right-click an item in edit posture for **Move to ▸** (another canvas window),
 
 With the canvas off, the submenu just says "Enable the canvas to create workspaces".
 
-**Import pop-outs onto canvas** is also the in-app way to recover from a floating-panadapter layout that won't restore properly.
-
-## Canvas windows
+### Canvas windows
 
 **View → Workspace Canvas → Canvas Windows ▸** adds more top-level canvases, for example one per monitor.
 
@@ -75,13 +59,64 @@ With the canvas off, the submenu just says "Enable the canvas to create workspac
 - **Remove ▸** deletes a canvas window after confirmation; its items move back to the main canvas.
 - To move an item to another window, use **Move to ▸** on the item. Dragging an item from one window to another is not supported yet.
 
-## Minimal Mode and the applet panel
+### Minimal Mode and the applet panel
 
 - Entering **Minimal Mode** (Ctrl+Shift+M) while the canvas is on pauses the canvas, with the notice "Workspace canvas will resume after leaving minimal mode". Leaving Minimal Mode brings the canvas back with its arrangement intact.
 - **Ctrl+Shift+S** (pop out the applet panel) does nothing while the canvas is on, because the canvas owns the applets.
 
-## Compatibility
+## Reference
+
+### The canvas right-click menu
+
+Right-click an empty part of the canvas:
+
+| Item | When | What it does |
+|------|------|-------------|
+| **Edit layout** | Always | Toggles edit posture. |
+| **Workspace ▸** | More than one workspace | Switch workspace. |
+| **Add widget ▸** | Always | Every applet, grouped by category. Applets already on the canvas are shown checked. Applets for hardware that isn't detected (tuner, amplifiers, Antenna Genius, ShackSwitch, Demo Noise) are greyed rather than hidden. |
+| **Snap to grid** | Edit | Turns the 96 × 54 grid on or off. |
+| **Undo last placement** | Edit | Undoes the most recent placement. |
+| **Tidy layout** | Edit | Tidies up the current arrangement. |
+| **Reset layout to Classic** | Edit | Puts the canvas back to the Classic arrangement. |
+
+Right-click an item in edit posture for **Move to ▸** (another canvas window), **Return to panel**, **Bring to front**, **Send to back** (panadapters only offer Send to back) and **Hide band stack**.
+
+### Compatibility
 
 A workspace file written by a newer AetherSDR release is refused rather than overwritten, so trying an older build won't damage a newer layout.
 
-See also [[Panadapter Controls]] and [[Menu Reference]].
+## Troubleshooting
+
+### Floating panadapters don't come back where they were
+
+A layout with floating panadapters did not restore properly.
+
+1. Turn on **View → Workspace Canvas → Enabled**.
+2. Choose **View → Workspace Canvas → Workspaces → Import pop-outs onto canvas**. Every floating applet window and floating panadapter is docked onto the canvas.
+
+### Items won't move or resize
+
+The canvas is in locked posture.
+
+1. Turn on **View → Workspace Canvas → Edit Layout**, or choose **Edit layout** from the canvas right-click menu.
+2. Arrange the items, then turn Edit Layout off again to operate.
+
+### The canvas vanished after entering Minimal Mode
+
+Minimal Mode pauses the canvas.
+
+1. Press **Ctrl+Shift+M** to leave Minimal Mode. The canvas comes back with its arrangement intact.
+
+### Ctrl+Shift+S does nothing
+
+The canvas owns the applets while it is on, so the applet panel can't be popped out.
+
+1. Move the applet where you want it on the canvas, or turn off **View → Workspace Canvas → Enabled** to go back to the Classic applet panel.
+
+## See also
+
+- [[Panadapter Controls]]
+- [[Menu Reference]]
+- [[Profile Management]]
+- [[Keyboard Shortcuts]]

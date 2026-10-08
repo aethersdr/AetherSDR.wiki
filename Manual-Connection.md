@@ -2,14 +2,14 @@
 
 Connect to a radio by its IP address when automatic discovery cannot reach it, such as across a VPN or a routed network.
 
-## When to Use
+Use **Connect by IP** for:
 
-- Radio on a different VLAN or subnet
-- Radio behind a VPN, including a FLEX-8000/Aurora on your tailnet (see [[Tailscale Remote Access]])
+- A radio on a different VLAN or subnet
+- A radio behind a VPN, including a FLEX-8000/Aurora on your tailnet (see [[Tailscale Remote Access]])
 - Remote access via a public IP with port forwarding (without SmartLink)
 - A networked Icom, which is always reached this way (see [[Networked Icom]])
 
-## Opening Connect by IP
+## Setup
 
 1. Open the **Connect to Radio** window: **File → Connect to Radio...**, or the **+** button beside the title bar's radio tabs → **Connect manually…**.
 2. Choose the **Connect by IP** card ("Best for VPN or routed station access when you already know the radio IP").
@@ -23,7 +23,9 @@ The **Radio IP address** group starts with two rows:
 
 **RTL-SDR (USB)** appears only in builds that include the RTL-SDR backend. Choosing **Icom (network)** or **ANAN-G2** adds that family's own rows; see [[Networked Icom]] and [[ANAN-G2]]. For every family's status, see [[Supported Radios]].
 
-## How to Connect (FlexRadio)
+## Using Connect by IP
+
+### Connecting to a FlexRadio
 
 1. Set **Radio type:** to **FlexRadio**.
 2. Enter the radio's IP address in **Radio IP:**.
@@ -32,7 +34,7 @@ The **Radio IP address** group starts with two rows:
 
 If your VPN creates more than one active network adapter, open **Advanced: choose the VPN source path** and pick the **Source path:**. Most users can leave this on Auto.
 
-## Port Forwarding (FlexRadio Remote Access)
+### Port forwarding (FlexRadio remote access)
 
 For FlexRadio remote access without SmartLink, forward these ports on your router:
 - **TCP 4992** → radio's LAN IP (command channel)
@@ -42,15 +44,17 @@ Then enter your public IP in **Radio IP:**.
 
 For a networked Icom behind NAT, see the **Icom ports:** row on [[Networked Icom]].
 
-## Slower Links
+### Slower links
 
 **Use low bandwidth mode** and **Enable adaptive frame-rate throttle** are in the same window, under "Connection options for slower links". See [[Low Bandwidth Connections]].
 
-## Auto-Reconnect
+### Auto-reconnect
 
 Connect by IP remembers the radio type you chose and the addresses you have used. With **Connect to last radio on start up** checked, AetherSDR reconnects to the last radio on the next launch. If startup auto-connect gives up, the Connect to Radio window opens again.
 
-## vs SmartLink
+## Reference
+
+### Connect by IP compared with SmartLink
 
 This comparison applies to FlexRadio. Other radio families do not use SmartLink.
 
@@ -63,3 +67,34 @@ This comparison applies to FlexRadio. Other radio families do not use SmartLink.
 | FlexRadio account | Not required | Required (SmartSDR+) |
 
 See [[SmartLink Setup]].
+
+## Troubleshooting
+
+### The probe fails
+
+AetherSDR could not reach the radio on TCP 4992. The panel shows the reason.
+
+1. Check that **Radio type:** matches the radio; only that family is probed.
+2. Click **Network Diagnostics** beside the button to check the path.
+3. For access from outside your network, check that TCP 4992 and UDP 4991 are forwarded to the radio's LAN IP.
+
+### The connection fails over a VPN with several network adapters
+
+AetherSDR may be using the wrong adapter to reach the radio.
+
+1. Open **Advanced: choose the VPN source path**.
+2. Pick the VPN's adapter in **Source path:** and connect again.
+
+### Audio works over a VPN, but the spectrum and waterfall stay empty
+
+Spectrum and waterfall packets are larger than the tunnel allows, so they are dropped while the smaller audio packets get through.
+
+1. Lower **Network MTU**; see [[Low Bandwidth Connections]].
+
+## See also
+
+- [[Tailscale Remote Access]]
+- [[SmartLink Setup]]
+- [[Low Bandwidth Connections]]
+- [[First Connection]]
+- [[Supported Radios]]

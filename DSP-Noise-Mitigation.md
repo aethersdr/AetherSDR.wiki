@@ -1,35 +1,12 @@
 # DSP Noise Mitigation
 
+> **Status:** Supported · **Applies to:** All radios (radio-side filters: FlexRadio)
+
 AetherSDR gives you two layers of noise mitigation. The **radio-side** filters run inside your FlexRadio. The **client-side** methods run on your computer after the audio arrives: AetherSDR has seven of them — **NR2** (spectral), **RN2** (RNNoise), **NR4** (libspecbleach), **NNR** (WDSP Neural Noise Reduction), **DFNR** (DeepFilterNet3), **BNR** (NVIDIA Maxine, on a local GPU) and **MNR** (macOS). Every client-side method denoises the left and right channels independently, so pans and diversity reception survive it.
 
 The in-app guide **Help → Understanding Noise Cancellation...** covers the same ground for newcomers.
 
-## Quick Reference
-
-| Feature | Full Name | Target Noise | Runs On |
-|---------|-----------|-------------|---------|
-| **NB** | Noise Blanker | Impulse noise (ignition, switching) | All radios |
-| **NR** | Noise Reduction | General broadband noise | All radios |
-| **NR2** | Spectral Noise Reduction | Steady noise, weak signals | Client (CPU) |
-| **RN2** | Neural Noise Suppression (RNNoise) | Complex/varying noise, zero setup | Client (CPU) |
-| **NR4** | SpecBleach Spectral Denoiser | Stubborn broadband noise | Client (CPU) |
-| **NNR** | WDSP Neural Noise Reduction | HF band noise (trained on off-air recordings) | Client (CPU) |
-| **DFNR** | DeepFilterNet3 AI | Best all-around AI denoising | Client (CPU) |
-| **BNR** | NVIDIA Maxine background noise removal | All noise types (large-scale AI) | Client (NVIDIA GPU, Linux/Windows) |
-| **MNR** | Apple MMSE-Wiener | Steady background noise | Client (CPU, macOS only) |
-| **ANF** | Auto Notch Filter | Single persistent tone | All radios |
-| **NRL** | Noise Reduction Leaky | Random band noise, background hiss | All radios |
-| **NRS** | Noise Reduction Speech | Background noise during voice | BigBend + Aurora |
-| **RNN** | Recurrent Neural Network | Complex/varying noise (AI-based) | BigBend + Aurora |
-| **NRF** | Noise Reduction Filter | Steady broadband noise | BigBend + Aurora |
-| **ANFL** | Adaptive Notch Filter (Leaky) | Steady tones, power-line hum | All radios |
-| **ANFT** | Adaptive Notch Filter (FFT) | Multiple narrowband tones (up to 5) | All radios |
-| **APF** | Audio Peaking Filter | CW signal enhancement | All radios (CW mode only) |
-| **WNB** | Wideband Noise Blanker | Wideband impulse noise | All radios |
-
-"All radios", "BigBend" and "Aurora" in this table refer to FlexRadio models.
-
-## Radio-Side Filters (FPGA)
+## Using the radio-side filters (FPGA)
 
 These run on the radio's FPGA — zero CPU cost to your PC. All use preset, optimized parameters with no user adjustments required — just toggle on/off. We did, however, add "amount" sliders in the DSP slide bar menu if you're feeling adventurous.
 
@@ -92,7 +69,7 @@ Narrow bandpass filter centered on the CW pitch frequency. Enhances CW signals b
 ### WNB — Wideband Noise Blanker
 Wideband impulse noise blanker. Controlled via the ANT sub-menu on the left sidebar. Has an adjustable level (0-100) and appears as a "WNB" indicator on the FFT display when active. WNB belongs to the radio: AetherSDR uses whatever state the radio reports on connect and does not replay a saved state of its own.
 
-## Client-Side Methods
+## Using the client-side methods
 
 > **Important:** the seven client-side methods process audio **on your PC**, not on the radio. They only affect audio played through your computer's speakers or headphones. If you listen through the radio's physical outputs (line out, headphone jack or front speaker), you will **not** hear client-side processing — only the radio's built-in filters (NR, NRS, NRL, RNN and so on) apply there. To benefit from client-side processing, switch to PC audio.
 
@@ -183,7 +160,7 @@ DFNR uses Hendrik Schröter's DeepFilterNet3 model, designed for real-time speec
 ### BNR — NVIDIA Maxine Background Noise Removal
 **Purpose:** Large-scale AI noise removal on your local NVIDIA GPU.
 
-BNR runs the NVIDIA Maxine Audio Effects denoiser **in-process** on an NVIDIA RTX / GeForce GPU (Turing or newer) under **Linux or Windows** — no Docker, no container. The NVIDIA runtime (about 1 GB) downloads once on first use, and a one-time NVIDIA license dialog appears the first time you enable it.
+BNR runs the NVIDIA Maxine Audio Effects denoiser **in-process** on an NVIDIA GeForce RTX 40-series or later GPU under **Linux or Windows** — no Docker, no container. The NVIDIA runtime (about 1 GB) downloads once on first use, and a one-time NVIDIA license dialog appears the first time you enable it.
 
 **Settings:** **Intensity** 0–100 (0 is passthrough).
 
@@ -198,7 +175,7 @@ MNR tracks steady background noise with smoothed minimum statistics and applies 
 
 On non-macOS builds MNR is disabled with an explanatory tooltip.
 
-## Usage Guidelines
+## Choosing a method
 
 - Only enable a filter when its target noise type is present
 - Some filters can be used together, but excessive stacking may change audio tone or introduce artifacts
@@ -217,7 +194,34 @@ On non-macOS builds MNR is disabled with an explanatory tooltip.
   - **APF** → CW signal peaking (CW mode only)
 - If you stack radio-side NR with a client method, keep the radio-side level light and let the client method do the heavy lifting.
 
-## Mode-Dependent Availability
+## Reference
+
+### Quick reference
+
+| Feature | Full Name | Target Noise | Runs On |
+|---------|-----------|-------------|---------|
+| **NB** | Noise Blanker | Impulse noise (ignition, switching) | All radios |
+| **NR** | Noise Reduction | General broadband noise | All radios |
+| **NR2** | Spectral Noise Reduction | Steady noise, weak signals | Client (CPU) |
+| **RN2** | Neural Noise Suppression (RNNoise) | Complex/varying noise, zero setup | Client (CPU) |
+| **NR4** | SpecBleach Spectral Denoiser | Stubborn broadband noise | Client (CPU) |
+| **NNR** | WDSP Neural Noise Reduction | HF band noise (trained on off-air recordings) | Client (CPU) |
+| **DFNR** | DeepFilterNet3 AI | Best all-around AI denoising | Client (CPU) |
+| **BNR** | NVIDIA Maxine background noise removal | All noise types (large-scale AI) | Client (NVIDIA GPU, Linux/Windows) |
+| **MNR** | Apple MMSE-Wiener | Steady background noise | Client (CPU, macOS only) |
+| **ANF** | Auto Notch Filter | Single persistent tone | All radios |
+| **NRL** | Noise Reduction Leaky | Random band noise, background hiss | All radios |
+| **NRS** | Noise Reduction Speech | Background noise during voice | BigBend + Aurora |
+| **RNN** | Recurrent Neural Network | Complex/varying noise (AI-based) | BigBend + Aurora |
+| **NRF** | Noise Reduction Filter | Steady broadband noise | BigBend + Aurora |
+| **ANFL** | Adaptive Notch Filter (Leaky) | Steady tones, power-line hum | All radios |
+| **ANFT** | Adaptive Notch Filter (FFT) | Multiple narrowband tones (up to 5) | All radios |
+| **APF** | Audio Peaking Filter | CW signal enhancement | All radios (CW mode only) |
+| **WNB** | Wideband Noise Blanker | Wideband impulse noise | All radios |
+
+"All radios", "BigBend" and "Aurora" in this table refer to FlexRadio models.
+
+### Mode-dependent availability
 
 The seven client-side methods are voice-only: they switch themselves off in CW, CWL, RTTY and DIGU/DIGL. The radio-side filters shown in each mode are:
 
@@ -229,7 +233,49 @@ The seven client-side methods are voice-only: they switch themselves off in CW, 
 | **DIGU/DIGL** | NR, NB, NRL, NRS, RNN, NRF | ANF, ANFL, ANFT |
 | **FM/NFM** | Hidden (OPT tab replaces DSP) | All |
 
+## Known issues
+
+- NR2 can sound scratchy or produce clicks and artefacts on voice ([#632](https://github.com/aethersdr/AetherSDR/issues/632)).
+- NNR's **Premium** model makes receive audio choppy and broken up; the **Standard** model does not ([#5989](https://github.com/aethersdr/AetherSDR/issues/5989)).
+- DFNR can switch itself back on in every profile after you turn it off and save the profile ([#4018](https://github.com/aethersdr/AetherSDR/issues/4018)).
+- The client-side methods stay on in the digital-voice and data modes DSTR, FDV, FDVU and DRM, where they can corrupt the decoder's input ([#5701](https://github.com/aethersdr/AetherSDR/issues/5701)).
+
+## Troubleshooting
+
+### Client-side noise reduction makes no difference
+
+You are listening through the radio's own outputs (line out, headphone jack or front speaker). Client-side methods only process audio played on your computer.
+
+1. Switch to PC audio.
+2. If you must listen on the radio's outputs, use the radio-side filters (NR, NRS, NRL, RNN and so on) instead.
+
+### A client-side method turns itself off, or its button is unavailable
+
+The client-side methods are voice-only and switch off in CW, CWL, RTTY and DIGU/DIGL. A method can also be disabled because your computer or build doesn't support it; its tooltip says why.
+
+1. Switch back to a voice mode to make the methods available again.
+2. In CW, use the radio's NR and ANF instead.
+3. If the method is disabled in a voice mode, hover over it in the AetherNR method row and read the tooltip. For BNR see [[BNR GPU Noise Removal]]; NR4 needs a build with `libspecbleach`; MNR is macOS only.
+
+### NNR sounds worse than no noise reduction
+
+The AGC is riding the noise floor. NNR runs after the AGC, and an AGC on the noise floor moves the level faster than NNR's level tracker can follow.
+
+1. Raise the AGC threshold (AGC-T) as far above the noise floor as is practical.
+2. Lower NNR's **Strength** if the result still sounds unnatural.
+
+### Audio sounds watery or changes tone
+
+Too many filters are stacked, or a filter is on with no matching noise present.
+
+1. Turn off filters whose target noise isn't present (see [Choosing a method](#choosing-a-method)).
+2. If you stack radio-side NR with a client method, keep the radio-side level light.
+3. Use **BYPASS** in AetherRX to compare processed and unprocessed audio.
+
 ## See also
 
-- [[NR2 Noise Reduction]] · [[BNR GPU Noise Removal]] · [[Aetherial Audio]] · [[RX Controls]]
+- [[NR2 Noise Reduction]]
+- [[BNR GPU Noise Removal]]
+- [[Aetherial Audio]]
+- [[RX Controls]]
 - [[Copy Assist]] transcribes the audio after client noise reduction, so cleaner audio also means a cleaner transcript.

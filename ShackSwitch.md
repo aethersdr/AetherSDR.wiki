@@ -7,7 +7,7 @@ one-click antenna switching.
 
 ## Setup
 
-1. Open `Settings → Radio Setup…` → **Peripherals**.
+1. Open **Settings → Radio Setup... → Peripherals**.
 2. Click **Add → ShackSwitch** and enter the device's IP address. Control
    always uses port 9007.
 3. Click **Connect**. The **SS** applet appears in the applet panel
@@ -22,7 +22,7 @@ ShackSwitch shares the Antenna Genius connection and its credential slot, so
 one of the two is connected at a time. See [[Peripherals]] for access codes
 and removal.
 
-## ShackSwitch applet
+## Using the ShackSwitch applet
 
 | Area | What it shows |
 |---|---|
@@ -47,7 +47,7 @@ If both inputs land on the same antenna:
   blinks the B button on the antenna B wanted, until you move B yourself.
 - Without one, the B button blinks amber on the shared antenna as a warning.
 
-## Settings
+## Reference
 
 | Key | Description |
 |---|---|
@@ -56,18 +56,29 @@ If both inputs land on the same antenna:
 | `SS_DummyLoadAnt` | Antenna chosen as the dummy load (−1 = none) |
 | `Peripherals.shackswitch.AutoConnect` | **Connect automatically** toggle |
 
+These live in `AetherSDR.db`; see [[Settings and Backups]].
+
 ## Troubleshooting
 
-**The applet doesn't appear**
-- Check the ShackSwitch row in `Radio Setup → Peripherals`. `● OFFLINE` with
-  **Connect automatically** off means it waits for **Connect**.
-- Confirm the address in the device's web UI, and that this PC can reach port
-  9007 on it.
+### The applet doesn't appear
 
-**Buttons greyed out**
-- The applet enables buttons only after a successful connection. Check the
-  Peripherals status word.
+The ShackSwitch is not connected.
 
-See also: [[Green Heron Everyware]] for the Everyware switch,
-[[USB Cable Management]] for radio-side BCD/Bit cables that switch accessories
-by band.
+1. Check the ShackSwitch row in **Settings → Radio Setup... → Peripherals**.
+   `● OFFLINE` with **Connect automatically** off means it waits for
+   **Connect**.
+2. Confirm the address in the device's web UI, and that this PC can reach port
+   9007 on it.
+
+### Buttons are greyed out
+
+The applet enables its buttons only after a successful connection.
+
+1. Check the status word on the Peripherals page.
+2. Click **Connect** if it reads `● OFFLINE`.
+
+## See also
+
+- [[Peripherals]]
+- [[Green Heron Everyware]] for the Everyware switch
+- [[USB Cable Management]] for radio-side BCD/Bit cables that switch accessories by band

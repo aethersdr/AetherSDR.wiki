@@ -139,7 +139,7 @@ The main window has one 52 px title bar. From left to right:
 | **Radio tabs** | One tab per known radio (LAN, SmartLink or routed). See below. |
 | **EXPERIMENTAL** badge | Shown when the connected radio family's support is experimental. |
 | **multiFLEX** | Appears when other clients share the radio; hover lists them, click opens the dashboard. |
-| **TX <station>** | Red badge when another client is transmitting. |
+| **TX** *station* | Red badge when another client is transmitting. |
 | **Transmit timer** | Elapsed key-down time (below). |
 | **PC Audio** | Routes receive audio and PC-mic transmit through this computer. Hover shows the input and output devices. |
 | **Speaker + master slider** | Mute and level for the audio path you are hearing (below). |
@@ -189,4 +189,40 @@ In **Minimal Mode** the bar shrinks to the active radio tab and status badges; t
 - a **build details** card (Qt version, compile date, and the spectrum renderer in use). The text is selectable, so you can paste it into a bug report;
 - a **Contributor Logbook ↗** button that opens [contributors.aethersdr.com](https://contributors.aethersdr.com/#all-time).
 
-Drag anywhere in the window to move it. **Esc** or **Ctrl+W** (Cmd+W) closes it, and choosing About again raises the open window. Its animations stop when the operating system asks for reduced motion. (The old in-app "community credits" animation has been removed.)
+Drag anywhere in the window to move it. **Esc** or **Ctrl+W** (Cmd+W) closes it, and choosing About again raises the open window. Its animations stop when the operating system asks for reduced motion.
+
+## Known issues
+
+- On Windows 10 with **Frameless Window** on, the **☰** menu and the panadapter's right-click menu flash and close straight away, and click-to-tune does nothing ([#6272](https://github.com/aethersdr/AetherSDR/issues/6272)).
+- On Windows 10, a thin white strip shows along the left, right and bottom edges of the main window ([#6266](https://github.com/aethersdr/AetherSDR/issues/6266)).
+- **View → Pan Follows VFO** has no visible effect for most tuning; it does not keep the slice centred the way Center Lock does ([#5622](https://github.com/aethersdr/AetherSDR/issues/5622)).
+
+## Troubleshooting
+
+### A menu item is dimmed
+
+The item needs a connected radio, or a feature your radio or build does not have.
+
+1. Hover over the item to read the reason.
+2. If it says no radio is connected, connect with **File → Connect to Radio...** and open the menu again.
+
+### The ☰ menu or the window frame misbehaves
+
+Your window manager or compositor does not get on with AetherSDR's own frame.
+
+1. Turn off **View → Frameless Window** (Ctrl+Shift+F). The main window goes back to the operating system's title bar and borders.
+2. If the ☰ menu itself won't stay open, press **Ctrl+Shift+F** instead of using the menu.
+
+### The window is a narrow strip with no panadapters
+
+Minimal Mode is on.
+
+1. Press **Ctrl+Shift+M**, or click the title bar's maximize button, to leave Minimal Mode.
+
+## See also
+
+- [[Keyboard Shortcuts]]
+- [[Radio Setup]]
+- [[Panadapter Controls]]
+- [[Workspace Canvas]]
+- [[Support and Logging]]

@@ -2,9 +2,13 @@
 
 The PSK Reporter map shows who is hearing your signal, and who you are hearing, using live reports from [PSK Reporter](https://pskreporter.info/). Reports are drawn on an OpenStreetMap world map or a 3D globe, coloured by mode, with optional great-circle paths, a day/night terminator, NASA night lights and weather radar. The same window also has a one-shot **WSPR beacon**.
 
-Open it from **Tools → PSK Reporter…**
+## Setup
 
-## Reports
+Open the map from **Tools → PSK Reporter…** Type your callsign in **Call:** to see who is hearing you and who you are hearing.
+
+## Using the map
+
+### Choosing reports
 
 The **Reports** group at the top of the left sidebar chooses what is shown:
 
@@ -24,7 +28,7 @@ Reports arrive from PSK Reporter's live feed, backed up by periodic polling, and
 
 When a band-conditions forecast is available, a **Band conditions** group appears below Reports.
 
-## Moving around the map
+### Moving around the map
 
 - **Drag** to pan. The flat map wraps continuously across the date line, so you can keep panning east or west; markers and paths repeat in every copy of the world.
 - **Mouse wheel or trackpad scroll** zooms; equal steps in and out return to the same scale.
@@ -32,7 +36,7 @@ When a band-conditions forecast is available, a **Band conditions** group appear
 
 The **Map** group has **Dark map** (a dark-tinted basemap) and **Map brightness**.
 
-## City lights
+### City lights
 
 **City lights** overlays NASA's VIIRS night-lights image (a historical 2016 composite, not live data) on the map or globe. With **Day/night** on, the lights fade in between sunset and the end of civil twilight; with Day/night off they are shown worldwide.
 
@@ -44,7 +48,7 @@ The **Map** group has **Dark map** (a dark-tinted basemap) and **Map brightness*
 
 Some light sources are not cities. A status line at the bottom of the map reports loading and retries.
 
-## Weather
+### Weather
 
 Tick **Weather overlay** to show precipitation on the map or globe. It is off by default and needs no account or API key. The **Weather precipitation** group chooses the sources:
 
@@ -61,7 +65,7 @@ LibreWXR is the primary source. Each regional backup has its own checkbox and is
 - **Intensity legend** shows the colour scale, with **Position at top** to move it.
 - **Sources & licenses** explains each source and its terms.
 
-### Playback
+#### Playback
 
 Press the play button to loop through past observations.
 
@@ -74,7 +78,7 @@ Radar can be delayed or missing. **This overlay is not a substitute for official
 
 If a weather or NASA server fails, AetherSDR backs off (60 seconds, then longer) and honours the server's `Retry-After`, so a busy map does not hammer a public service.
 
-## WSPR beacon
+## Using the WSPR beacon
 
 The **WSPR beacon** group sends a single WSPR transmission.
 
@@ -91,10 +95,33 @@ The **WSPR beacon** group sends a single WSPR transmission.
 
 The beacon refuses to start when RADE is active, the radio cannot transmit, the transmitter is already in use, there is no TX slice or the TX slice is locked. It unkeys if the audio stream is lost, you close the window or you press Cancel.
 
-## Settings
+## Reference
+
+### Saved settings
 
 All map choices (callsign, filters, layers, weather sources, playback history and speed, light settings, beacon fields) are saved with the PSK Reporter preferences and restored next time.
 
-Developer notes: [weather radar](https://github.com/aethersdr/AetherSDR/blob/main/docs/psk-reporter-weather-radar.md), [regional radar and LibreWXR](https://github.com/aethersdr/AetherSDR/blob/main/docs/weather-radar-regions.md), [city lights](https://github.com/aethersdr/AetherSDR/blob/main/docs/psk-reporter-city-lights.md), [provider retries](https://github.com/aethersdr/AetherSDR/blob/main/docs/map-provider-retries.md).
+## Troubleshooting
 
-See also: [[SpotHub]], [[WSJT-X Integration]], [[AetherClock and GPS]].
+### The WSPR beacon won't start
+
+The beacon refuses to start when RADE is active, the radio cannot transmit, the transmitter is already in use, there is no TX slice or the TX slice is locked.
+
+1. Turn RADE off if it is active.
+2. Make sure a slice holds TX and is not locked.
+3. Wait until nothing else is transmitting, then press **Transmit once** again.
+
+### The weather overlay is missing or out of date
+
+Radar can be delayed or missing, and a failing server is retried with a growing delay.
+
+1. Check the status line at the bottom of the map for loading and retry messages.
+2. To use a regional radar feed directly, tick its backup source and turn **Global primary · LibreWXR** off.
+
+## See also
+
+- [[SpotHub]]
+- [[WSJT-X Integration]]
+- [[AetherClock and GPS]]
+- [PSK Reporter](https://pskreporter.info/)
+- Developer notes: [weather radar](https://github.com/aethersdr/AetherSDR/blob/main/docs/psk-reporter-weather-radar.md), [regional radar and LibreWXR](https://github.com/aethersdr/AetherSDR/blob/main/docs/weather-radar-regions.md), [city lights](https://github.com/aethersdr/AetherSDR/blob/main/docs/psk-reporter-city-lights.md), [provider retries](https://github.com/aethersdr/AetherSDR/blob/main/docs/map-provider-retries.md)

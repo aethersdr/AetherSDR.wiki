@@ -10,16 +10,57 @@ Open it from **Tools → Memory...**
 For quick recall while operating, the panadapter's overlay **Memory** button
 opens a browse panel (see [Memory browse panel](#memory-browse-panel)).
 
-## The dialog
+## Using memory channels
 
-### Search + Profile filter
+### Finding a memory
 
 - **Search** — type a memory name and press Enter to jump to that entry; the
   table filters as you type
 - **Profile** — show "All Memories" or only the memories of one global
   profile
 
-### The table
+### Quick interactions
+
+- **Double-click any row** — tunes the active slice to that memory
+- **Shift-click** a range — selects multiple rows
+- **Ctrl-click** (Command-click on macOS) rows — adds/removes rows from the
+  selection
+- **Edit in place** — click a selected cell (or press F2) to edit it; Tab
+  moves between fields
+- **Recall restores the whole setup** — mode, filter and slice settings, not
+  just the frequency
+
+### Importing and exporting
+
+**Import...** detects the file format automatically:
+
+- **SmartSDR CSV** (the format **Export...** writes)
+- **CHIRP-next generic CSV** — import only
+
+The result reads "Imported N … (format)". Export always writes SmartSDR CSV.
+
+To move a whole radio database (memories along with profiles) between
+SmartSDR and AetherSDR, use **Profiles → Import/Export Profiles...**; see
+[[Profile Management]].
+
+### Memory browse panel
+
+The **Memory** button in the panadapter's overlay menu opens a compact list
+(Frequency, Name) for recall without the full dialog. Its **Add Memory**
+button always stores the **active** slice.
+
+When SpotHub's **Memories** toggle is on, every memory also appears as a
+marker on the panadapter at its frequency. See [[SpotHub]].
+
+### Memory profiles
+
+On a FlexRadio, memories are grouped by global profile. Use the **Profile**
+filter to see one profile's memories; manage the profiles themselves in
+**Profiles → Profile Manager...** (see [[Profile Management]]).
+
+## Reference
+
+### Table columns
 
 Sortable columns:
 
@@ -40,7 +81,7 @@ Sortable columns:
 | RTTY Mark, RTTY Shift | RTTY settings |
 | DIGL Offset, DIGU Offset | Digital-mode offsets |
 
-### Buttons (bottom row)
+### Buttons
 
 | Button | Action |
 |---|---|
@@ -53,40 +94,7 @@ Sortable columns:
 
 The selection count is shown beside the buttons.
 
-### Importing and exporting
-
-**Import...** detects the file format automatically:
-
-- **SmartSDR CSV** (the format **Export...** writes)
-- **CHIRP-next generic CSV** — import only
-
-The result reads "Imported N … (format)". Export always writes SmartSDR CSV.
-
-To move a whole radio database (memories along with profiles) between
-SmartSDR and AetherSDR, use **Profiles → Import/Export Profiles...**; see
-[[Profile Management]].
-
-## Quick interactions
-
-- **Double-click any row** — tunes the active slice to that memory
-- **Shift-click** a range — selects multiple rows
-- **Ctrl-click** (Command-click on macOS) rows — adds/removes rows from the
-  selection
-- **Edit in place** — click a selected cell (or press F2) to edit it; Tab
-  moves between fields
-- **Recall restores the whole setup** — mode, filter and slice settings, not
-  just the frequency
-
-## Memory browse panel
-
-The **Memory** button in the panadapter's overlay menu opens a compact list
-(Frequency, Name) for recall without the full dialog. Its **Add Memory**
-button always stores the **active** slice.
-
-When SpotHub's **Memories** toggle is on, every memory also appears as a
-marker on the panadapter at its frequency. See [[SpotHub]].
-
-## Where memories live
+### Where memories live
 
 - **FlexRadio:** memories live on the **radio**. They persist across power
   cycles and every client connected to the radio sees them.
@@ -99,12 +107,31 @@ marker on the panadapter at its frequency. See [[SpotHub]].
   memory group first). Where the radio's memories are read-only, Add, Import
   and in-place editing are disabled with the reason in the tooltip.
 
-## Memory profiles
+## Troubleshooting
 
-On a FlexRadio, memories are grouped by global profile. Use the **Profile**
-filter to see one profile's memories; manage the profiles themselves in
-**Profiles → Profile Manager...** (see [[Profile Management]]).
+### Some memories are missing from the list
+
+The **Profile** filter is showing one profile's memories, or the search box is filtering the table.
+
+1. Set **Profile** to "All Memories".
+2. Clear the **Search** box.
+
+### Add, Import and editing are greyed out on my Icom
+
+The radio's memories are read-only.
+
+1. Hover over the greyed control; the tooltip gives the reason.
+2. Where the dialog has a **Sync Memories** button, use it to read the radio's channels into the list, then recall them as usual.
+
+### Memories don't appear as markers on the panadapter
+
+The markers come from SpotHub.
+
+1. Open **Settings → SpotHub...** and turn on the **Memories** toggle. See [[SpotHub]].
 
 ## See also
 
-- [[Net Scheduler]] — reminders for recurring nets, with one-click tuning.
+- [[Net Scheduler]] (reminders for recurring nets, with one-click tuning)
+- [[Profile Management]]
+- [[SpotHub]]
+- [[Networked Icom]]

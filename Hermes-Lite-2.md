@@ -1,10 +1,24 @@
 # Hermes-Lite 2
 
+> **Status:** Experimental · **Applies to:** Hermes-Lite 2
+
 AetherSDR can operate a **Hermes-Lite 2** (HL2) over openHPSDR Protocol 1. Support is **experimental**: the radio receives and transmits, but FlexRadio remains AetherSDR's supported target (see [[Supported Radios]]). An **EXPERIMENTAL** badge shows in the title bar while an HL2 is connected.
 
 The HL2 has no on-board DSP, so AetherSDR does the demodulation, filtering, AGC, noise blanking and transmit modulation on your computer, using WDSP.
 
-## Connecting
+## Where to go next
+
+- [[Before You Transmit]] and [[TX Controls]]: SSB voice, CW, TUNE and data.
+- [[Aetherial Audio]]: the transmit EQ, PROC and ALC that act on the HL2.
+- [[TCI Server]] and [[WSJT-X Integration]]: FT8, WSPR and other data modes.
+- [[CAT Control]]: rigctl control, including RF gain.
+- [[CW Decoder]], [[RTTY Operation]] and [[AetherModem Packet Radio]].
+- [[TNF (Tracking Notch Filters)]] and [[DSP Noise Mitigation]].
+- [[Memory Channels]]: stored on this computer.
+
+## Setup
+
+### Connecting
 
 The HL2 is found automatically on your LAN: open **File → Connect to Radio...** → **On This Network**, select it and click **Connect Selected Radio**.
 
@@ -15,7 +29,7 @@ Across a VPN or another subnet, use **Connect by IP** with **Radio type:** set t
 - The very first connect on a computer spends a while planning its DSP filters; the app stays responsive while it does. The result is saved, so later connects are quick.
 - The status bar shows the gateware version.
 
-## Board Variant and Hardware: HL2 Hardware
+### Board variant and hardware: HL2 Hardware
 
 **Settings → Radio Setup... → HL2 Hardware** describes the physical radio. It appears while an HL2 is connected, and the settings are stored against that radio.
 
@@ -28,7 +42,7 @@ Across a VPN or another subnet, use **Connect by IP** with **Radio type:** set t
 
 The HL2 IO board's amplifier control follows the band.
 
-## Frequency Calibration
+### Frequency calibration
 
 **Settings → Radio Setup... → Calibration** corrects the HL2's crystal. It appears only on radios that cannot calibrate themselves.
 
@@ -55,6 +69,12 @@ One value corrects every band, receive and transmit. It is stored per radio (by 
 - The dBm scale is derived from the LNA setting (full scale is +3 dBm at 0 dB LNA). It is not a calibrated measurement.
 - **Auto RF gain** adjusts the LNA from the measured wideband headroom, in 6 dB steps, across the full range. If it cannot arm, the reason appears on the checkbox and in a notice.
 - CAT `L RF` / `l RF` (rigctl) drive the panadapter RF gain across the same range; 0.5 is +18 dB.
+
+> **Upgrading from an older version:**
+> - A band you have not visited comes up at **+20 dB** LNA on every profile. A profile that carried a stuck lower value comes up hotter (26 dB in the reported case) on unvisited bands. Visited bands keep their gain.
+> - At the default +20 dB LNA, a given squelch level gates **32 dB higher** than before. Where Auto squelch is not available, a slice in Auto drops to Manual at its manual level.
+> - Selecting **DIGU** or **DIGL** now turns AGC off on that receiver. A DIGU/DIGL band-stack bookmark saved earlier can still restore its saved AGC mode.
+> - A profile that ticked **Auto RF gain** (always refused before) now arms on its first connect, and runs in 6 dB steps.
 
 ## Receive
 
@@ -85,7 +105,7 @@ The panadapter SQL line and **Auto** squelch use the HL2's own scale.
 
 RIT and XIT work per receiver, ±9999 Hz. When transmit passes to another receiver, that receiver's XIT applies.
 
-### Notches and Noise Blanker
+### Notches and noise blanker
 
 - **Manual notches:** right-click the panadapter → **Add TNF at X MHz**. Drag a notch sideways to move it and up or down to change its width; right-click it to remove it. Notches keep tracking as you tune. See [[TNF (Tracking Notch Filters)]].
 - **NB** runs WDSP's impulse blanker on the raw IQ, ahead of the demodulator. It is held during transmit.
@@ -103,7 +123,7 @@ RIT and XIT work per receiver, ±9999 Hz. When transmit passes to another receiv
 - **Modes that refuse to transmit:** AM, SAM, DSB, FM, NFM, WBFM and DRM refuse MOX and TUNE, because the HL2 modulator is SSB only. A mode the HL2 cannot demodulate is refused everywhere.
 - **TX drive and LNA gain** are remembered per band.
 
-## Also Working
+## Other Features
 
 - CW, RTTY and AetherClock decoders, and the QSO recorder.
 - AX.25 packet with AetherModem (APRS, KISS TNC, terminal and mailbox).
@@ -111,17 +131,70 @@ RIT and XIT work per receiver, ±9999 Hz. When transmit passes to another receiv
 - **Tools → Radio Health...** shows link, temperature, supply, PA current, gateware and the transmit voice chain.
 - Connection health in the title bar, status bar and network statistics.
 
-## What It Cannot Do
+## Reference
+
+### Not available on the HL2
 
 - DAX, SmartLink or Multi-Flex.
 - The status-bar **CWX**, **DVK** and **FDX** toggles are hidden: the HL2 has no radio-side CW text keyer, voice keyer or full duplex.
 - FM repeater duplex and CTCSS encode.
 - Controls the HL2 cannot honour are dimmed with their reason, or refuse with a notice.
 
-> **Upgrading from an older version:**
-> - A band you have not visited comes up at **+20 dB** LNA on every profile. A profile that carried a stuck lower value comes up hotter (26 dB in the reported case) on unvisited bands. Visited bands keep their gain.
-> - At the default +20 dB LNA, a given squelch level gates **32 dB higher** than before. Where Auto squelch is not available, a slice in Auto drops to Manual at its manual level.
-> - Selecting **DIGU** or **DIGL** now turns AGC off on that receiver. A DIGU/DIGL band-stack bookmark saved earlier can still restore its saved AGC mode.
-> - A profile that ticked **Auto RF gain** (always refused before) now arms on its first connect, and runs in 6 dB steps.
+## Known issues
 
-Background for developers: [`docs/HERMES.md`](https://github.com/aethersdr/AetherSDR/blob/main/docs/HERMES.md) (bring-up field notes) and [`docs/architecture/hl2-frequency-calibration.md`](https://github.com/aethersdr/AetherSDR/blob/main/docs/architecture/hl2-frequency-calibration.md).
+- Receivers B, C and D do not come back after you restart AetherSDR; only receiver A reconnects ([#5777](https://github.com/aethersdr/AetherSDR/issues/5777)).
+- Graphic EQ band values are lost when you restart AetherSDR ([#5611](https://github.com/aethersdr/AetherSDR/issues/5611)).
+- Keying with the HL2's hardware PTT jack does not show as transmit in AetherSDR, and does not carry host audio ([#5998](https://github.com/aethersdr/AetherSDR/issues/5998)).
+- **TX Delay** and the other fields under **Settings → Radio Setup... → Transmit → Timings** do not hold a value and are not applied to the HL2 ([#5370](https://github.com/aethersdr/AetherSDR/issues/5370)).
+- Each over starts with about 100 ms of keyed silence before your audio is transmitted ([#6052](https://github.com/aethersdr/AetherSDR/issues/6052)).
+- Changing CW break-in or its delay shows a "nothing was sent to the radio" notice, although both settings take effect ([#6153](https://github.com/aethersdr/AetherSDR/issues/6153)).
+
+## Troubleshooting
+
+### The first connect takes a long time
+
+On a computer's first connect, AetherSDR plans the HL2's DSP filters.
+
+1. Wait for it to finish; the app stays responsive meanwhile.
+2. Later connects reuse the saved result and are quick.
+
+### Span buttons are dimmed on a panadapter
+
+The receivers share one sample rate, and only one pane controls it.
+
+1. Change the span from the pane that holds the TX slice (or, if none does, the first docked pane).
+2. If the span will not go above 96 kHz, untick **Use low bandwidth mode** in the Connect to Radio window and reconnect.
+
+### Data-mode audio is too quiet
+
+**DIGU** and **DIGL** turn AGC off on that receiver, so the fixed AGC-off gain sets the level.
+
+1. Raise the **AGC-T** slider on that receiver (4–64 dB, 10 dB by default).
+
+### MOX or TUNE is refused
+
+The HL2 modulator is SSB only, so AM, SAM, DSB, FM, NFM, WBFM and DRM refuse to transmit.
+
+1. Switch the slice to USB, LSB, CW or a data mode before keying.
+
+### The Calibration controls are disabled
+
+**External 10 MHz reference at CL1** is on, which zeroes and disables the manual calibration.
+
+1. Open **Settings → Radio Setup... → HL2 Hardware**.
+2. Untick **External 10 MHz reference at CL1** if you want to calibrate the crystal instead.
+
+### Moving the RF power slider changes nothing
+
+The HL2 has 16 drive steps, so several slider positions fall on the same step.
+
+1. Keep moving the slider; the next step adds about 1.25 dB.
+
+## See also
+
+- [[Supported Radios]]
+- [[Manual Connection]]
+- [[Low Bandwidth Connections]]
+- [[Before You Transmit]]
+- [`docs/HERMES.md`](https://github.com/aethersdr/AetherSDR/blob/main/docs/HERMES.md): bring-up field notes for developers
+- [`docs/architecture/hl2-frequency-calibration.md`](https://github.com/aethersdr/AetherSDR/blob/main/docs/architecture/hl2-frequency-calibration.md)

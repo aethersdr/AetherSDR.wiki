@@ -2,17 +2,17 @@
 
 Most operators should use the pre-built downloads on [[Installation]]. Build from source if you want to test a branch, develop AetherSDR, or package it for a distribution.
 
-The authoritative instructions are in the repository and are kept current with every change:
+The authoritative instructions are in the repository and are kept current with every change. This page is a summary:
 
-- [README — Building from Source](https://github.com/aethersdr/AetherSDR#building-from-source) — dependency lines and the quick build
-- [docs/BUILDING.md](https://github.com/aethersdr/AetherSDR/blob/main/docs/BUILDING.md) — Windows 11 and macOS step-by-step, what each dependency enables, distro notes, GPU rendering and Wayland
-- [BUILD-OPTIONS.md](https://github.com/aethersdr/AetherSDR/blob/main/BUILD-OPTIONS.md) — every compile-time switch, its default and its prerequisites
+- [README: Building from Source](https://github.com/aethersdr/AetherSDR#building-from-source): dependency lines and the quick build
+- [docs/BUILDING.md](https://github.com/aethersdr/AetherSDR/blob/main/docs/BUILDING.md): Windows 11 and macOS step-by-step, what each dependency enables, distro notes, GPU rendering and Wayland
+- [BUILD-OPTIONS.md](https://github.com/aethersdr/AetherSDR/blob/main/BUILD-OPTIONS.md): every compile-time switch, its default and its prerequisites
 
-This page is a summary.
+## Requirements
 
-## Qt 6.12 is required
+### Qt 6.12
 
-Every source build needs **Qt 6.12** — the same Qt every release is built with. Few distributions package it yet, so the repository provides a script that installs exactly the release Qt plus qtkeychain into a per-user cache that CMake finds on its own:
+Every source build needs **Qt 6.12**, the same Qt every release is built with. Few distributions package it yet, so the repository provides a script that installs exactly the release Qt plus qtkeychain into a per-user cache that CMake finds on its own:
 
 - Linux and macOS: `scripts/setup/setup-qt.sh`
 - Windows: `scripts\setup\setup-qt.ps1`
@@ -21,15 +21,21 @@ The script checks your machine before downloading (about 2 GB): glibc 2.34+ on x
 
 Machines the release Qt cannot support cannot build AetherSDR from source: Linux below those glibc versions, CPU architectures Qt publishes no binaries for, and Macs below macOS 14.5 (Xcode 16 needs 14.5).
 
-## Dependencies
+### Dependencies
 
-Everything except Qt and qtkeychain comes from the system. Copy the current line for your distribution from the [README](https://github.com/aethersdr/AetherSDR#dependencies) — it covers Arch / CachyOS / Manjaro, Debian / Ubuntu / Linux Mint, Fedora and macOS (Homebrew), and includes FFTW, RTL-SDR, PortAudio, hidapi, PipeWire and the X11/xcb libraries Qt's binaries need.
+Everything except Qt and qtkeychain comes from the system. Copy the current line for your distribution from the [README](https://github.com/aethersdr/AetherSDR#dependencies). It covers Arch / CachyOS / Manjaro, Debian / Ubuntu / Linux Mint, Fedora and macOS (Homebrew), and includes FFTW, RTL-SDR, PortAudio, hidapi, PipeWire and the X11/xcb libraries Qt's binaries need.
 
 Optional libraries enable optional features; the build succeeds without them and the corresponding feature is left out. [docs/BUILDING.md](https://github.com/aethersdr/AetherSDR/blob/main/docs/BUILDING.md#what-each-dependency-enables) has the dependency-to-feature table.
 
-On macOS, do not also install Homebrew's `qt` — two Qt installations visible to CMake at once break the build.
+On macOS, do not also install Homebrew's `qt`. Two Qt installations visible to CMake at once break the build.
 
-## Build (Linux and macOS)
+### Windows toolchain
+
+You need Visual Studio 2022 **17.14 or newer** with the C++ workload, CMake 3.25+, Ninja, Git and Python 3.
+
+## Setup
+
+### Build on Linux and macOS
 
 ```bash
 git clone https://github.com/aethersdr/AetherSDR.git
@@ -40,11 +46,9 @@ cmake --build build -j$(nproc)
 ./build/AetherSDR
 ```
 
-An existing build directory remembers the Qt it first found. After installing Qt, reconfigure with `cmake --fresh -B build`.
+### Build on Windows 11
 
-## Build (Windows 11)
-
-You need Visual Studio 2022 **17.14 or newer** with the C++ workload, CMake 3.25+, Ninja, Git and Python 3. From an MSVC developer prompt:
+From an MSVC developer prompt:
 
 ```bat
 powershell -File scripts\setup\setup-qt.ps1
@@ -55,7 +59,27 @@ cmake --build build --target AetherSDR
 
 See [docs/BUILDING.md § Windows 11](https://github.com/aethersdr/AetherSDR/blob/main/docs/BUILDING.md#windows-11) for the full sequence, including the optional dependency scripts.
 
-## Build options
+### Install (optional, Linux)
+
+```bash
+sudo cmake --install build
+```
+
+This installs the binary, a desktop entry and the icon.
+
+## Developing AetherSDR
+
+AetherSDR is C++20 and Qt 6. Key source directories:
+
+- `src/core/`: protocol, audio, networking and the radio backends
+- `src/models/`: radio, slice, meter and transmit models
+- `src/gui/`: widgets, applets and dialogs
+
+Start with [AGENTS.md](https://github.com/aethersdr/AetherSDR/blob/main/AGENTS.md), the canonical project guide, and [docs/DEVELOPER-GUIDE.md](https://github.com/aethersdr/AetherSDR/blob/main/docs/DEVELOPER-GUIDE.md) for architecture and conventions. See [[Contributing Guide]] before opening a pull request.
+
+## Reference
+
+### Build options
 
 [BUILD-OPTIONS.md](https://github.com/aethersdr/AetherSDR/blob/main/BUILD-OPTIONS.md) lists every switch and is checked against the build files, so it stays accurate. A few you may want:
 
@@ -72,22 +96,34 @@ See [docs/BUILDING.md § Windows 11](https://github.com/aethersdr/AetherSDR/blob
 
 Builds honour `SOURCE_DATE_EPOCH` for reproducible output.
 
-## Install (optional, Linux)
+## Troubleshooting
 
-```bash
-sudo cmake --install build
-```
+### The build still uses an old Qt after you installed Qt 6.12
 
-This installs the binary, a desktop entry and the icon.
+An existing build directory remembers the Qt it first found.
 
-> **Known issue:** `cmake --install` currently strips the path to the pinned Qt 6.12, so an installed binary can load an older system Qt instead and fail to start (#6167). Run `./build/AetherSDR` from the build tree until this is fixed.
+1. Reconfigure from scratch: `cmake --fresh -B build`.
+2. Build again.
 
-## Development
+### `setup-qt.sh` stops because `python3 -m venv` does not work
 
-AetherSDR is C++20 and Qt 6. Key source directories:
+Debian, Ubuntu and Raspberry Pi OS ship Python without the `venv` module.
 
-- `src/core/` — protocol, audio, networking and the radio backends
-- `src/models/` — radio, slice, meter and transmit models
-- `src/gui/` — widgets, applets and dialogs
+1. Run `sudo apt install python3-venv`.
+2. Run `scripts/setup/setup-qt.sh` again.
 
-Start with [AGENTS.md](https://github.com/aethersdr/AetherSDR/blob/main/AGENTS.md) — the canonical project guide — and [docs/DEVELOPER-GUIDE.md](https://github.com/aethersdr/AetherSDR/blob/main/docs/DEVELOPER-GUIDE.md) for architecture and conventions. See [[Contributing Guide]] before opening a pull request.
+### The macOS build fails with two Qt installations
+
+Homebrew's `qt` is installed alongside the Qt from `setup-qt.sh`, and CMake sees both.
+
+1. Remove Homebrew's Qt: `brew uninstall qt`.
+2. Reconfigure with `cmake --fresh -B build` and build again.
+
+## See also
+
+- [[Installation]]
+- [[Contributing Guide]]
+- [[AI-Assisted Development]]
+- [[GPU Rendering]]
+- [docs/BUILDING.md](https://github.com/aethersdr/AetherSDR/blob/main/docs/BUILDING.md)
+- [BUILD-OPTIONS.md](https://github.com/aethersdr/AetherSDR/blob/main/BUILD-OPTIONS.md)

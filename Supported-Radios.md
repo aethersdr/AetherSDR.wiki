@@ -2,6 +2,12 @@
 
 AetherSDR is a client for **FlexRadio** transceivers, and FlexRadio is the supported target. It also drives several other radio families through a vendor-neutral backend layer. Those families are newer, and each is labelled with its status below.
 
+## Where to go next
+
+- **FlexRadio:** [[FlexRadio]], then [[First Connection]] and [[Your First Session]].
+- **Another radio family:** [[Hermes-Lite 2]], [[Networked Icom]], [[ANAN-G2]], [[RTL-SDR]] or [[KiwiSDR and Web-888]].
+- **No radio:** [[Demo Mode]].
+
 ## FlexRadio (supported)
 
 Works with any FlexRadio transceiver, including:
@@ -30,7 +36,17 @@ None of the other families is a supported family yet. The IC-7300MK2 over its bu
 
 While a Hermes-Lite 2, an ANAN-G2 or an Icom other than the IC-7300MK2 is connected, an **EXPERIMENTAL** badge shows in the title bar, and an "Experimental radio support" notice appears when you connect. Tick "Don't show again" in the notice to stop it for that family.
 
-## What Works Where
+## Setup
+
+How you reach each family from the **Connect to Radio** window (**File → Connect to Radio...**):
+
+- **On This Network** lists FlexRadio, Hermes-Lite 2 and ANAN-G2 radios on your LAN, RTL-SDR dongles on USB, and the demo.
+- **Connect by IP** has a **Radio type:** list (FlexRadio, Hermes-Lite 2, ANAN-G2, Icom (network), RTL-SDR (USB)). A networked Icom is always reached this way. See [[Manual Connection]].
+- **KiwiSDR and Web-888** receivers are configured under **Tools → Configure KiwiSDR...** and chosen as a slice's RX antenna.
+
+## Reference
+
+### What works where
 
 This table lists only what has been confirmed for each family. A **?** means not yet confirmed for that family, not that it is known to work or fail.
 
@@ -53,7 +69,7 @@ Notes:
 - **Icom panadapters:** the IC-9700, IC-7610 and IC-785x offer one panadapter, the single scope stream AetherSDR implements.
 - **Memory channels:** a FlexRadio keeps its memories. Every other family uses one shared bank stored on this computer. On an Icom whose model supports it, the radio's own memories can be read into that bank; the IC-9700's radio memories are read-only. See [[Memory Channels]].
 
-## Controls on Non-Flex Radios
+### Controls on non-Flex radios
 
 On a Hermes-Lite 2, ANAN-G2, RTL-SDR or Icom, every control does one of three things:
 
@@ -65,12 +81,15 @@ FlexRadio-only surfaces, such as the Profile Manager, DAX, SmartLink and the ATU
 
 Radio Setup gains a page for some families: **Calibration** and **HL2 Hardware** (Hermes-Lite 2), **RTL Receiver** (RTL-SDR) and **Droop Correction** (ANAN-G2).
 
-## Connecting to Each Family
-
-- **On This Network** in the Connect to Radio window lists FlexRadio, Hermes-Lite 2 and ANAN-G2 radios on your LAN, RTL-SDR dongles on USB, and the demo.
-- **Connect by IP** has a **Radio type:** list (FlexRadio, Hermes-Lite 2, ANAN-G2, Icom (network), RTL-SDR (USB)). A networked Icom is always reached this way. See [[Manual Connection]].
-- **KiwiSDR and Web-888** receivers are configured under **Tools → Configure KiwiSDR...** and chosen as a slice's RX antenna.
-
-## Peripherals
+### Peripherals
 
 Supported external devices include the 4O3A/FlexRadio PGXL power amplifier and TGXL tuner, plus ACOM S-series, SPE Expert and VK3AMP amplifiers. See [[Peripherals]] and [[Amplifiers]].
+
+## See also
+
+- [[FlexRadio]]
+- [[First Connection]]
+- [[Manual Connection]]
+- [[Demo Mode]]
+- [[Peripherals]]
+- [README: Supported Hardware](https://github.com/aethersdr/AetherSDR#supported-hardware)

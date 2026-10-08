@@ -1,5 +1,7 @@
 # D-STAR (ThumbDV)
 
+> **Status:** Supported · **Applies to:** FlexRadio
+
 AetherSDR can operate D-STAR digital voice on a FlexRadio using a **ThumbDV** or **DV3000U** AMBE vocoder plugged into **your computer**. A small bundled helper, `aether-dv-waveform`, registers a **DSTR** mode with the radio, does the D-STAR framing on the PC, and uses the ThumbDV for voice encode and decode. The ThumbDV stays on the computer running AetherSDR; it does not go into the radio.
 
 *D-STAR is a registered trademark of Icom Inc. AetherSDR is not affiliated with or endorsed by Icom Inc.*
@@ -14,7 +16,7 @@ AetherSDR can operate D-STAR digital voice on a FlexRadio using a **ThumbDV** or
   - **Windows:** the ThumbDV appears as a `COMn` port. The helper opens it exclusively, so close any other program using it. The installer adds the helper's firewall rule.
   - **macOS:** the ThumbDV appears as `/dev/cu.usbserial-*`.
 
-## Setting up
+## Setup
 
 Open **Tools → Waveforms...** and find the **D-STAR** card under **Local Digital Voice**.
 
@@ -29,7 +31,7 @@ Open **Tools → Waveforms...** and find the **D-STAR** card under **Local Digit
 - **MYCALL** defaults to the radio's callsign. It must be 3–8 letters and digits, containing at least one of each. Suffix, routing and message fields are checked before the helper starts, so a malformed header is never transmitted.
 - The default route is **CQCQCQ / DIRECT / DIRECT** (URCALL / RPT1 / RPT2).
 
-## Operating
+## Using D-STAR
 
 ### Choose DSTR on a slice
 
@@ -67,17 +69,46 @@ The footer shows the **MODEM** state, the **ROUTE** and recent **ACTIVITY**.
 
 DSTR is available as a mode shortcut and as a MIDI mode action. While the D-STAR helper is not running, **Mode Up / Mode Down** on MIDI controllers skip over DSTR instead of stopping on it.
 
+## Known issues
+
+- Received D-STAR audio is silent or stops after a short time, and transmissions are not recognised as D-STAR by the far station ([#4277](https://github.com/aethersdr/AetherSDR/issues/4277)).
+- A DV3000U ThumbDV is not detected on macOS ([#5780](https://github.com/aethersdr/AetherSDR/issues/5780)).
+
 ## Troubleshooting
 
-| Symptom | What to check |
-|---|---|
-| No D-STAR card or tab, no DSTR mode | The build has no helper, or the connected radio has no waveform support. |
-| The service will not start | You are connected over SmartLink (not supported), or MYCALL is missing or invalid. |
-| The ThumbDV is "in use" | Another program has the serial port open. Close it. |
-| Access denied on Linux | Install the udev rule and replug the ThumbDV, or add yourself to `dialout` / `uucp` and log in again. |
+### No D-STAR card or tab, and no DSTR mode
+
+The build has no `aether-dv-waveform` helper, or the connected radio has no waveform support.
+
+1. Use a build that includes the helper.
+2. Connect to a FlexRadio with waveform support, directly on your network.
+
+### The D-STAR service will not start
+
+You are connected over SmartLink, which the helper does not support, or MYCALL is missing or invalid.
+
+1. Connect to the radio directly on your network instead of through SmartLink.
+2. Check **MYCALL**: 3–8 letters and digits, with at least one of each.
+
+### The ThumbDV is "in use"
+
+Another program has the serial port open. The helper opens it exclusively.
+
+1. Close the other program using the port.
+2. Start the D-STAR service again.
+
+### Access denied to the ThumbDV on Linux
+
+Your user has no permission on the serial device.
+
+1. Install the official package, which adds the udev rule `70-aethersdr-thumbdv.rules`.
+2. Unplug and replug the ThumbDV.
+3. On systems without systemd-logind, add yourself to `dialout` or `uucp`, then log out and back in.
 
 ## See also
 
-- Design and protocol notes: [docs/architecture/digital-voice-thumbdv-waveform.md](https://github.com/aethersdr/AetherSDR/blob/main/docs/architecture/digital-voice-thumbdv-waveform.md)
 - [[AetherModem Packet Radio]]
 - [[MIDI Controller Mapping]]
+- [[SmartLink Setup]]
+- [[FlexRadio]]
+- Design and protocol notes: [docs/architecture/digital-voice-thumbdv-waveform.md](https://github.com/aethersdr/AetherSDR/blob/main/docs/architecture/digital-voice-thumbdv-waveform.md)

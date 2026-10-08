@@ -1,11 +1,15 @@
 # Split Operation
 
+> **Status:** Supported · **Applies to:** FlexRadio
+
 Split operation means listening on one frequency and transmitting on another,
 the usual way to work a DX station or a pile-up. AetherSDR does it with two
 slices: your receive slice and a transmit slice beside it on the same
 panadapter.
 
-## Starting and ending a split
+## Using split
+
+### Starting and ending a split
 
 1. On the slice you are listening with, click **SPLIT** on its VFO flag.
 2. AetherSDR makes that slice the **receive** slice and creates a **transmit**
@@ -24,19 +28,19 @@ layout so they never cover each other. The SPLIT/SWAP badges follow each
 slice's actual role, so a diversity child slice is never mistaken for a split
 partner (see [[Diversity and ESC]]).
 
-## The badge menu
+### The badge menu
 
 **Right-click either badge** (SPLIT or SWAP) for the controls that go with
 split operation.
 
-### Split Up 1 / 5 / 10 kHz
+#### Split Up 1 / 5 / 10 kHz
 
 Moves the transmit slice that far above the receive slice. The receive
 frequency stays where it is. With no split running, the same choice starts one
 at that offset. **Split Up 1 kHz**, **Split Up 5 kHz** and **Split Up
 10 kHz** are also keyboard shortcut actions (see [[Keyboard Shortcuts]]).
 
-### Monitor TX
+#### Monitor TX
 
 Chooses what the **Monitor TX (Hold)** key does while you hold it:
 
@@ -49,12 +53,11 @@ Chooses what the **Monitor TX (Hold)** key does while you hold it:
 Releasing the key puts both mutes back as they were. **Monitor TX (Hold)** is
 **not bound by default**: set a key in **Settings → Configure Shortcuts...**
 (and tick **Settings → Keyboard Shortcuts**, since operating shortcuts are off
-by default),
-or put it on a FlexControl, RC-28 or HID controller, where it toggles instead
+by default), or put it on a FlexControl, RC-28 or HID controller, where it toggles instead
 of holding. The menu shows the current binding, or "Not bound — set a key in
 Keyboard Shortcuts".
 
-### Split QSY Option
+#### Split QSY Option
 
 **Split QSY Option ▸ Close split on QSY** (off by default) closes a split that
 AetherSDR created when something outside AetherSDR moves the receive slice
@@ -74,12 +77,12 @@ old split goes away instead of transmitting on a stale frequency.
 - Closing removes the transmit slice and returns TX to Slice A. It does not
   wait for you to finish transmitting.
 
-### Forget remembered audio
+#### Forget remembered audio
 
 Clears the remembered audio arrangement (below). The menu also shows a summary
 of what is remembered, for example "TX unmuted, TX left, TX 40 %, RX right".
 
-## Remembered audio
+### Remembered audio
 
 The transmit slice starts muted. If you change that (unmute it, set its level,
 pan it to one ear and the receive slice to the other), the next split you start
@@ -96,7 +99,7 @@ comes back the same way, and keeps doing so until you change it.
 - Splits started by a logging program or another client over CAT, Hamlib or
   TCI are left alone.
 
-## Split from logging and digital-mode software
+### Split from logging and digital-mode software
 
 - Split is reported **per CAT client**. Several WSJT-X instances, each on its
   own CAT port, can all use **Split Operation: Fake It** at once. See
@@ -104,7 +107,7 @@ comes back the same way, and keeps doing so until you change it.
 - Over TCI, a client's explicit split request still selects the transmit
   slice, so satellite and cross-band split work. See [[TCI Server]].
 
-## Controllers
+### Controllers
 
 FlexControl, AetherControl and other controller buttons can run **Split
 Active Slice** and **Monitor TX Frequency** actions. See
@@ -113,8 +116,44 @@ Active Slice** and **Monitor TX Frequency** actions. See
 On radios that cannot do split, split controls and controller bindings refuse
 with a notice instead of silently doing nothing.
 
+## Known issues
+
+- After closing a split and switching to another slice on a different band, clicking that band's panadapter can retune Slice A instead of the slice you are on ([#2102](https://github.com/aethersdr/AetherSDR/issues/2102)).
+
+## Troubleshooting
+
+### Clicking SPLIT shows a notice and nothing happens
+
+The connected radio can't do split, so AetherSDR refuses rather than doing nothing silently.
+
+1. Use split on a FlexRadio (or in Demo mode). Other radio families don't offer it.
+
+### The split closed on its own after my logger changed frequency
+
+**Close split on QSY** is on, and something outside AetherSDR moved Slice A by more than the threshold.
+
+1. Right-click the **SPLIT** or **SWAP** badge and open **Split QSY Option**.
+2. Untick **Close split on QSY**, or raise **QSY change threshold to close split** in the same submenu.
+
+### The Monitor TX key does nothing
+
+**Monitor TX (Hold)** is not bound by default, and operating shortcuts are off by default.
+
+1. Open **Settings → Configure Shortcuts...** and bind a key to **Monitor TX (Hold)**.
+2. Turn on **Settings → Keyboard Shortcuts**.
+
+### A new split's transmit slice starts unmuted or panned to one side
+
+AetherSDR remembered how you set up the transmit slice's audio last time.
+
+1. Right-click the **SPLIT** or **SWAP** badge and choose **Forget remembered audio**.
+2. Or mute the transmit slice yourself before ending the split; that also clears the remembered arrangement.
+
 ## See also
 
 - [[Multi-Slice Operation]]
 - [[VFO Widget]]
 - [[TX Controls]]
+- [[Keyboard Shortcuts]]
+- [[CAT Control]]
+- [[WSJT-X Integration]]

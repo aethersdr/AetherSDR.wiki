@@ -2,9 +2,10 @@
 
 Transmit is controlled from the **TX**, **Phone** (PHNE), **P/CW** and **EQ**
 applets, with the client-side voice chain in **Tools → AetherTX...** (see
-[[Aetherial Audio]]).
+[[Aetherial Audio]]). Receive-only radios (ANAN-G2 and RTL-SDR) do not
+transmit. Before you key up for the first time, read [[Before You Transmit]].
 
-## TX Applet
+## Using the TX applet
 
 - **Fwd Power gauge** (0–200 W barefoot, 0–2000 W with a PGXL amplifier), with
   a **PEP** peak-hold tick
@@ -72,7 +73,7 @@ channelised bands such as US 60 m it uses one point per channel.
 **ATU** → **Clear ATU memories…** erases the stored tuner solutions after a
 confirmation.
 
-## P/CW Applet (Phone/CW)
+## Using the P/CW applet (Phone/CW)
 
 - **Mic level gauge** (−40 to +10 dB) with peak hold
 - **Compression gauge**
@@ -90,7 +91,7 @@ confirmation.
 Hover the Level, Compression or ALC gauge for its exact value. In CW modes the
 applet switches to keyer controls, including the APF toggle and level.
 
-## Phone Applet
+## Using the Phone applet
 
 - **AM Carrier slider** (0–100)
 - **VOX** toggle + level + delay
@@ -106,22 +107,14 @@ naming the passband and the measured attenuation, once per transmission. This
 matters most in DIGU/DIGL, where WSJT-X reports a normal cycle at zero power.
 CW is excluded, and the card is not available on the Hermes-Lite 2.
 
-## EQ Applet
+## Using the EQ applet
 
 - 8-band graphic equalizer (63 Hz – 8 kHz)
 - ±10 dB vertical sliders per band
 - Independent **RX** and **TX** views; the view you chose is remembered
 - **ON** toggle + reset button
 
-## Transmit timer
-
-While you transmit, a green `M:SS` timer (`H:MM:SS` after an hour) appears in
-the title bar, just left of the **PC Audio** button. It counts each key-down
-from 0:00, holds the final time for 15 seconds after you unkey and then fades
-out. It runs for your own transmissions (MOX, PTT, footswitch, VOX, CW and
-tune), never for TCI or DAX transmissions from other programs.
-
-## TX During Operation
+## Transmitting
 
 - Press **MOX** (or use PTT) to transmit
 - The VFO marker turns orange/red during TX
@@ -132,7 +125,15 @@ tune), never for TCI or DAX transmissions from other programs.
   not allowed) appear as notifications, only when transmit is actually
   blocked
 
-## Aetherial Audio (AetherTX)
+### Transmit timer
+
+While you transmit, a green `M:SS` timer (`H:MM:SS` after an hour) appears in
+the title bar, just left of the **PC Audio** button. It counts each key-down
+from 0:00, holds the final time for 15 seconds after you unkey and then fades
+out. It runs for your own transmissions (MOX, PTT, footswitch, VOX, CW and
+tune), never for TCI or DAX transmissions from other programs.
+
+## Using AetherTX (Aetherial Audio)
 
 The client-side transmit voice chain — gate with RN2, EQ, split-band
 de-esser, compressor with Drive/Phase, tube, AetherVoice exciter, reverb and
@@ -142,7 +143,7 @@ AetherTX needs a computer microphone (Mic source **PC**).
 
 See [[Aetherial Audio]] for the stage reference and profiles.
 
-## Quindar Tones
+### Quindar tones
 
 The AetherTX Final Output stage has a **QUIN** button that plays the
 Apollo-era chirp when you key and unkey: a 2525 Hz intro and a 2475 Hz outro.
@@ -156,10 +157,68 @@ Right-click it to open the editor:
 - **Morse fields** — WPM (20–60), pitch (400–1200 Hz)
 - **Test intro / Test outro** — audition locally without keying
 
-## Related
+## Known issues
 
+- With **Mic source** set to **PC**, transmit audio can be silent after startup until you switch the source to **BAL** and back to **PC** ([#5442](https://github.com/aethersdr/AetherSDR/issues/5442)).
+- On a remote FLEX-8600 over SmartLink, **TUNE** may not work while AetherSDR is connected to Genius peripherals (Antenna Genius, PGXL, TGXL) ([#6001](https://github.com/aethersdr/AetherSDR/issues/6001)).
+
+## Troubleshooting
+
+### The radio keys but puts out almost no RF in DIGU/DIGL
+
+The TX filter's low and high cut leave out your transmit audio. When the loss
+reaches 40 dB or more, AetherSDR shows a card on the panadapter naming the
+passband and the measured attenuation.
+
+1. In the **Phone** applet, use the **TX Filter** **Low Cut** and **High Cut**
+   buttons to widen the filter until it covers your audio tones.
+2. Transmit again and check that the warning card no longer appears.
+
+### Mic source is PC, but VOX does not open and transmit audio is missing
+
+The computer's selected microphone (**Input**) is not your microphone, for
+example a virtual "DAX Mic" device.
+
+1. Open **Settings → Radio Setup... → Audio**.
+2. Choose your real microphone as the **Input** device.
+3. Check that the **Mic level** gauge in the **P/CW** applet moves when you
+   speak.
+
+### TUNE does not start
+
+TUNE and CW keying lock each other out. TUNE will not start while a key is
+down or CWX is sending.
+
+1. Release the paddle or straight key.
+2. Wait for CWX to finish sending, or stop it.
+3. Press **TUNE** again.
+
+### Pre-tune bands is disabled
+
+The ATU pre-tune sweep needs ATU memory, so the entry is disabled with
+"Enable MEM before running the pre-tune sweep".
+
+1. Turn on **MEM** in the TX applet.
+2. Open **Tools → Pre-tune ATU Bands...** again. If the entry is still
+   disabled, hover it: the radio may have no ATU memory.
+
+### A notification says transmit is blocked
+
+An interlock is holding transmit off: for example an amplifier warming up, the
+ATU busy, or a band the radio does not allow.
+
+1. Read the notification for the reason.
+2. Wait for the amplifier or ATU to finish, or move to a band you may
+   transmit on, then key again.
+
+## See also
+
+- [[Before You Transmit]]
+- [[Aetherial Audio]] — the AetherTX voice chain and its profiles.
 - [[Meters]] — the cross-needle Power & SWR (PWR) applet and the HLTH antenna
   health trend.
+- [[Amplifiers]] and [[TGXL Tuner Control]] — external amplifier and tuner
+  applets.
+- [[Split Operation]] — transmitting on a second slice.
 - [[PSK Reporter Map]] — includes a one-shot **WSPR beacon** that transmits a
   single WSPR frame.
-- [[Split Operation]] — transmitting on a second slice.

@@ -2,22 +2,26 @@
 
 Two tools help you know where you are and what time it is. **AetherClock** decodes the WWV/WWVH and WWVB time signals off the air and shows how far your computer's clock is from them. The **GPS & Station Location** window shows what a GPS-equipped radio knows: position, satellites, frequency reference and time.
 
-## AetherClock
+## Requirements
+
+- **AetherClock** needs a receiver tuned to WWV, WWVH or WWVB. On a FlexRadio it listens through a DAX channel; on radios without DAX (Hermes-Lite 2 and others) it uses the slice's own audio.
+- **GPS & Station Location** needs a radio that reports GPS hardware, for example a FlexRadio fitted with the GPSDO option, or an IC-705. A radio without GPS shows no GPS window, indicators or controls.
+
+## Setup
+
+### Setting up AetherClock
 
 AetherClock is an applet (applet-tray button **CLK**, title **AetherClock**, Station category). It is off by default.
-
-### Getting started
 
 1. Open the applet and its settings drawer.
 2. Pick a **Station:** preset: **WWV 2.5 / 5 / 10 / 15 / 20 MHz** or **WWVB 60 kHz**.
 3. Press **Tune slice → *preset*** to put the bound slice on the right frequency (USB, 1 kHz below the carrier). This works while the decoder is stopped.
-4. Press **Enable** (it turns green while running).
+4. On a FlexRadio, choose a DAX channel in the applet's DAX chooser (**DAX Off**, **DAX 1** …). On radios without DAX the chooser is hidden.
+5. Press **Enable** (it turns green while running).
 
-On a FlexRadio, AetherClock listens through a DAX channel: choose one in the applet's DAX chooser (**DAX Off**, **DAX 1** …). If the bound slice has no DAX channel, an amber banner reads "Bound slice has no DAX channel — no audio". On radios without DAX (Hermes-Lite 2 and others) it uses the slice's own audio and the DAX chooser is hidden.
+On a FlexRadio with a DAX channel assigned, AetherClock decodes that slice alone, regardless of your speaker volume or mute.
 
-On a FlexRadio with a DAX channel assigned, it decodes that slice alone, regardless of your speaker volume or mute.
-
-### What it shows
+## Using AetherClock
 
 | Item | Meaning |
 |---|---|
@@ -32,11 +36,9 @@ On a FlexRadio with a DAX channel assigned, it decodes that slice alone, regardl
 
 A debug log in the settings drawer shows the decoder's internal steps, useful when reporting a problem.
 
-## GPS & Station Location
+## Using the GPS dashboard
 
 Open it from **Tools → GPS Dashboard…**, or click the GPS indicator in the status bar.
-
-The GPS window and indicators appear only when the connected radio actually reports GPS hardware (for example a FlexRadio fitted with the GPSDO option, or an IC-705). A radio without GPS shows no GPS controls.
 
 ### Header cards
 
@@ -62,8 +64,40 @@ UTC, local time and time zone, the radio's GPS UTC, and **Clock agreement** betw
 
 On radios that support it, this group shows and changes clock settings stored in the radio itself: **Enable NTP client**, the **NTP server** (with **Apply**), **Correct radio clock from GPS automatically**, and **Sync now**. On a local FLEX-8000 the window also shows a tip for using the radio as an NTP server on a trusted network.
 
-## Related settings
+### Where your position is used
 
 The GPS page in **Radio Setup** holds the radio's GPS settings. Your position also feeds the [[PSK Reporter Map]] home location, the APRS beacon in [[AetherModem Packet Radio]] and the distance and bearing on [[Callsign Lookup]] cards.
 
-See also: [[Radio Setup]], [[DAX Virtual Audio]].
+## Troubleshooting
+
+### AetherClock shows "Bound slice has no DAX channel — no audio"
+
+On a FlexRadio, AetherClock listens through DAX, and the bound slice has no DAX channel.
+
+1. Choose a channel in the applet's DAX chooser (**DAX 1** …) instead of **DAX Off**.
+
+### AetherClock says "No carrier — check antenna / band / preset dial"
+
+The slice is not hearing the time station.
+
+1. Check the **Station:** preset matches a station you can receive.
+2. Press **Tune slice → *preset*** to put the slice on the right frequency.
+3. Check the antenna and try another WWV frequency.
+
+### AetherClock stays on "Syncing frame…"
+
+The decoder is searching for the frame marker, which can take up to about two minutes.
+
+1. Wait for the marker search to finish before changing anything.
+
+### There is no GPS window or indicator
+
+The connected radio does not report GPS hardware. The GPS window only appears for a radio that has GPS, such as a FlexRadio with the GPSDO option or an IC-705.
+
+## See also
+
+- [[Radio Setup]]
+- [[DAX Virtual Audio]]
+- [[PSK Reporter Map]]
+- [[AetherModem Packet Radio]]
+- [[Callsign Lookup]]

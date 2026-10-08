@@ -4,7 +4,16 @@ AetherSDR can use a remote **KiwiSDR** or **Web-888** web receiver as a receive-
 
 These receivers never transmit, and AetherSDR inhibits transmit on a panadapter that is showing one.
 
-## Adding a Receiver
+## Where to go next
+
+- [[Diversity and ESC]]: pair a KiwiSDR with your radio for diversity receive.
+- [[SpotHub]]: the KiwiSDR DX Community spot overlay.
+- [[Memory Channels]]: KiwiSDR receivers use the bank stored on this computer.
+- [[Support and Logging]]: KiwiSDR log categories for problem reports.
+
+## Setup
+
+### Adding a receiver
 
 Open **Tools → Configure KiwiSDR...**. It opens **Settings → Radio Setup... → Antennas**, where the **KiwiSDR RX Antennas** group lists your receivers.
 
@@ -22,11 +31,11 @@ Each receiver has:
 
 Each row also has **Connect** / **Disconnect** and a **Remove** (bin) button. To add a receiver by hand, fill in the empty row at the bottom (name, `host:8073`, optional password and type) and click **Add receiver**.
 
-### Import and Export
+### Import and export
 
 **Import...** and **Export...** move the receiver list to and from a CSV file. Passwords are never exported; they stay in the credential store. Import merges on a matching server, so importing the same file twice changes nothing and keeps existing passwords. An optional `RECEIVER_TYPE` column sets KiwiSDR or Web-888.
 
-## Browsing Public KiwiSDRs
+### Browsing public KiwiSDRs
 
 Click **Browse public…** to open **Browse public KiwiSDR receivers**:
 
@@ -50,11 +59,11 @@ Choose the receiver by name in the slice's RX antenna list: the RX antenna selec
 
 The **KiwiSDR** (KSDR) applet lists each configured receiver with its type (a **Web-888** badge where it applies), its state and the slice it is assigned to. States include Disconnected, Connecting, Connected, Busy, Waiting, Monitoring, Camp ended and Error.
 
-### Busy Receivers
+### Busy receivers
 
 Public receivers have a limited number of channels. When every channel is busy, AetherSDR waits for a free slot ("Waiting for a free KiwiSDR receiver slot"), can offer a monitor (camp) session on another user's channel, and says clearly when the receiver refuses you.
 
-## Flex / Kiwi Display Toggle
+### Flex / Kiwi display toggle
 
 A small **Flex** / **Kiwi** button at the bottom-left of a panadapter with a KiwiSDR slice chooses where the spectrum and waterfall come from. It changes only the display; audio and meters are unchanged. While the Kiwi display is shown, transmit is inhibited on that panadapter: "Transmit is disabled because this panadapter is displaying a KiwiSDR receiver."
 
@@ -79,9 +88,61 @@ A KiwiSDR can take one side of a diversity pair, so you hear your radio and the 
 
 The **Kiwi DX** toggle in **SpotHub → Display** overlays the KiwiSDR DX Community database on the panadapter. It is off by default. See [[SpotHub]].
 
+## Known issues
+
+- Buzzing, crackling or popping can be heard while a KiwiSDR is a slice's RX antenna ([#4993](https://github.com/aethersdr/AetherSDR/issues/4993)).
+- On receivers that share their waterfall across all channels, AetherSDR can show "KiwiSDR waterfall unavailable" although the receiver sends one ([#5656](https://github.com/aethersdr/AetherSDR/issues/5656)).
+
 ## Troubleshooting
 
-- Error messages name their source: the receiver's own refusal codes and messages.
-- **Help → Support & Diagnostics...** has KiwiSDR logging categories to turn on when reporting a problem. See [[Support and Logging]].
+### The receiver shows Busy or Waiting
 
-Background for developers: [`docs/kiwisdr-public-directory.md`](https://github.com/aethersdr/AetherSDR/blob/main/docs/kiwisdr-public-directory.md), [`docs/kiwisdr-cleanroom-design.md`](https://github.com/aethersdr/AetherSDR/blob/main/docs/kiwisdr-cleanroom-design.md) and [`docs/web888-cleanroom-design.md`](https://github.com/aethersdr/AetherSDR/blob/main/docs/web888-cleanroom-design.md).
+Every channel on the receiver is in use.
+
+1. Leave the slice on the receiver: AetherSDR waits for a free slot and connects when one opens.
+2. Accept a monitor (camp) session if one is offered.
+3. Or choose another receiver with **Browse public…**.
+
+### The receiver shows Error
+
+The receiver refused the connection. Error messages name their source: the receiver's own refusal codes and messages.
+
+1. Read the message in the **KiwiSDR** applet.
+2. Before reporting a problem, turn on the KiwiSDR logging categories in **Help → Support & Diagnostics...**; see [[Support and Logging]].
+
+### The public list is stale or will not refresh
+
+AetherSDR's directory mirror is unreachable, so the browser shows the list it already has.
+
+1. Check `kiwi-status.aethersdr.com`.
+2. Click **Refresh list** again later.
+
+### Transmit is disabled on a panadapter
+
+The panadapter is showing the KiwiSDR's spectrum and waterfall.
+
+1. Click the **Flex** / **Kiwi** button at the bottom-left of the panadapter to switch the display back to your radio.
+
+### You hear your own transmission after unkeying
+
+The receiver's audio is delayed, so it still carries your signal for a moment after unkey.
+
+1. Open **Tools → Configure KiwiSDR...**.
+2. Tick **Resume audio after TX delay** for that receiver, and leave **Keep audio during TX** off.
+
+### The KiwiSDR's audio is out of step with your radio
+
+A remote receiver's audio and waterfall arrive later than your own radio's.
+
+1. Open **Settings → Receive Sync ▸** and tick **Sync Kiwi Audio & Display**.
+2. Choose **Auto Assist**, or set **Manual Offset** and nudge it with **Delay KiwiSDR 50 ms** / **Delay Flex 50 ms**.
+3. On an unsteady link, choose a longer **Latency ▸** setting.
+
+## See also
+
+- [[Diversity and ESC]]
+- [[SpotHub]]
+- [[Supported Radios]]
+- [`docs/kiwisdr-public-directory.md`](https://github.com/aethersdr/AetherSDR/blob/main/docs/kiwisdr-public-directory.md)
+- [`docs/kiwisdr-cleanroom-design.md`](https://github.com/aethersdr/AetherSDR/blob/main/docs/kiwisdr-cleanroom-design.md)
+- [`docs/web888-cleanroom-design.md`](https://github.com/aethersdr/AetherSDR/blob/main/docs/web888-cleanroom-design.md)

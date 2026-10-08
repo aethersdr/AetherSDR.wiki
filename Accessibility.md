@@ -2,7 +2,7 @@
 
 AetherSDR is built to be usable with a screen reader and from the keyboard. This page summarises what works today and how to get help when something doesn't.
 
-## Screen readers
+## Requirements
 
 AetherSDR uses the platform accessibility interfaces, so it works with the screen reader you already use:
 
@@ -11,6 +11,8 @@ AetherSDR uses the platform accessibility interfaces, so it works with the scree
 | macOS | VoiceOver |
 | Windows | NVDA, Narrator, JAWS |
 | Linux | Orca |
+
+## Using a screen reader
 
 What you can expect:
 
@@ -21,7 +23,7 @@ What you can expect:
 - **Unavailable controls say why.** A control your radio or build can't use is dimmed rather than hidden, and the reason is announced along with it (for example, a headphone control on a radio with no headphone output).
 - **Notices are announced.** For example, pressing a shortcut key while keyboard shortcuts are off gives a "Keyboard shortcuts are off" notice that is announced as well as shown.
 
-## Keyboard navigation
+## Using the keyboard
 
 - You can reach controls with Tab and Shift+Tab, including the tabs on the VFO flag (Audio, DSP, mode, X/RIT, DAX).
 - The title bar's radio list ("+") is keyboard reachable, including its search box and per-radio actions.
@@ -34,8 +36,30 @@ Animated elements, such as those in the About window, hold still when your opera
 
 ## Reporting a problem
 
-Please report accessibility gaps. If something is silent, mislabelled or unreachable from the keyboard, use **Help → File an Issue...** and say which screen reader and platform you use. Ongoing screen-reader work, including JAWS, is tracked in [issue #4896](https://github.com/aethersdr/AetherSDR/issues/4896).
+Please report accessibility gaps. If something is silent, mislabelled or unreachable from the keyboard, use **Help → File an Issue...** and say which screen reader and platform you use. See [[Support and Logging]]. Ongoing screen-reader work, including JAWS, is tracked in [issue #4896](https://github.com/aethersdr/AetherSDR/issues/4896).
 
-## For contributors
+## Known issues
 
-The accessibility patterns for new controls (accessible names, live value announcements, announced reasons for disabled controls, contrast) are in [docs/a11y.md](https://github.com/aethersdr/AetherSDR/blob/main/docs/a11y.md). See also [[Contributing Guide]].
+- The WAVE waveform scope announces only its name, not its peak, RMS or clip readout ([#3959](https://github.com/aethersdr/AetherSDR/issues/3959)).
+
+## Troubleshooting
+
+### Space, the arrow keys or other operating shortcuts do nothing
+
+Operating keyboard shortcuts are off by default, so keys go to the focused control instead.
+
+1. Open **Settings → Keyboard Shortcuts** and turn them on.
+2. See [[Keyboard Shortcuts]] for the full list.
+
+### Animations still move
+
+Your operating system is not asking for reduced motion.
+
+1. Turn on macOS *Reduce motion*, turn off Windows animation effects, or turn on the GNOME/KDE equivalent.
+
+## See also
+
+- [[Keyboard Shortcuts]]
+- [[Menu Reference]]
+- [[Contributing Guide]]
+- [docs/a11y.md](https://github.com/aethersdr/AetherSDR/blob/main/docs/a11y.md): accessibility patterns for contributors (accessible names, live value announcements, announced reasons for disabled controls, contrast)

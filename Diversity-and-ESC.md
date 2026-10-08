@@ -1,6 +1,8 @@
-# Diversity Mode & ESC (Enhanced Signal Clarity)
+# Diversity and ESC
 
-Diversity reception uses two SCUs (Signal Processing Units) to receive the same signal from two different antennas simultaneously. **ESC (Enhanced Signal Clarity)** combines these signals with adjustable phase and gain to steer nulls toward interference and peaks toward desired signals — real-time antenna beamforming from your shack.
+> **Status:** Supported · **Applies to:** FlexRadio
+
+Diversity reception uses two SCUs to receive the same signal from two different antennas simultaneously. **ESC (Enhanced Signal Clarity)** combines these signals with adjustable phase and gain to steer nulls toward interference and peaks toward desired signals — real-time antenna beamforming from your shack.
 
 ## Requirements
 
@@ -11,9 +13,19 @@ Diversity reception uses two SCUs (Signal Processing Units) to receive the same 
 | **License** | DIV_ESC feature requires SmartSDR+ or higher |
 | **Firmware** | v4.x recommended |
 
-> Single-SCU radios (for example the FLEX-6400 and FLEX-6500) do not support diversity mode. The DIV button will not appear. Diversity is a FlexRadio feature; it is not offered on other radio families.
+Single-SCU radios (for example the FLEX-6400 and FLEX-6500) do not support diversity mode, and the DIV button does not appear. Diversity is a FlexRadio feature; it is not offered on other radio families.
 
-## How Diversity Works
+## Setup
+
+1. Open the VFO widget's **Audio tab** (speaker icon)
+2. Scroll to the bottom — the **DIV** button appears alongside the L/R audio pan slider
+3. Click **DIV** to enable diversity reception
+
+The radio will create a child slice on the second SCU. You'll see a second VFO overlay appear on the panadapter with a different antenna assignment.
+
+## Using diversity and ESC
+
+### How diversity works
 
 When you enable DIV on a slice:
 
@@ -24,25 +36,15 @@ When you enable DIV on a slice:
 
 The child slice appears in AetherSDR with its own VFO overlay (showing a different antenna), but its audio controls are irrelevant while ESC is active — the parent handles everything.
 
-## Enabling Diversity
-
-1. Open the VFO widget's **Audio tab** (speaker icon)
-2. Scroll to the bottom — the **DIV** button appears alongside the L/R audio pan slider
-3. Click **DIV** to enable diversity reception
-
-The radio will create a child slice on the second SCU. You'll see a second VFO overlay appear on the panadapter with a different antenna assignment.
-
-> **DIV button not visible?** Your radio model doesn't have dual SCUs, or AetherSDR hasn't detected it yet. The button only appears on dual-SCU models.
-
-## ESC Controls
+### ESC controls
 
 When DIV is active on a slice, the **ESC panel** appears below the DIV button in the VFO audio tab. ESC is only shown on the **parent** slice — the child slice shows DIV but not ESC controls.
 
-### ESC Toggle
+#### ESC Toggle
 
 Click **ESC** to enable Enhanced Signal Clarity beamforming. Without ESC enabled, diversity simply combines both antennas with default settings. With ESC, you can steer the combination.
 
-### Phase Slider (P)
+#### Phase Slider (P)
 
 The horizontal phase slider adjusts the phase offset between the two antenna signals:
 
@@ -50,26 +52,26 @@ The horizontal phase slider adjusts the phase offset between the two antenna sig
 - **Effect:** Rotates the beam pattern — different phase angles will null out interference arriving from different directions
 - **Protocol:** Sent to the radio as radians (matching SmartSDR)
 
-### Gain Slider (G)
+#### Gain Slider (G)
 
 The vertical gain slider adjusts the amplitude balance between antennas:
 
 - **Range:** 0.0 to 2.0
 - **Default:** 1.0 (equal balance)
-- **Effect:** Values below 1.0 favor the primary antenna, above 1.0 favors the secondary
+- **Effect:** Values below 1.0 favour the primary antenna, above 1.0 favours the secondary
 - **Use case:** When one antenna picks up more noise than signal, reduce its contribution
 
-### Polar Display
+#### Polar Display
 
 The circular display shows the current phase and gain as a dot on a polar plot:
 
 - **Angle** = phase (0° at top, clockwise)
-- **Distance from center** = gain (center = 0.0, edge = 2.0)
+- **Distance from centre** = gain (centre = 0.0, edge = 2.0)
 - **Crosshairs** mark 0°/90°/180°/270° and the mid-gain reference circle (gain = 1.0)
 
 As you adjust the phase and gain sliders, the dot moves in real time. You can also **click anywhere on the polar plot** to set phase and gain directly at that point.
 
-### ESC Signal Meter
+#### ESC Signal Meter
 
 Below the polar display, a level bar shows **signal strength after ESC processing** in dBm. This is a real-time readout from the radio's SLC/ESC meter (10 fps). Watch this meter while adjusting phase and gain to find the optimal null or peak:
 
@@ -78,16 +80,14 @@ Below the polar display, a level bar shows **signal strength after ESC processin
 
 The goal is usually to find the phase angle where the ESC meter shows the most improvement in SNR — maximum desired signal with minimum interference.
 
-## Practical Usage
-
 ### Finding the Best Null
 
 1. Enable DIV and ESC
 2. Listen to the signal with interference
 3. Slowly sweep the phase slider from 0° to 360°
 4. Watch the ESC meter — you'll hear interference peak and null as you rotate
-5. Stop at the phase angle where interference is minimized
-6. Fine-tune the gain slider to optimize further
+5. Stop at the phase angle where interference is minimised
+6. Fine-tune the gain slider to optimise further
 
 ### Band Noise Reduction
 
@@ -101,13 +101,15 @@ Even without a specific interference source, diversity + ESC can reduce overall 
 ### Tips
 
 - **Different antenna types work best** — e.g., a vertical + a horizontal dipole give the most diversity benefit since they respond differently to noise sources
-- **Same-band, different-polarization antennas** are ideal for diversity
+- **Same-band, different-polarisation antennas** are ideal for diversity
 - **Phase settings are frequency-dependent** — what works on 20m may not be optimal on 40m
 - **Client noise reduction keeps the two antennas apart.** Every AetherSDR noise-reduction method processes left and right separately, so if you pan the two diversity slices to opposite ears, each ear keeps its own antenna (see [[DSP Noise Mitigation]])
 - **A diversity child is not a split partner** — the SPLIT/SWAP badges ignore it (see [[Split Operation]])
 - **ESC state is not saved** — you'll need to re-adjust after band changes or reconnects
 
-## Protocol Details
+## Reference
+
+### Protocol details
 
 For developers and protocol researchers:
 
@@ -127,3 +129,37 @@ For developers and protocol researchers:
 - The radio echoes ESC state in slice status: `esc=0 esc_gain=1.000000 esc_phase_shift=0.000000`
 - When ESC is enabled, the radio sets the child slice to `audio_mute=1 audio_level=0` — the child's audio is absorbed into the parent's ESC processing
 - Feature gated by `DIV_ESC` license (status: `license feature name=DIV_ESC enabled=1 reason=PLUS`)
+
+## Known issues
+
+- With diversity on for two slices on different panadapters, tuning one slice moves the other ([#4891](https://github.com/aethersdr/AetherSDR/issues/4891)).
+- Turning on DIV for a second slice silently breaks up the diversity pair that is already running, with no message ([#5352](https://github.com/aethersdr/AetherSDR/issues/5352)).
+
+## Troubleshooting
+
+### The DIV button isn't there
+
+Your radio model doesn't have dual SCUs, or AetherSDR hasn't detected it yet. The button only appears on dual-SCU models.
+
+1. Check that your radio is a dual-SCU model (see [Requirements](#requirements)).
+
+### The ESC controls are missing
+
+ESC appears only on the **parent** slice, and only while DIV is on.
+
+1. Open the **Audio** tab on the slice where you clicked **DIV**, not on the child slice.
+2. If DIV is off, click **DIV** first; the ESC panel appears below it.
+
+### My ESC settings were lost
+
+ESC state is not saved, so it resets after band changes and reconnects.
+
+1. Re-adjust the phase and gain (see [Finding the best null](#finding-the-best-null)).
+
+## See also
+
+- [[VFO Widget]]
+- [[Multi-Slice Operation]]
+- [[Split Operation]]
+- [[DSP Noise Mitigation]]
+- [[FlexRadio]]

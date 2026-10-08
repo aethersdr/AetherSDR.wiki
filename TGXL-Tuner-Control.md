@@ -1,9 +1,11 @@
 # TGXL Tuner Control
 
+> **Applies to:** All radios · the radio relay and OPERATE / STANDBY / BYPASS need a FlexRadio
+
 AetherSDR controls the 4O3A Tuner Genius XL (TGXL) through the **TUN** applet,
 including manual adjustment of the tuner's Pi-network relays.
 
-## How it connects
+## Setup
 
 AetherSDR can reach the TGXL two ways, and the applet shows which one it is
 using with an indicator at the end of its readout row:
@@ -16,7 +18,7 @@ using with an indicator at the end of its readout row:
 
 When a TGXL is connected to your FlexRadio, the radio reports its address and
 AetherSDR opens the direct connection automatically. For a tuner the radio
-does not report — on another subnet, over a VPN, or with a non-Flex radio —
+does not report (on another subnet, over a VPN, or with a non-Flex radio),
 add it in [[Peripherals]] (**Add → Tuner Genius XL**) with its address.
 
 - **Connect directly when available** (on by default, in Peripherals) controls
@@ -37,25 +39,23 @@ only, with no FlexRadio relaying it, cannot be switched between them; pressing
 those keys raises a notice saying the control is not available rather than
 doing nothing silently.
 
-## Tuner applet
+## Using the tuner applet
 
 Docked in the applet panel, the TUN applet (title "TGXL") shows:
 
-- **Fwd Power** gauge — scales for barefoot, Aurora or PGXL power levels. It
-  uses the tuner's own peak reading, so voice peaks read correctly.
+- **Fwd Power** gauge. It scales for barefoot, Aurora or PGXL power levels,
+  and uses the tuner's own peak reading, so voice peaks read correctly.
 - **SWR** gauge (1.0–3.0).
 - **C1**, **L** and **C2** relay bars.
-- **TUNE** — starts an auto-tune. While a tune runs it reads **STOP**;
+- **TUNE**: starts an auto-tune. While a tune runs it reads **STOP**;
   pressing it stops the tune. The tuner stays in operate.
-- **OPERATE** — cycles OPERATE → BYPASS → STANDBY.
+- **OPERATE**: cycles OPERATE → BYPASS → STANDBY.
 - **ANT 1 / ANT 2 / ANT 3** antenna buttons, shown with a direct connection to
   a TGXL that has an antenna switch.
 
 Messages from the tuner appear across the applet for as long as the tuner
 shows them: after a successful tune it shows the SWR it settled on
-(`Tuned SWR: 1.15:1`), and a tune that could not run says why — `LOW RF POWER`
-means there was too little drive to measure against, so raise drive and tune
-again.
+(`Tuned SWR: 1.15:1`), and a tune that could not run says why.
 
 Meters update at about 60 Hz while transmitting and 4 Hz while receiving.
 
@@ -67,14 +67,14 @@ strip for each RF port showing what is feeding it and where it is tuned, the
 C1/L/C2 relay positions as dials, and separate **STBY**, **BYP** and **TUNE**
 keys. A port shows its source only while it has a live reading.
 
-## Manual relay control
+## Using manual relay control
 
 With the direct connection active, the C1, L and C2 bars (and the dials in the
 popped-out layout) are adjustable:
 
-- **Scroll up** over a relay — increase its position by 1
-- **Scroll down** — decrease it by 1
-- The cursor changes to ↕ over an adjustable relay
+- **Scroll up** over a relay to increase its position by 1.
+- **Scroll down** to decrease it by 1.
+- The cursor changes to ↕ over an adjustable relay.
 
 This is useful for:
 
@@ -82,31 +82,17 @@ This is useful for:
 - Experimenting with different matching configurations
 - Matching antennas the auto-tuner struggles with
 
+## Reference
+
+### Relays
+
 | Relay | Component | Range |
 |-------|-----------|-------|
 | C1 | Input capacitor | 0–255 |
 | L | Inductor | 0–255 |
 | C2 | Output capacitor | 0–255 |
 
-## Troubleshooting
-
-### Relay bars don't scroll
-
-- Check the indicator reads `● DIRECT`. Relay control needs the direct
-  connection; `● RADIO` means AetherSDR is using the radio's relay.
-- Check the TGXL's row in `Radio Setup → Peripherals`. **Needs attention**
-  means a rejected code or failed connection; enter the code and click
-  **Connect**.
-- AetherSDR must be able to reach TCP port 9010 on the tuner. Over SmartLink
-  or a remote link, add the tuner's reachable address in Peripherals.
-
-### TGXL not detected
-
-- Verify the TGXL is connected to the radio and powered on.
-- Add it manually in Peripherals if the radio does not report it.
-- Check the logs in `Help → Support & Diagnostics…`.
-
-## Protocol reference
+### Protocol
 
 The TGXL uses a text protocol in the same format as the SmartSDR API:
 
@@ -120,5 +106,49 @@ The TGXL uses a text protocol in the same format as the SmartSDR API:
 Authorization: `auth <code>`. Manual relay command:
 `tune relay=<0\|1\|2> move=<+1\|-1>`.
 
-See also: [[Peripherals]], [[AetherSweep]] (automatic TGXL bypass during a
-sweep), [[Amplifiers]].
+## Known issues
+
+- TUNE can fail on a remote FLEX-8600 while the Genius peripherals are connected in AetherSDR ([#6001](https://github.com/aethersdr/AetherSDR/issues/6001)).
+- The TUN indicator in the status bar may not change the tuner's state, and the OPERATE cycle can disagree with the tuner's real state ([#4946](https://github.com/aethersdr/AetherSDR/issues/4946)).
+
+## Troubleshooting
+
+### A tune stops with "LOW RF POWER"
+
+There was too little drive for the tuner to measure against.
+
+1. Raise the drive.
+2. Press **TUNE** again.
+
+### Relay bars don't scroll
+
+Relay control needs the direct connection.
+
+1. Check the indicator reads `● DIRECT`. `● RADIO` means AetherSDR is using
+   the radio's relay.
+2. Check the TGXL's row in **Settings → Radio Setup... → Peripherals**.
+   **Needs attention** means a rejected code or failed connection; enter the
+   code and click **Connect**.
+3. Make sure AetherSDR can reach TCP port 9010 on the tuner. Over SmartLink or
+   a remote link, add the tuner's reachable address in Peripherals.
+
+### TGXL not detected
+
+The radio is not reporting the tuner, or AetherSDR cannot reach it.
+
+1. Verify the TGXL is connected to the radio and powered on.
+2. Add it manually in Peripherals if the radio does not report it.
+3. Check the logs in **Help → Support & Diagnostics...**.
+
+### OPERATE, STANDBY or BYPASS says the control is not available
+
+These go through the radio, and no FlexRadio is relaying this tuner.
+
+1. Connect the TGXL to your FlexRadio, and connect AetherSDR to that radio, so
+   the radio relays the tuner.
+
+## See also
+
+- [[Peripherals]]
+- [[AetherSweep]] (automatic TGXL bypass during a sweep)
+- [[Amplifiers]]

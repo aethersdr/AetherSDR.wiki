@@ -7,17 +7,17 @@ AetherSDR supports class-compliant USB MIDI controllers for hands-on control of 
 - A class-compliant USB MIDI controller (no special drivers needed)
 - MIDI support is built into AetherSDR on all platforms (RtMidi is bundled)
 
-## Quick Start
+## Setup
 
 1. Plug in your MIDI controller.
-2. Open **Settings → MIDI Mapping…**.
+2. Open **Settings → MIDI Mapping...**.
 3. Click **Refresh**, pick your controller from the **Port** list and click **Connect** — the status turns green.
 4. Move a knob or fader — the activity line shows the MIDI message.
 5. Choose a parameter (for example "AF Gain").
 6. Click **Learn**, then move the control you want to assign.
 7. The binding appears in the table — that control now drives AF Gain.
 
-## Mapping Dialog
+## Using the mapping dialog
 
 **MIDI Device**
 
@@ -47,7 +47,28 @@ Click **Manual…** to type a binding instead of learning it: **Channel** (Any o
 
 The **✎** button on any row opens the same form filled in, so you can fix a binding that Learn captured wrongly without re-learning it. If two bindings share the same source, AetherSDR warns you — only the last one would work.
 
-## Supported MIDI Messages
+## Using relative encoders
+
+Endless encoders send small "turned up / turned down" deltas instead of an absolute position. Tick **Relative** on the binding. AetherSDR recognises both common relative encodings (two's-complement 1/127 and centre-64 65/63) from the first detents and re-checks if the values stop making sense, so a mis-detected knob corrects itself. Fast turns are smoothed so a burst of deltas does not overshoot.
+
+The **VFO Tune Knob** parameter is meant for an endless encoder bound as **Relative**; as an absolute control it treats 64 as centre.
+
+## Using profiles
+
+Save your bindings as named profiles to switch between controllers or layouts.
+
+- **Save** — type a name in the **Profile** box and click **Save**. The dialog reports whether it saved or overwrote a profile.
+- **Load** — pick a profile and click **Load** to apply it to the current bindings.
+- **Import...** — load a profile file into your profile list. It accepts AetherSDR profile XML or a **SmartSDR `.map` file** (the per-controller maps vendors publish for SmartSDR for iOS/Mac); the format is detected from the content, and SmartSDR band and mode selections are translated. A summary lists what was imported and anything skipped — controls with no AetherSDR equivalent, invalid values and duplicates — so nothing is dropped silently. A name that already exists gets a " (2)" suffix instead of being overwritten. Click **Load** to apply the imported profile.
+- **Export...** — write the current bindings to an AetherSDR profile XML (suggested name `AetherSDR_MidiProfile_<date>_<time>_v<version>.xml`) that **Import** reads back.
+
+## Using MIDI with non-Flex radios
+
+On Hermes-Lite 2, Icom, ANAN-G2 and RTL-SDR, bindings for features the radio does not have (for example CWL, NR/ANF on, split or CWX) refuse with a warning and a once-per-session notice instead of silently doing nothing. On these radios **NR Cycle** goes straight to NR2.
+
+## Reference
+
+### Supported MIDI messages
 
 | Message Type | Use | Example |
 |-------------|-----|---------|
@@ -55,15 +76,18 @@ The **✎** button on any row opens the same form filled in, so you can fix a bi
 | **Note On / Off** | Buttons, pads | Note C3 → MOX |
 | **Pitch Bend** | High-resolution controls | 14-bit (0–16383) |
 
-## Relative encoders
+### Value mapping
 
-Endless encoders send small "turned up / turned down" deltas instead of an absolute position. Tick **Relative** on the binding. AetherSDR recognises both common relative encodings (two's-complement 1/127 and centre-64 65/63) from the first detents and re-checks if the values stop making sense, so a mis-detected knob corrects itself. Fast turns are smoothed so a burst of deltas does not overshoot.
+- **Sliders:** CC value 0–127 maps linearly to the parameter's range.
+- **Toggles:** CC > 63 = on, ≤ 63 = off. Note On toggles the current state.
+- **Triggers:** fire on Note On or CC > 63 (one shot, no repeat while held).
+- **Gates:** on while the note or CC is held, off when released.
+- **Pitch Bend:** 14-bit value (0–16383) for high-resolution control.
+- **Invert** reverses the range (for faders mounted upside-down).
 
-The **VFO Tune Knob** parameter is meant for an endless encoder bound as **Relative**; as an absolute control it treats 64 as centre.
+### Mappable parameters
 
-## Mappable Parameters
-
-### RX
+#### RX
 | Parameter | Type | Range |
 |-----------|------|-------|
 | AF Gain | Slider | 0–200 |
@@ -78,7 +102,7 @@ The **VFO Tune Knob** parameter is meant for an endless encoder bound as **Relat
 | Step Size Up, Step Size Down | Trigger | momentary |
 | NR Cycle, AGC Cycle | Trigger | momentary |
 
-### TX
+#### TX
 | Parameter | Type | Range |
 |-----------|------|-------|
 | RF Power | Slider | 0–100 |
@@ -88,7 +112,7 @@ The **VFO Tune Knob** parameter is meant for an endless encoder bound as **Relat
 | ATU Start | Trigger | momentary |
 | Two-Tone Tune | Trigger | momentary |
 
-### Phone/CW
+#### Phone/CW
 | Parameter | Type | Range |
 |-----------|------|-------|
 | Mic Level | Slider | 0–100 |
@@ -104,13 +128,13 @@ The **VFO Tune Knob** parameter is meant for an endless encoder bound as **Relat
 
 Gate parameters follow the button: press to key, release to un-key.
 
-### EQ
+#### EQ
 | Parameter | Type | Range |
 |-----------|------|-------|
 | TX EQ Enable, RX EQ Enable | Toggle | on/off |
 | 63 Hz … 8 kHz (8 bands, TX EQ) | Slider | −10 to +10 dB |
 
-### Global
+#### Global
 | Parameter | Type | Range |
 |-----------|------|-------|
 | Master Volume | Slider | 0–100 |
@@ -121,7 +145,7 @@ Gate parameters follow the button: press to key, release to un-key.
 | Mode Up, Mode Down | Trigger | momentary |
 | Next Slice, Previous Slice | Trigger | momentary |
 
-### Mode, Band, Filter, Slice, Display, Frequency
+#### Mode, Band, Filter, Slice, Display, Frequency
 | Category | Parameters (all triggers) |
 |----------|---------------------------|
 | Mode | Mode USB, LSB, CW, CWL, AM, SAM, FM, NFM, DFM, DSTR, DIGU, DIGL, RTTY |
@@ -133,25 +157,7 @@ Gate parameters follow the button: press to key, release to un-key.
 
 Digital-voice modes that need a helper (such as DSTR) are only offered when that helper is available, and **Mode Up / Mode Down** skip DSTR while the D-STAR helper is not running.
 
-## Value Mapping
-
-- **Sliders:** CC value 0–127 maps linearly to the parameter's range.
-- **Toggles:** CC > 63 = on, ≤ 63 = off. Note On toggles the current state.
-- **Triggers:** fire on Note On or CC > 63 (one shot, no repeat while held).
-- **Gates:** on while the note or CC is held, off when released.
-- **Pitch Bend:** 14-bit value (0–16383) for high-resolution control.
-- **Invert** reverses the range (for faders mounted upside-down).
-
-## Profiles
-
-Save your bindings as named profiles to switch between controllers or layouts.
-
-- **Save** — type a name in the **Profile** box and click **Save**. The dialog reports whether it saved or overwrote a profile.
-- **Load** — pick a profile and click **Load** to apply it to the current bindings.
-- **Import...** — load a profile file into your profile list. It accepts AetherSDR profile XML or a **SmartSDR `.map` file** (the per-controller maps vendors publish for SmartSDR for iOS/Mac); the format is detected from the content, and SmartSDR band and mode selections are translated. A summary lists what was imported and anything skipped — controls with no AetherSDR equivalent, invalid values and duplicates — so nothing is dropped silently. A name that already exists gets a " (2)" suffix instead of being overwritten. Click **Load** to apply the imported profile.
-- **Export...** — write the current bindings to an AetherSDR profile XML (suggested name `AetherSDR_MidiProfile_<date>_<time>_v<version>.xml`) that **Import** reads back.
-
-## Settings Files
+### Settings files
 
 MIDI configuration lives in its own files in the AetherSDR configuration folder (`~/.config/AetherSDR/` on Linux), separate from the main `AetherSDR.db` settings store:
 
@@ -160,25 +166,44 @@ midi.settings      — device preferences and active bindings
 midi/<name>.xml    — saved profiles
 ```
 
-## Non-Flex radios
+## Known issues
 
-On Hermes-Lite 2, Icom, ANAN-G2 and RTL-SDR, bindings for features the radio does not have (for example CWL, NR/ANF on, split or CWX) refuse with a warning and a once-per-session notice instead of silently doing nothing. On these radios **NR Cycle** goes straight to NR2.
+- A crash or a failed write while bindings are being saved can leave `midi.settings` partly written or empty, losing your live bindings without an error ([#5160](https://github.com/aethersdr/AetherSDR/issues/5160)). Export a profile as a backup.
 
 ## Troubleshooting
 
 ### No MIDI ports shown
-- Check that your controller is plugged in and recognised (on Linux, `amidi -l` should list it).
-- Click **Refresh** to re-scan. Selections follow the device, not its position in the list, so a refresh does not swap your port.
 
-### Knob moves but parameter doesn't change
-- Check the binding exists in the table and that the activity line shows the CC number you expect; if not, edit the binding with **✎** or re-learn it.
-- Make sure the radio is connected.
-- On a non-Flex radio, look for a notice saying the radio does not support that control.
+The controller is not recognised, or the port list is out of date.
+
+1. Check that your controller is plugged in and recognised (on Linux, `amidi -l` should list it).
+2. Click **Refresh** to re-scan. Selections follow the device, not its position in the list, so a refresh does not swap your port.
+
+### A knob moves but the parameter doesn't change
+
+The binding is missing or captured the wrong message, the radio is not connected, or the radio does not have that control.
+
+1. Check the binding exists in the table and that the activity line shows the CC number you expect. If not, edit the binding with **✎** or re-learn it.
+2. Make sure the radio is connected.
+3. On a non-Flex radio, look for a notice saying the radio does not support that control.
 
 ### Values jump or are reversed
-- Tick **Invert** to reverse the direction.
-- An endless encoder that jumps between extremes needs **Relative** ticked.
+
+The control is upside down, or it is an endless encoder bound as absolute.
+
+1. Tick **Invert** to reverse the direction.
+2. If an endless encoder jumps between extremes, tick **Relative**.
+
+### Two bindings share a source and only one works
+
+When two bindings use the same MIDI source, only the last one works. AetherSDR warns you when this happens.
+
+1. Click **✎** on one of the bindings and give it a different source, or delete it with **×**.
 
 ## See also
 
-- [[FlexControl Tuning Knob]] · [[USB Control Surfaces]] · [[Ulanzi Dial]] · [[Keyboard Shortcuts]]
+- [[FlexControl Tuning Knob]]
+- [[USB Control Surfaces]]
+- [[Ulanzi Dial]]
+- [[Keyboard Shortcuts]]
+- [[Settings and Backups]]

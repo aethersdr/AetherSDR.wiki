@@ -18,27 +18,20 @@ amplifier is configured and present; it then appears on its own.
 
 ## Setup
 
-1. Open `Settings → Radio Setup…` → **Peripherals**.
+1. Open **Settings → Radio Setup... → Peripherals**.
 2. Click **Add** and choose the amplifier.
-3. Fill in the connection (below) and click **Connect**.
+3. Fill in the connection (see [Reference](#reference)) and click **Connect**.
 
 **Reconnect automatically** on the Peripherals page retries after a dropped
 connection.
-
-| Amplifier | Connection | Defaults |
-|---|---|---|
-| ACOM Amplifier | Serial, or network through a ser2net proxy in raw mode | 9600 8N1; TCP 7000 |
-| SPE Expert Amplifier | Serial, or network through ser2net (raw or telnet) | 115200 8N1; TCP 7000 |
-| VK3AMP Amplifier | Network only: TCP control, UDP telemetry | TCP 5005; UDP 5010 |
-| Elecraft KPA1500 | Network only: TCP | TCP 1500 |
 
 For serial-capable amplifiers, choose the **Connection Type**, then either
 pick the serial port (**Refresh Serial Ports** rescans) or enter the ser2net
 host and **TCP Port/Speed**.
 
-## ACOM S-series
+## Using the ACOM S-series
 
-Supports the current S-series line — 500S, 600S, 700S, 1200S, 1400S and
+Supports the current S-series line: 500S, 600S, 700S, 1200S, 1400S and
 2020S. The model is detected from the amplifier, so there is no model
 selector.
 
@@ -52,7 +45,7 @@ The **ACOM Amplifier** applet shows:
 - A fault banner while a fault stands, with **CLEAR** to clear it.
 - **STANDBY**, **OPERATE** and **OFF** buttons.
 
-## SPE Expert 1.3K-FA / 1.5K-FA / 2K-FA
+## Using the SPE Expert 1.3K-FA / 1.5K-FA / 2K-FA
 
 The amplifier only answers when polled, so AetherSDR polls it every 100 ms.
 The model is identified from its status. If the amplifier goes silent behind a
@@ -80,7 +73,7 @@ amplifier's LCD and a **FRONT PANEL** key group: **BAND −** / **BAND +**,
 keys work only while the LCD mirror is current; if its data goes stale they
 are dimmed, and the display stays visible.
 
-## VK3AMP 600 / 1000 / 2000 W
+## Using the VK3AMP 600 / 1000 / 2000 W
 
 A network amplifier controlled over TCP, with live telemetry on UDP. There is
 no serial option.
@@ -103,16 +96,14 @@ The **VK3AMP Amplifier** applet:
 - **RESET**, which asks for confirmation and then holds the reset command for
   about ten seconds.
 
-On Windows the first connection after the amplifier has been idle can take
-9–12 seconds, because the amplifier answers only broadcast ARP. AetherSDR
-waits up to 18 seconds before trying again. The VK3AMP reads **Reconnect
-automatically** only at startup.
+The VK3AMP reads **Reconnect automatically** only at startup.
 
-## Elecraft KPA1500
+## Using the Elecraft KPA1500
 
 > **Not yet validated on real hardware.** The KPA1500 support follows
 > Elecraft's published programming reference but has not been run against a
-> physical amplifier (#4097). Reports from owners are welcome.
+> physical amplifier ([#4097](https://github.com/aethersdr/AetherSDR/issues/4097)).
+> Reports from owners are welcome.
 
 The **Elecraft KPA1500** applet:
 
@@ -123,14 +114,14 @@ The **Elecraft KPA1500** applet:
 - **OPERATE / STANDBY**. The label changes only when the amplifier confirms.
 - The internal ATU: **ATU IN / ATU BYP**, and **TUNE**, which reads
   `TUNING` while a tune runs; press it again to cancel. A full-search tune
-  needs RF, so key the radio's own TUNE — nothing in this applet keys the
+  needs RF, so key the radio's own TUNE: nothing in this applet keys the
   radio.
 - **ANT 1** / **ANT 2**. An `ANT n` label appears when an external antenna
   switch reports an antenna number from 3 to 32.
 
 There is no network PTT and no lost-link TX inhibit.
 
-## LP-100A wattmeter
+## Using the LP-100A wattmeter
 
 The TelePost LP-100A is a wattmeter, not an amplifier, but it is set up the
 same way: **Peripherals → Add → LP-100A Meter**, over a local serial port
@@ -148,5 +139,50 @@ The **LP-100A Meter** applet is in the **Metering** category and is
 - The meter reports which range it is on but not its full-scale value. Right
   click the applet to set each range's full scale, or **Reset to defaults**.
 
-See also: [[Peripherals]], [[TGXL Tuner Control]], [[Meters]],
-[[AetherSweep]].
+## Reference
+
+| Amplifier | Connection | Defaults |
+|---|---|---|
+| ACOM Amplifier | Serial, or network through a ser2net proxy in raw mode | 9600 8N1; TCP 7000 |
+| SPE Expert Amplifier | Serial, or network through ser2net (raw or telnet) | 115200 8N1; TCP 7000 |
+| VK3AMP Amplifier | Network only: TCP control, UDP telemetry | TCP 5005; UDP 5010 |
+| Elecraft KPA1500 | Network only: TCP | TCP 1500 |
+| LP-100A Meter | Serial, or network through a ser2net proxy in raw mode | 115200 8N1; TCP 2000 |
+
+## Known issues
+
+- An SPE amplifier set to connect at startup shows connected but no data until you disconnect and reconnect it ([#4893](https://github.com/aethersdr/AetherSDR/issues/4893)).
+
+## Troubleshooting
+
+### The SPE amplifier will not power on over the network
+
+Powering on drives the ser2net proxy's DTR/RTS lines, which a plain raw or
+telnet port cannot do.
+
+1. Configure the ser2net port as an RFC 2217 telnet port:
+   `accepter: telnet(rfc2217=true),<port>`. The tooltip on the network address
+   field has a sample configuration.
+2. Reconnect the amplifier in **Peripherals** and press **ON**.
+
+### The VK3AMP takes a long time to connect on Windows
+
+After the amplifier has been idle, the first connection can take 9–12
+seconds, because the amplifier answers only broadcast ARP.
+
+1. Wait: AetherSDR waits up to 18 seconds before trying again.
+
+### The SPE front-panel keys are dimmed
+
+The popped-out **FRONT PANEL** keys work only while the LCD mirror is current.
+Its data has gone stale.
+
+1. Check the amplifier's connection in **Peripherals**.
+2. Wait for the LCD mirror to update; the keys come back with it.
+
+## See also
+
+- [[Peripherals]]
+- [[TGXL Tuner Control]]
+- [[Meters]]
+- [[AetherSweep]]

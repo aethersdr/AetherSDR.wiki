@@ -8,10 +8,10 @@ works with any radio connected, or none.
 The switch and the rotator arrive on one connection, which is why they share
 one applet.
 
-## What it connects to
+## Requirements
 
-The address you enter is the Everyware **server** — a service running on a PC
-with the switch hardware attached to it over serial — not a switch. One server
+The address you enter is the Everyware **server**: a service running on a PC
+with the switch hardware attached to it over serial, not a switch. One server
 can present several switches (for example `AS-84F-1` to `AS-84F-4`), each with
 the same set of antenna ports.
 
@@ -29,7 +29,7 @@ in the applet itself, not in [[Peripherals]].
 Click **Connect**. The status line reads "Connected — waiting for roster",
 then "Connected — waiting for switch state" until the server reports.
 
-## Antenna rows
+## Using the antenna rows
 
 A radio is wired to one switch, so the applet shows only that switch's
 antennas, one row per port:
@@ -38,7 +38,7 @@ antennas, one row per port:
 |---|---|
 | `Beam-20  ·  ON` (lit) | The antenna the **device** reports this switch is on |
 | `Beam-15  ·  in use by AS-84F-3` (greyed) | Held by another switch; an antenna feeds one switch at a time, so the device would refuse it |
-| `EFHW-40` | Free — click to select it |
+| `EFHW-40` | Free: click to select it |
 
 Nothing is assumed from a click. The row lights only when the device reports
 the change, which it does within about an eighth of a second. A relay that
@@ -48,7 +48,7 @@ When the link drops, the last known state stays on screen marked stale
 ("Reconnecting — state is stale") and the rows are disabled until it comes
 back.
 
-## Rotator
+## Using the rotator
 
 The rotator section appears under the antennas **only while the device is
 reporting a heading**:
@@ -65,9 +65,6 @@ Rotor            62.9° · asked 64.3° · Δ1.4°
   rest is about ±3.8°, larger than any useful arrival threshold.
 - There is no stop or park command in the protocol, so a rotation that has
   started cannot be cancelled from AetherSDR. Use the rotator controller.
-- Re-sending the same heading does not correct a small error; inside the
-  controller's deadband it does nothing. Nudge to a slightly different
-  heading instead.
 - If the server reports more than one rotator, a **Rotator** selector picks
   which one this applet drives.
 - The section disappears when the rotator stops reporting ("The rotator has
@@ -75,9 +72,34 @@ Rotor            62.9° · asked 64.3° · Δ1.4°
 
 Popped out into its own window, the applet adds a compass rose under the Turn
 row. The needle is the reported heading; a dashed tick shows the asked
-heading. The rose is display-only — clicking it does nothing, by design.
+heading. The rose is display-only: clicking it does nothing, by design.
 
-More detail, including the protocol notes, is in
-[docs/green-heron-everyware.md](https://github.com/aethersdr/AetherSDR/blob/main/docs/green-heron-everyware.md).
+## Known issues
 
-See also: [[ShackSwitch]], [[Peripherals]].
+- If an Everyware server restarts and announces its switches in a different order, the applet can name the wrong switch as holding an antenna ([#5250](https://github.com/aethersdr/AetherSDR/issues/5250)).
+
+## Troubleshooting
+
+### Re-sending a heading does not correct a small error
+
+The heading is inside the controller's deadband, so the same request does
+nothing.
+
+1. Type a slightly different heading.
+2. Press **Turn**.
+
+### The antenna rows are greyed out and marked stale
+
+The link to the Everyware server has dropped. The applet shows "Reconnecting —
+state is stale" and keeps the last known state on screen.
+
+1. Wait for the link to come back; the rows are enabled again when it does.
+2. If it does not, check that the server is running and that this PC can reach
+   its **IP** and **Port**.
+
+## See also
+
+- [[ShackSwitch]]
+- [[Peripherals]]
+- [[MQTT Station Automation]]
+- [docs/green-heron-everyware.md](https://github.com/aethersdr/AetherSDR/blob/main/docs/green-heron-everyware.md): more detail, including the protocol notes

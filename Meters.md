@@ -12,7 +12,9 @@ AetherSDR has several ways to read signal strength, power, SWR and the radio's h
 
 To add an applet to the bar or move it into the favourites row, right-click the button bar and choose **Customize Button Bar** (see [[Panadapter Controls]]).
 
-## S-Meter applet (VU)
+## Using the meters
+
+### S-Meter applet (VU)
 
 An analog needle meter in the applet panel. While receiving it shows the selected receive meter; while transmitting it switches to the selected transmit meter.
 
@@ -27,7 +29,7 @@ Right-click the meter for its options:
 | **Decay speed** | Fast, Medium (default), Slow |
 | **Reset Peak Hold** | Clears the held peak |
 
-## Meter on the VFO flag (S-Meter and SmartMTR)
+### Meter on the VFO flag (S-Meter and SmartMTR)
 
 Every VFO flag has a meter strip under the frequency. **Click the strip** to open a selector with two views:
 
@@ -44,7 +46,7 @@ Every VFO flag has a meter strip under the frequency. **Click the strip** to ope
 
 The choice applies to every flag and is remembered. See [[VFO Widget]].
 
-## Power & SWR cross-needle meter (PWR)
+### Power & SWR cross-needle meter (PWR)
 
 A classic cross-needle wattmeter: separate **forward** and **reflected** needles, with printed SWR curves (1.1, 1.2, 1.3, 1.4, 1.5, 1.7, 2, 2.5, 3, 4, 8, ∞). Read SWR where the needles cross. The applet is off by default; open it from the **PWR** button.
 
@@ -60,11 +62,11 @@ Right-click the meter:
 
 The geometry behind the curves is documented in [docs/cross-needle-meter-math.md](https://github.com/aethersdr/AetherSDR/blob/main/docs/cross-needle-meter-math.md).
 
-## Radio Vitals (MTR)
+### Radio Vitals (MTR)
 
 Gauges for the radio's hardware: **PA Temp**, **Supply Voltage** and **Main Fan**, each with its live value printed on the gauge. The **°C / °F** button in the "Radio Hardware" header switches the temperature unit and is remembered. On radios that report PA current, that gauge reads **PA Current** instead and the °C/°F button is hidden. The supply-voltage row is hidden on radios that do not report it.
 
-## Antenna Health (HLTH)
+### Antenna Health (HLTH)
 
 A scrolling trend of **SWR**, **RL** (return loss, computed from SWR) and **PWR** (smoothed forward power) while you transmit, with incident markers.
 
@@ -75,13 +77,42 @@ A scrolling trend of **SWR**, **RL** (return loss, computed from SWR) and **PWR*
 
 See also [[AetherSweep]] for an SWR sweep across the band.
 
-## Hover readouts on the transmit gauges
+### Hover readouts on the transmit gauges
 
 Hover over the TX applet's **RF Pwr** or **SWR** gauge, or the P/CW applet's mic **Level**, **Compression** or **ALC** gauge, to get a small badge with the exact value (for example `12 W` or `1.12:1`). It updates live, only one shows at a time, and it disappears about half a second after the pointer leaves. See [[TX Controls]].
 
-## Related pages
+## Known issues
 
-- [[VFO Widget]] — the per-flag meter
-- [[TX Controls]] — transmit gauges
-- [[Amplifiers]] — amplifier power and status meters
-- [[Peripherals]] — LP-100A and other external meters
+- The cross-needle **PWR** meter can read a different SWR from the TX applet's SWR gauge and from external meters ([#4436](https://github.com/aethersdr/AetherSDR/issues/4436)).
+- **Antenna Health** can show flat lines and no SWR or power during TUNE with a Tuner Genius XL in line ([#4511](https://github.com/aethersdr/AetherSDR/issues/4511)).
+- The S-Meter applet can't be dragged to a new place in the applet panel; it stays at the top ([#4347](https://github.com/aethersdr/AetherSDR/issues/4347)).
+
+## Troubleshooting
+
+### A meter applet isn't in the button bar
+
+The button is in the drawer or has been hidden. Buttons for accessories appear only when that hardware is present.
+
+1. Click the **▼** drawer button in the button bar and look for it there.
+2. If it isn't there either, right-click the button bar, choose **Customize Button Bar** and turn the button on.
+
+### The S-Meter needle holds a high reading
+
+**Peak Hold** is on.
+
+1. Right-click the S-Meter and choose **Reset Peak Hold**, or untick **Peak Hold** to turn it off.
+
+### The Antenna Health graph has stopped scrolling
+
+The graph is paused. Clicking it pauses or resumes it.
+
+1. Click the graph once to resume it.
+
+## See also
+
+- [[VFO Widget]] (the per-flag meter)
+- [[TX Controls]] (transmit gauges)
+- [[Amplifiers]] (amplifier power and status meters)
+- [[Peripherals]] (LP-100A and other external meters)
+- [[AetherSweep]]
+- [Cross-needle meter maths](https://github.com/aethersdr/AetherSDR/blob/main/docs/cross-needle-meter-math.md)

@@ -1,18 +1,22 @@
 # AetherModem Packet Radio
 
-AetherModem is AetherSDR's built-in AX.25 packet modem. It decodes and transmits packet without an external TNC or a sound-card modem such as Dire Wolf, and on top of it sit an **APRS client**, a **WIDE1-1 fill-in digipeater**, a **KISS-over-TCP TNC** for other packet programs, a connected-mode **terminal** for calling a BBS, and a **personal mailbox** that other stations can connect to.
+> **Status:** Supported · **Applies to:** FlexRadio, Hermes-Lite 2 (experimental), Networked Icom (early; IC-7300MK2 supported)
 
-Open it from **Tools → AetherModem…**
+AetherModem is AetherSDR's built-in AX.25 packet modem. It decodes and transmits packet without an external TNC or a sound-card modem such as Dire Wolf, and on top of it sit an **APRS client**, a **WIDE1-1 fill-in digipeater**, a **KISS-over-TCP TNC** for other packet programs, a connected-mode **terminal** for calling a BBS, and a **personal mailbox** that other stations can connect to.
 
 AetherModem works on FlexRadio, on the [[Hermes-Lite 2]] and on [[Networked Icom]] radios. On a FlexRadio it transmits through DAX TX: the modem keys PTT itself and restores your previous DAX state afterwards.
 
-## Window layout
+## Setup
+
+Open it from **Tools → AetherModem…**
+
+### Window layout
 
 The window has six tabs: **APRS**, **Digipeater**, **KISS TNC**, **Terminal**, **Mailbox** and **D-STAR** (the D-STAR tab is covered on [[D-STAR (ThumbDV)]] and is hidden on radios without waveform support). A slim status bar along the bottom shows the modem state, the receive gain and a packet-activity strip.
 
 All AetherModem transmissions share one queue and key the radio one at a time, so the APRS client, digipeater, KISS clients, terminal and mailbox never talk over each other.
 
-## Modem and profiles
+### Modem and profiles
 
 The modem controls are on the **APRS** tab:
 
@@ -28,7 +32,9 @@ Packet length, retry timing and preamble are derived from the baud rate, not fix
 
 **Tips for receive level:** avoid clipping (peaks around −10 dBFS are fine) and don't chase every missed decode with AF gain once the tones are clearly visible.
 
-## APRS
+## Using AetherModem
+
+### APRS
 
 The APRS tab is a lightweight APRS client.
 
@@ -37,7 +43,7 @@ The APRS tab is a lightweight APRS client.
 - **POSITION:** taken from the radio's GPS when it has a fix (for example a FlexRadio with the GPSDO option). Without GPS, type a Maidenhead locator in **GRID** (for example `JN48Qm`, which fills the latitude and longitude) or enter **MANUAL LAT** / **LON**.
 - **Station table:** TIME, STATION, SYMBOL, AGE, PKTS, GRID, DIST, CRS/SPD and STATUS / COMMENT, with symbol icons and decoded weather reports.
 
-### Messaging
+#### Messaging
 
 Type the recipient in **To**, the text beside it, and press **Send APRS Msg**. Messages ask for an acknowledgement and are retried until acknowledged; incoming messages are acknowledged automatically, and digipeated duplicates are dropped. The **✉** button opens the message view.
 
@@ -53,7 +59,7 @@ The **▾** button beside the To field addresses common APRS services and fills 
 
 Internet gateways (APRS-IS) are not part of AetherModem.
 
-## Digipeater
+### Digipeater
 
 A **WIDE1-1 fill-in digipeater**, for filling gaps in local APRS coverage.
 
@@ -63,7 +69,7 @@ A **WIDE1-1 fill-in digipeater**, for filling gaps in local APRS coverage.
 - It does not decrement `WIDE2-n` hops; it is a fill-in digipeater, not a wide-area one.
 - The tab has its own **CALL**, **ALIAS**, **BEACON** (with **Now**), **SYMBOL**, **PATH** and **TEXT** fields, **MESSAGES**, **DIGIPEATS** and **SKIPPED** traffic graphs, and a **RAW MESSAGES** list in TNC-2 format.
 
-## KISS TNC
+### KISS TNC
 
 Turns AetherModem into a KISS-over-TCP TNC so other packet and APRS programs can use it, for example Xastir, YAAC, APRSdroid, UISS, or anything that talks to Dire Wolf's KISS port.
 
@@ -73,7 +79,7 @@ Turns AetherModem into a KISS-over-TCP TNC so other packet and APRS programs can
 - Enabling the TNC turns the modem on, but a slice must be attached for traffic to flow.
 - **TNC STATUS** shows the port, the number of clients and RX/TX frame counts.
 
-## Terminal
+### Terminal
 
 A connected-mode AX.25 client for calling a packet BBS or another station's mailbox.
 
@@ -83,7 +89,7 @@ A connected-mode AX.25 client for calling a packet BBS or another station's mail
 - Each session's measured round-trip time is logged (the **AX.25 Link** log category), which tells a mis-sized timeout from a poor channel.
 - Asking to disconnect a second time ends a disconnect that is still retrying. Turning the modem off stops transmitting and drops the session.
 
-## Mailbox
+### Mailbox
 
 A personal mailbox (PMS) in the style of the Kantronics KPC-3. One station at a time can connect to it over 1200-baud connected mode, read and leave messages, see who has been heard, and disconnect.
 
@@ -95,16 +101,48 @@ A personal mailbox (PMS) in the style of the Kantronics KPC-3. One station at a 
 
 Messages, callers and the heard list are kept in `~/.config/AetherSDR/pms/` (`messages.json`, `callers.json`, `heard.json`).
 
-## MQTT
+### MQTT
 
 Decoded frames are published on `aethersdr/ax25/rx`, and AetherModem transmits frames received on `aethersdr/ax25/tx`. See [[MQTT Station Automation]].
 
 ## Troubleshooting
 
-- **No decodes:** check the modem is enabled, the right slice is attached, the baud rate matches the channel (300 on HF, 1200 on VHF), and the receive level is not clipping.
-- **KISS client connects but nothing transmits:** the modem needs a slice attached, and the radio must be able to transmit.
-- **Logging:** the **AetherModem** log category covers decoding, transmit and the KISS server; **AX.25 Link** covers connected-mode sessions. See [[Support and Logging]].
+The **AetherModem** log category covers decoding, transmit and the KISS server; **AX.25 Link** covers connected-mode sessions. See [[Support and Logging]].
 
-Developer notes: [docs/MODEM.md](https://github.com/aethersdr/AetherSDR/blob/main/docs/MODEM.md) and [docs/HFMODEM.md](https://github.com/aethersdr/AetherSDR/blob/main/docs/HFMODEM.md).
+### Nothing decodes
 
-See also: [[DAX Virtual Audio]], [[D-STAR (ThumbDV)]], [[MQTT Station Automation]].
+The modem is off, listening to the wrong slice, set to the wrong baud rate, or the receive level is clipping.
+
+1. On the **APRS** tab, check **Enable Modem** is on.
+2. Check the right slice is attached.
+3. Match the **BAUD RATE** to the channel: **300 baud** on HF, **1200 baud** on VHF.
+4. Lower the receive level until it no longer clips; peaks around −10 dBFS are fine.
+
+### A KISS client connects but nothing transmits
+
+The modem has no slice attached, or the radio can't transmit.
+
+1. Attach a slice to the modem. Enabling the TNC turns the modem on, but traffic only flows with a slice attached.
+2. Check that the radio is able to transmit.
+
+### The digipeater is off after a restart
+
+Arming the digipeater is never restored at startup; only its configuration is saved. Switching to 300 baud, disabling the modem, changing the slice or disconnecting also disarms it.
+
+1. Make sure the modem is on the **1200 baud** profile and has a valid callsign.
+2. On the **Digipeater** tab, tick **Enable WIDE1-1 fill-in** again.
+
+### The start of each 1200-baud burst is clipped
+
+A transverter's T/R switching is cutting into the preamble, which is shorter at 1200 baud than on HF.
+
+1. On the **Terminal** tab, under **LINK PARAMETERS**, set **TXD flags** (the preamble, in HDLC flags before every frame) to a number higher than **Auto** gives.
+
+## See also
+
+- [[DAX Virtual Audio]]
+- [[D-STAR (ThumbDV)]]
+- [[MQTT Station Automation]]
+- [[Hermes-Lite 2]]
+- [[Support and Logging]]
+- [docs/MODEM.md](https://github.com/aethersdr/AetherSDR/blob/main/docs/MODEM.md) and [docs/HFMODEM.md](https://github.com/aethersdr/AetherSDR/blob/main/docs/HFMODEM.md) (developer notes)

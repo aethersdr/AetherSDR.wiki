@@ -1,20 +1,22 @@
 # SpotHub
 
-SpotHub is AetherSDR's spot manager. Open it from **Settings → SpotHub…**
+> **Status:** Supported · **Applies to:** FlexRadio, Hermes-Lite 2 (experimental), Networked Icom (early; IC-7300MK2 supported)
 
-SpotHub gathers spots from DX clusters, the Reverse Beacon Network, WSJT-X, DXLab SpotCollector, POTA, N1MM+/DXLog, the EiBi shortwave schedule and FreeDV Reporter, and draws them on the panadapter as colour-coded callsign labels. It also has a sortable spot list with band filters, and a Display tab that controls how spots look. The **Kiwi DX** overlay and the panadapter-driven **Signal History** markers are switched on from the same Display tab.
+SpotHub is AetherSDR's spot manager. It gathers spots from DX clusters, the Reverse Beacon Network, WSJT-X, DXLab SpotCollector, POTA, N1MM+/DXLog, the EiBi shortwave schedule and FreeDV Reporter, and draws them on the panadapter as colour-coded callsign labels. It also has a sortable spot list with band filters, and a Display tab that controls how spots look. The **Kiwi DX** overlay and the panadapter-driven **Signal History** markers are switched on from the same Display tab.
 
 All spot sources run on a worker thread, and spots are forwarded to the radio in batches once a second.
 
-## Tabs
+## Setup
+
+Open SpotHub from **Settings → SpotHub…**
 
 SpotHub has ten tabs: **Cluster**, **RBN**, **WSJT-X**, **SpotCollector**, **POTA**, **EiBi**, **N1MM**, **FreeDV**, **Spot List** and **Display**. The FreeDV tab is only present in builds with Qt WebSockets.
 
 Every source tab has an **Auto-Start** (or **Auto-Connect**) toggle that starts it when the radio connects, a **Start / Stop** (or **Connect**) button, a status line and a console. Each console has a **Clear** button, which clears the console and deletes its stored log.
 
----
+## Using the spot sources
 
-## Cluster (DX Cluster)
+### Cluster (DX Cluster)
 
 Connects to a DX cluster node over telnet (DX Spider, AR-Cluster, CC Cluster).
 
@@ -24,7 +26,7 @@ Connects to a DX cluster node over telnet (DX Spider, AR-Cluster, CC Cluster).
 - **Cluster Console** — live output with a command line (`sh/dx 20`, `set/filter`, `bye` …)
 - **Spot Color** — default tan
 
-## RBN (Reverse Beacon Network)
+### RBN (Reverse Beacon Network)
 
 Skimmer spots from the Reverse Beacon Network, over the same telnet protocol.
 
@@ -33,7 +35,7 @@ Skimmer spots from the Reverse Beacon Network, over the same telnet protocol.
 - **Rate Limit** — maximum spots per second sent to the radio (default 10), so contests don't flood the display. Extra spots are queued for the next batch.
 - **Startup Commands…**, **Auto-Connect**, **RBN Console** and **Spot Color** (default blue) as on the Cluster tab
 
-## WSJT-X (decode spotter)
+### WSJT-X (decode spotter)
 
 Listens for WSJT-X decode messages over UDP and spots the stations you are hearing.
 
@@ -51,14 +53,14 @@ Each spot is placed on the band of the WSJT-X instance that reported it, so seve
 
 **Setup:** in WSJT-X, **File → Settings → Reporting**, make sure the UDP server is on (port 2237). In AetherSDR, press **Start** on this tab (or turn on Auto-Start). See also [[WSJT-X Integration]].
 
-## SpotCollector
+### SpotCollector
 
 Receives DX spots pushed by DXLab **SpotCollector** over UDP.
 
 - **UDP Port** — default 9999. In SpotCollector, enable UDP broadcast to this port.
 - Alternatively, connect the Cluster tab to SpotCollector's telnet interface.
 
-## POTA (Parks on the Air)
+### POTA (Parks on the Air)
 
 Polls the POTA API (`api.pota.app`) for active activations. No account is needed.
 
@@ -69,7 +71,7 @@ Polls the POTA API (`api.pota.app`) for active activations. No account is needed
 
 The Comment column shows the park reference and name, for example `US-4567 Yellowstone National Park SSB`.
 
-## EiBi (shortwave broadcast schedule)
+### EiBi (shortwave broadcast schedule)
 
 Shows broadcast stations from the [EiBi](http://www.eibispace.de/) shortwave schedule.
 
@@ -79,7 +81,7 @@ Shows broadcast stations from the [EiBi](http://www.eibispace.de/) shortwave sch
 - Hover a marker for the country, language or mode, target area and transmitter site.
 - **Spot Color** — default `#8aa8c0`. Changing it repaints markers already on screen.
 
-## N1MM (contest bandmap)
+### N1MM (contest bandmap)
 
 Receives bandmap spots broadcast by **N1MM Logger+** or **DXLog**.
 
@@ -91,7 +93,7 @@ Receives bandmap spots broadcast by **N1MM Logger+** or **DXLog**.
 
 The Source column shows **N1MM**.
 
-## FreeDV (FreeDV Reporter)
+### FreeDV (FreeDV Reporter)
 
 Connects to the FreeDV QSO Reporter (`qso.freedv.org`) and spots active FreeDV stations in real time. When it connects, the server replays every active station, so spots appear at once. Spots show the mode and grid square in the Comment column.
 
@@ -103,9 +105,7 @@ Connects to the FreeDV QSO Reporter (`qso.freedv.org`) and spots active FreeDV s
 
 See also [[RADE Digital Voice]].
 
----
-
-## Spot List
+## Using the Spot List
 
 A sortable table of every spot from every source.
 
@@ -128,7 +128,7 @@ A sortable table of every spot from every source.
 - **Double-click** a row to tune the active slice.
 - **Clear** empties the list and deletes the stored cluster/RBN logs. It does not send anything to the radio.
 
-## Display
+## Using the Display tab
 
 Controls how spots look on the panadapter. A row of toggle buttons sits at the top:
 
@@ -190,9 +190,7 @@ Shapes the **Signals** and **QRM** markers (the toggles on the top row decide wh
 - **Filter Delay** — 0–120 s, default 30. How long to wait after turning Smart Spot Filtering on before dimming anything, so Signal History has time to fill.
 - **Filter Match Window** — how close a signal must be to confirm a spot, 100–5000 Hz, default 1000 Hz. Double-click to reset.
 
----
-
-## On the panadapter
+## Using spots on the panadapter
 
 ### Spot density badges
 
@@ -219,11 +217,13 @@ A spot you post is not shown twice when the cluster echoes it back.
 
 On the Hermes-Lite 2 and networked Icom radios, which have no spot store of their own, AetherSDR draws cluster, RBN, WSJT-X, POTA and manual spots itself. Right-click → **Remove Spot** removes these too.
 
-## Deduplication
+## Reference
 
-Spots are deduplicated by callsign and frequency across all sources. The same callsign within 1 kHz is dropped while the first spot is still live; if the station moves, the old entry is replaced. N1MM spots are matched by callsign and band, because N1MM sends its own updates and deletes.
+### Deduplication
 
-## Where settings and logs are kept
+Spots drawn on the panadapter are deduplicated by callsign and frequency across all sources. The same callsign within 1 kHz is dropped while the first spot is still live; if the station moves, the old entry is replaced. N1MM spots are matched by callsign and band, because N1MM sends its own updates and deletes.
+
+### Where settings and logs are kept
 
 SpotHub settings are stored with the rest of AetherSDR's settings in `AetherSDR.db` (see [[Settings and Backups]]). Source logs (`dxcluster.log`, `rbn.log`, `wsjtx.log`, `pota.log`, `freedv.log`, `spotcollector.log`) are in the `spothub` folder of AetherSDR's configuration directory (`~/.config/AetherSDR/spothub/` on Linux).
 
@@ -250,4 +250,53 @@ Some useful setting keys, for the **Settings Browser** (**Settings → Settings 
 | `ManualSpotLifetime` | `1800` | Default lifetime of hand-added spots (s) |
 | `SpotForwardToCluster` | `False` | Forward hand-added spots to the cluster |
 
-See also: [[Panadapter Controls]], [[PSK Reporter Map]], [[Callsign Lookup]], [[TCI Server]].
+## Known issues
+
+- On ANAN-G2 and RTL-SDR, cluster, RBN, WSJT-X, POTA and manual spots never appear on the panadapter ([#6039](https://github.com/aethersdr/AetherSDR/issues/6039)).
+- The **SpotCollector** tab waits for UDP spots that DXLab SpotCollector does not send, so it receives nothing. Connect the **Cluster** tab to SpotCollector's telnet interface instead ([#5131](https://github.com/aethersdr/AetherSDR/issues/5131)).
+- Repeated spots of the same station on the same frequency can stack into a block of overlapping labels ([#5231](https://github.com/aethersdr/AetherSDR/issues/5231)).
+
+## Troubleshooting
+
+### No spots appear on the panadapter
+
+The spot overlay is off, or no source is running.
+
+1. On the **Display** tab, turn on **Spots**.
+2. On a source tab, press **Start** (or **Connect**) and watch its status line and console.
+3. If **Smart Spot Filtering** is on, voice spots with no signal nearby are dimmed. Turn it off under **View → Smart Spot Filtering** to check.
+
+### Kiwi DX markers don't appear
+
+The markers sit on the band-plan strip.
+
+1. On the **Display** tab, turn on **Kiwi DX**.
+2. Make the band plan visible: **View → Band Plan** → **Small**, **Medium**, **Large** or **Huge** (anything but **Off**).
+
+### WSJT-X decodes are not spotted
+
+WSJT-X is not sending UDP decode messages, or the WSJT-X tab is not listening.
+
+1. In WSJT-X, **File → Settings → Reporting**, turn on the UDP server (port 2237).
+2. On the SpotHub **WSJT-X** tab, check the **Address / Port** match, then press **Start**.
+
+### The Spot List stops changing
+
+**Freeze** is on. Spots keep arriving in the background.
+
+1. Turn **Freeze** off; the held spots appear at once.
+
+### The Spot List no longer scrolls to new spots
+
+The list is sorted by a column other than **Time**, which stops auto-scroll.
+
+1. Click the **Time** header to go back to time order.
+
+## See also
+
+- [[Panadapter Controls]]
+- [[WSJT-X Integration]]
+- [[PSK Reporter Map]]
+- [[Callsign Lookup]]
+- [[TCI Server]]
+- [[RADE Digital Voice]]

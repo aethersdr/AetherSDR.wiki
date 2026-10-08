@@ -1,19 +1,26 @@
-### Getting Started
+### Start Here
+- [[Home]]
+- [[Your First Session]]
 - [[Installation]]
 - [[First Connection]]
-- [[Supported Radios]]
-- [[Demo Mode]]
-- [[Menu Reference]]
-- [[Building from Source]]
+- [[Before You Transmit]]
 
-### Other Radios
+### Your Radio
+- [[Supported Radios]]
+- [[FlexRadio]]
 - [[Hermes-Lite 2]]
 - [[Networked Icom]]
 - [[ANAN-G2]]
 - [[RTL-SDR]]
 - [[KiwiSDR and Web-888]]
+- [[Demo Mode]]
 
-### User Guide
+### Your Computer
+- [[Linux]]
+- [[macOS]]
+- [[Windows]]
+
+### Operating
 - [[Panadapter Controls]]
 - [[VFO Widget]]
 - [[RX Controls]]
@@ -26,7 +33,6 @@
 - [[TNF (Tracking Notch Filters)]]
 - [[Memory Channels]]
 - [[Profile Management]]
-- [[Slice Colors]]
 - [[XVTR (Transverters)]]
 - [[Workspace Canvas]]
 
@@ -39,17 +45,19 @@
 - [[D-STAR (ThumbDV)]]
 - [[AetherModem Packet Radio]]
 - [[Copy Assist]]
+- [[WSJT-X Integration]]
+
+### Connecting Other Software
 - [[DAX Virtual Audio]]
 - [[DAX IQ Streaming]]
-- [[WSJT-X Integration]]
 - [[CAT Control]]
 - [[TCI Server]]
+- [[MQTT Station Automation]]
+- [[Automation Bridge and MCP]]
 
-### Spotting & Maps
+### Spotting & Tools
 - [[SpotHub]]
 - [[PSK Reporter Map]]
-
-### Tools
 - [[AetherSweep]]
 - [[Net Scheduler]]
 - [[AetherClock and GPS]]
@@ -63,43 +71,48 @@
 - [[Green Heron Everyware]]
 - [[USB Cable Management]]
 
-### Remote Operation
-- [[SmartLink Setup]]
-- [[Tailscale Remote Access]]
-- [[Manual Connection]]
-- [[Low Bandwidth Connections]]
-- [[Multi-Flex]]
-
-### External Control
+### Controllers
 - [[StreamDeck]]
 - [[FlexControl Tuning Knob]]
 - [[Ulanzi Dial]]
 - [[USB Control Surfaces]]
 - [[MIDI Controller Mapping]]
 - [[CTR2 Proxy]]
-- [[MQTT Station Automation]]
-- [[Automation Bridge and MCP]]
 
-### Configuration
+### Remote Operation
+- [[SmartLink Setup]]
+- [[Manual Connection]]
+- [[Tailscale Remote Access]]
+- [[Low Bandwidth Connections]]
+- [[Multi-Flex]]
+
+### Settings
 - [[Radio Setup]]
 - [[Audio Settings]]
 - [[Settings and Backups]]
 - [[Keyboard Shortcuts]]
 - [[Themes and Theme Editor]]
+- [[Slice Colors]]
 - [[Accessibility]]
 - [[Firmware Update]]
 
-### Advanced
-- [[GPU Rendering]]
+### Reference
+- [[Menu Reference]]
+- [[Keyboard Shortcuts]]
+
+### Understanding
 - [[DSP Noise Mitigation]]
 - [[BNR GPU Noise Removal]]
 - [[NR2 Noise Reduction]]
+- [[GPU Rendering]]
 
 ### Help
+- [[Troubleshooting]]
 - [[Support and Logging]]
 - [[Runtime Monitor]]
-- [[Troubleshooting]]
 
 ### Contributing
 - [[Contributing Guide]]
+- [[Wiki Style Guide]]
 - [[AI-Assisted Development]]
+- [[Building from Source]]
